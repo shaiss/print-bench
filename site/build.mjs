@@ -411,13 +411,15 @@ async function main() {
   // The read-only "Decisions awaiting a human" queue (issue #181, the surfacing
   // follow-up to the #161 HITL decision gate). Best-effort and Vercel-scoped
   // exactly like release download links and git history — on the deploy (which
-  // has network) the open needs-decision queue, every page of it, feeds the
-  // header notification bell; locally and in CI the seam is `off`, so the build
-  // stays deterministic and the bell shows its "all caught up" empty state. A
-  // failure is never a broken build, and never an "all caught up" either: the
-  // seam reports `unavailable`, this logs a WARN, and the bell says it couldn't
-  // load the queue. Surfacing only: each notification links out to the issue;
-  // resolving still goes through /decide.
+  // has network) the open needs-decision queue, every page of it, is still
+  // fetched and stored as the notification bundle; locally and in CI the seam
+  // is `off`, so the build stays deterministic and an opted-in bell would show
+  // its "all caught up" empty state. A failure is never a broken build, and
+  // never stored as "all caught up" either: the seam reports `unavailable`,
+  // this logs a WARN, and the bundle records that the queue could not load.
+  // Public pages do not render the tray. Surfacing for an internal caller
+  // only: each notification links out to the issue; resolving still goes
+  // through /decide.
   const decisions = await runSeam(shouldFetchDecisions(), () =>
     fetchOpenDecisions({
       owner: OWNER,
@@ -438,19 +440,20 @@ async function main() {
   if (decisions.status === SEAM.OK) {
     console.log(`      decisions: ${decisions.items.length} open decision(s) fetched for the queue`);
   } else if (decisions.status === SEAM.EMPTY) {
-    console.log(`      decisions: queue empty — notification bell shows "all caught up"`);
+    console.log(`      decisions: queue empty — notification bundle stored; public pages omit the tray`);
   } else if (decisions.status === SEAM.UNAVAILABLE) {
     console.warn(
       unavailableWarning("decisions", {
         reasons: [decisions.reason],
-        effect: `notification bell shows "Couldn't load the decision queue"`,
+        effect: `notification bundle records the failed fetch; public pages omit the tray`,
       })
     );
   }
 
-  // Feed the header notification bell before any page renders (setNotifications
-  // is module-level state read by the shared header, like setAssetVersion). The
-  // decision queue is the only source today; more plug in here via mergeBundles.
+  // Store the notification bundle before any page renders (setNotifications is
+  // module-level state the internal bell reads, like setAssetVersion). Public
+  // pages do not render it. The decision queue is the only source today; more
+  // plug in here via mergeBundles.
   setNotifications(decisionsToNotifications(decisionQueue));
 
   const timelines = new Map();

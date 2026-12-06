@@ -3,20 +3,21 @@
 // Why this exists: every seam, renderer and log formatter is unit-tested in
 // isolation (seam/history/releases/decisions/notifications.test.mjs), but the
 // wiring between them lives only in build.mjs — runSeam per seam, the WARN
-// lines, and handing each seam's status to designPage and the header bell. CI's
-// site-build job builds offline, where every seam is `off`, so no other check
-// ever runs a non-off path through build.mjs. Measured: dropping
-// `releaseStatus:` and `historyStatus:` from build.mjs's designPage call, or
-// passing the bell `status: SEAM.EMPTY`, left every other site test green —
-// which would silently bring back the fail-open this work closed, on Vercel
-// only. So this runs the real build with every seam armed and the platform
-// `fetch` replaced by a stub (a `--import` preload — no network, ever):
+// lines, and handing each seam's status to designPage. The decision queue is
+// still fetched and stored; public pages omit its tray. CI's site-build job
+// builds offline, where every seam is `off`, so no other check ever runs a
+// non-off path through build.mjs. Measured: dropping `releaseStatus:` and
+// `historyStatus:` from build.mjs's designPage call left every other site test
+// green — which would silently bring back the fail-open this work closed, on
+// Vercel only. So this runs the real build with every seam armed and the
+// platform `fetch` replaced by a stub (a `--import` preload — no network, ever):
 //   - every request answered 401: the build stays green, prints one WARN per
-//     seam naming the failure class, and every page says what couldn't load —
-//     never "You're all caught up", never a silent missing Downloads block;
+//     seam naming the failure class, and every affected page says what couldn't
+//     load — never a silent missing Downloads block. The decision tray is not
+//     on any public page, so neither is "You're all caught up";
 //   - every request answered with a genuinely empty 200 (the negative
-//     control): no WARN, no couldn't-load note, and the bell is "all caught
-//     up" — while the log proves each seam really ran, so the empty build is
+//     control): no WARN, no couldn't-load note, and still no public tray —
+//     while the log proves each seam really ran, so the empty build is
 //     not an `off` build in disguise.
 
 import { test } from "node:test";
@@ -119,14 +120,22 @@ test("build: every seam unavailable (401) — green build, a WARN per seam, a no
     assert.doesNotMatch(res.stdout, /history: 0 commit\(s\)/);
     assert.doesNotMatch(res.stdout, /queue empty/);
 
-    // Item 3b: the bell says it couldn't load the queue — on every page.
+    // The queue fetch failed (WARN above) and the bundle records that. Public
+    // pages do not render the notification panel, so the failure line and the
+    // false "all caught up" claim are both absent.
     const index = read("index.html");
-    assert.match(index, /class="notif-empty notif-unavailable"/);
-    assert.ok(index.includes(escapeHtml(DECISIONS_UNAVAILABLE)), "the bell names what couldn't load");
+    assert.doesNotMatch(index, /data-notif/);
+    assert.doesNotMatch(index, /notif-tray/);
+    assert.ok(
+      !index.includes(escapeHtml(DECISIONS_UNAVAILABLE)),
+      "the public index does not show the queue failure"
+    );
     const pages = htmlPages(out);
     assert.ok(pages.length > designs.length, "the build wrote its pages");
     for (const p of pages) {
       const html = read(p);
+      assert.doesNotMatch(html, /data-notif/, `${p}: public page has no notification panel`);
+      assert.doesNotMatch(html, /notif-tray-count/, `${p}: public page has no notification count`);
       assert.doesNotMatch(html, /all caught up/, `${p}: an unread queue is not "all caught up"`);
       assert.doesNotMatch(html, /Reviewed by/, `${p}: no per-PR "Reviewed by" claim`);
     }
@@ -148,9 +157,10 @@ test("build: every seam unavailable (401) — green build, a WARN per seam, a no
   }
 });
 
-test("build: every seam fetched and genuinely empty — no WARN, no note, the bell is all caught up", () => {
+test("build: every seam fetched and genuinely empty — no WARN, no note, no public tray", () => {
   // The negative control for the test above: same build, same assertions'
-  // targets, an honest empty GitHub — every couldn't-load surface must be gone.
+  // targets, an honest empty GitHub — every couldn't-load surface must be gone,
+  // and the public pages still omit the notification tray.
   const { res, out, read, cleanup } = buildWith("empty");
   try {
     assert.equal(res.status, 0, `build failed:\n${res.stderr}`);
@@ -161,8 +171,12 @@ test("build: every seam fetched and genuinely empty — no WARN, no note, the be
     assert.match(res.stdout, /decisions: queue empty/);
 
     const index = read("index.html");
-    assert.match(index, /You're all caught up\./);
+    assert.doesNotMatch(index, /data-notif/, "public index omits the tray");
+    assert.doesNotMatch(index, /You're all caught up\./);
     assert.doesNotMatch(index, /notif-unavailable/);
+    for (const p of htmlPages(out)) {
+      assert.doesNotMatch(read(p), /data-notif/, `${p}: public page has no notification panel`);
+    }
     for (const d of designs) {
       const html = read(`${d.relDir}/index.html`);
       assert.ok(!html.includes(DOWNLOADS_NOTE), `${d.name}: an empty release shows no Downloads note`);
