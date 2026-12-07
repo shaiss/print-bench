@@ -6,12 +6,22 @@ co-designer, and gated by automated printability checks before they ship.
 
 **Live site → [printbench.xyz](https://printbench.xyz)** — browse every design, style and product page.
 
+<p align="center">
+  <a href="https://printbench.xyz/designs/nuggs-orrery/#view-3d"><img src="designs/nuggs-orrery/previews/product-hero.png" width="640" alt="Studio render of nuggs-orrery, the product hero the live site shows for that design"></a>
+</p>
+
+**[Try it in your browser](https://printbench.xyz/designs/nuggs-orrery/#view-3d)** — the live site's 3D viewer renders this design's own OpenSCAD source at its default settings, on your machine. Nothing is uploaded.
+
 <p align="left">
   <a href="https://github.com/shaiss/print-bench/releases/tag/v2.0"><img src="https://img.shields.io/badge/release-v2.0-blue" alt="release v2.0"></a>
   <a href="https://creativecommons.org/licenses/by-sa/4.0/"><img src="https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg" alt="CC BY-SA 4.0"></a>
 </p>
 
 **[Star](https://github.com/shaiss/print-bench) the repo** · **[Contribute](CONTRIBUTING.md)** · **[Live catalog](https://printbench.xyz)**
+
+## How this repo is built
+
+AI agents write the code and the designs in this repository. The backlog burn takes one opted-in platform issue and opens a draft pull request through `/ship-issue`; the design run takes one design brief through the co-design loop and opens a draft pull request once the printability gates pass. On a design pull request, the AI reviewers Jane (printability) and Drik (fitness-for-purpose) post tagged findings and the design's PM triages each one; on an autonomy pull request, the Oracle posts one advisory review. CI checks the geometry — a render, a printability check, and a PrusaSlicer test-slice — and regenerates derived previews itself. The human lead approves every merge, and a run that hits a question only a human should answer parks the issue and stops.
 
 ## The designs
 
