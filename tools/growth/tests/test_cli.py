@@ -99,3 +99,54 @@ def test_simulate_refuses_overlong_copy(tmp_path, capsys):
                "--days", "1", "--out-md", str(tmp_path / "o.md")])
     assert rc == 1
     assert "over the weighted" in capsys.readouterr().err
+
+
+def _item(number, labels=()):
+    return {"number": number, "labels": [{"name": n} for n in labels]}
+
+
+def test_select_window_space_separated_capped_priority_first(tmp_path, capsys):
+    # Oldest-open fifo page is #741–#800; newer priority:high items sit past it.
+    # The CLI must emit a space-separated, LIMIT-capped window with those
+    # priority items first — the shape the workflow Select step consumes.
+    fifo = tmp_path / "fifo.json"
+    fifo.write_text(json.dumps([_item(n) for n in range(741, 801)]))
+    priority = tmp_path / "priority.json"
+    priority.write_text(json.dumps([
+        _item(1083, ["priority:high"]),
+        _item(1084, ["priority:high"]),
+    ]))
+    assert main(["select-window", "--limit", "60",
+                 "--priority-snapshot", str(priority),
+                 "--fifo-snapshot", str(fifo)]) == 0
+    out = capsys.readouterr().out.strip()
+    nums = out.split(" ")
+    assert " " in out  # space-separated, not commas/newlines
+    assert len(nums) == 60
+    assert nums[:2] == ["1083", "1084"]
+    assert nums[2] == "741"
+    assert "800" not in nums  # truncated to make room for the two priority items
+
+
+def test_select_window_missing_snapshot_fails(tmp_path, capsys):
+    assert main(["select-window", "--limit", "3",
+                 "--fifo-snapshot", str(tmp_path / "missing.json")]) == 1
+    assert "growth select-window:" in capsys.readouterr().err
+
+
+def test_select_window_malformed_json_fails(tmp_path, capsys):
+    bad = tmp_path / "bad.json"
+    bad.write_text("not json")
+    assert main(["select-window", "--limit", "3",
+                 "--fifo-snapshot", str(bad)]) == 1
+    assert "growth select-window:" in capsys.readouterr().err
+
+
+def test_select_window_non_list_snapshot_fails(tmp_path, capsys):
+    obj = tmp_path / "obj.json"
+    obj.write_text(json.dumps({"number": 1}))
+    assert main(["select-window", "--limit", "3",
+                 "--fifo-snapshot", str(obj)]) == 1
+    err = capsys.readouterr().err
+    assert "growth select-window:" in err
+    assert "must be a JSON list" in err
