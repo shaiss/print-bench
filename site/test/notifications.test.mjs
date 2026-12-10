@@ -4,12 +4,15 @@
 //   - the PURE transform (decisionsToNotifications / mergeBundles / emptyBundle):
 //     a data source → the generic notification bundle the bell renders. Total on
 //     junk, since the queue it maps already came through a best-effort fetch.
-//   - the RENDERED bell, driven through indexPage after setNotifications — the
-//     positive path is deploy-only (local/CI has no network source and the bell
-//     shows empty), so these hold the non-empty render against regression the
-//     way how-it-works.test.mjs drives howItWorksPage — and the UNAVAILABLE
-//     render: a queue the deploy could not fetch (measured: a 401) used to
-//     leave the bell saying "You're all caught up", a false claim on every page.
+//   - the RENDERED bell, driven through layout({ notifications: true }) after
+//     setNotifications — the internal/agent shell. Public pages (indexPage,
+//     and layout() with the default) omit the tray entirely, even when the
+//     bundle is full. The positive path is deploy-only (local/CI has no
+//     network source and an opted-in bell shows empty), so these hold the
+//     non-empty render against regression the way how-it-works.test.mjs drives
+//     howItWorksPage — and the UNAVAILABLE render: a queue the deploy could
+//     not fetch (measured: a 401) used to leave the bell saying "You're all
+//     caught up", a false claim. That claim stays off the public pages.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -21,7 +24,20 @@ import {
   DECISIONS_UNAVAILABLE,
 } from "../lib/notifications.mjs";
 import { SEAM } from "../lib/seam.mjs";
-import { indexPage, setNotifications } from "../lib/templates.mjs";
+import { indexPage, layout, setNotifications } from "../lib/templates.mjs";
+
+/** Internal/agent shell: the same header, with the tray opted in. */
+function internalPage() {
+  return layout({ title: "internal", body: "<p>internal</p>", notifications: true });
+}
+
+function assertPublicOmitsPanel(html, where) {
+  assert.doesNotMatch(html, /data-notif/, `${where}: no notification root`);
+  assert.doesNotMatch(html, /class="notif"/, `${where}: no bell`);
+  assert.doesNotMatch(html, /notif-tray/, `${where}: no tray`);
+  assert.doesNotMatch(html, /notif-badge/, `${where}: no count`);
+  assert.doesNotMatch(html, /all caught up/, `${where}: no empty-state claim`);
+}
 
 // A decision queue as build.mjs assembles it (decisions.mjs rows + searchUrl).
 const QUEUE = {
@@ -92,10 +108,28 @@ test("mergeBundles concatenates items and actions in order", () => {
 
 // --- the rendered bell, driven through the shared header (no network) ---
 
+test("public pages omit the notification panel even when the queue is full", () => {
+  setNotifications(decisionsToNotifications(QUEUE));
+  try {
+    assertPublicOmitsPanel(indexPage([]), "index");
+    assertPublicOmitsPanel(
+      layout({ title: "T", body: "<p>body</p>", canonicalPath: "/people/" }),
+      "layout"
+    );
+    // The hide is the public shell. The same bundle still renders internally.
+    assert.doesNotMatch(indexPage([]), /Loosen the coupon fit/);
+    assert.match(internalPage(), /class="notif-badge"[^>]*>2</);
+    assert.match(internalPage(), /Loosen the coupon fit\?/);
+    assert.match(internalPage(), /notif-tray-head">Notifications/);
+  } finally {
+    setNotifications(emptyBundle());
+  }
+});
+
 test("the header bell renders a badge, rows and footer from a non-empty bundle", () => {
   setNotifications(decisionsToNotifications(QUEUE));
   try {
-    const html = indexPage([]);
+    const html = internalPage();
     assert.match(html, /class="notif"/, "the bell control is present");
     assert.match(html, /class="notif-badge"[^>]*>2</, "badge shows the count");
     assert.match(html, /Loosen the coupon fit\?/, "a decision title is listed");
@@ -113,7 +147,8 @@ test("the header bell renders a badge, rows and footer from a non-empty bundle",
 
 test("the header bell renders an empty state with no badge when nothing is queued", () => {
   setNotifications(emptyBundle());
-  const html = indexPage([]);
+  const html = internalPage();
+  assertPublicOmitsPanel(indexPage([]), "public index stays bare when the bundle is empty");
   assert.match(html, /class="notif"/, "the bell is always present (standard app pattern)");
   assert.ok(!/class="notif-badge"/.test(html), "no badge when the count is zero");
   assert.match(html, /You're all caught up\./, "the empty state is shown");
@@ -142,8 +177,9 @@ test("decisionsToNotifications: an unavailable queue is a couldn't-load line, no
 test("the header bell shows 'couldn't load', never 'all caught up', when the queue is unavailable", () => {
   setNotifications(decisionsToNotifications(UNAVAILABLE_QUEUE));
   try {
-    const html = indexPage([]);
+    const html = internalPage();
     assert.match(html, /class="notif"/, "the bell is still present");
+    assertPublicOmitsPanel(indexPage([]), "public index does not carry the couldn't-load line");
     assert.match(html, /Couldn(&#39;|')t load the decision queue for this deploy\./);
     assert.match(html, /class="notif-empty notif-unavailable"/);
     assert.ok(!html.includes("all caught up"), "an unread queue is never 'all caught up'");
@@ -161,7 +197,7 @@ test("mergeBundles carries unavailable lines beside another source's rows", () =
   assert.deepEqual(merged.unavailable, [DECISIONS_UNAVAILABLE]);
   setNotifications(merged);
   try {
-    const html = indexPage([]);
+    const html = internalPage();
     assert.match(html, /class="notif-badge"[^>]*>2</, "the loaded rows still count");
     assert.match(html, /Couldn(&#39;|')t load the decision queue/, "and the failed source is named");
     assert.ok(!html.includes("all caught up"));
