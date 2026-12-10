@@ -55,7 +55,7 @@ read -ra OSC_ARGS <<<"${OPENSCAD_ARGS:-}"
 # same exit 1 — so keying on the empty message alone would report a design that
 # blew up mid-render as one that cleanly emitted no geometry, and the
 # base-safety proof would pass on a design nobody can even render. Demanding
-# the absence of ERROR is what keeps "empty" meaning empty.
+# the absence of any other ERROR is what keeps "empty" meaning empty.
 #
 # LINEAGE_RENDER_LOG=<path>, when set, additionally saves OpenSCAD's full
 # output there on every path (an optional out-parameter: unset by default,
@@ -81,8 +81,16 @@ lineage_render_binstl() {
     printf '%s\n' "$log" > "$LINEAGE_RENDER_LOG"
   fi
   if (( rc != 0 )); then
+    # Nightly builds since 2026-12-02 (openscad/openscad f051005c92 / #7327)
+    # log this line in the error group, so it now reads
+    # "ERROR: Current top level object is empty." The Oct 2026 nightly still
+    # prints it bare. Strip only that whole line, either wording, before the
+    # ERROR test. A failed assert, a parse error or a CGAL error is a
+    # different line and still fails the render.
+    local errs
+    errs=$(sed -E '/^[[:space:]]*(ERROR: )?Current top level object is empty\.?[[:space:]]*$/d' <<<"$log")
     if grep -qF "Current top level object is empty" <<<"$log" \
-       && ! grep -qF "ERROR" <<<"$log"; then
+       && ! grep -qF "ERROR" <<<"$errs"; then
       return 0
     fi
     sed 's/^/      /' <<<"$log" | tail -20
@@ -197,6 +205,45 @@ lineage_selftest() {
     echo "FAIL  selftest: facet counts do not separate a base-safe file from an ordinary one"
     echo "      base-safe.scad: ${n_safe} facets (expected 0), base.scad: ${n_base} facets (expected non-zero)."
     rc=1
+  fi
+
+  # Not in the render loop above: success here is a NON-zero render whose
+  # log carries BOTH the fixture's assertion and a standalone empty-object
+  # line. An empty top level that also trips assert(false) prints that line
+  # on top of the assert's ERROR (nightly 2026.12.08+ prefixes the empty
+  # line with "ERROR:" too). Treating that as a clean empty would let the
+  # base-safety proof pass a design nobody can render. Any other failure
+  # — a syntax error, or a build that aborts before the empty-object
+  # diagnostic — is not this control, so the log has to show both.
+  # The assert message quotes "Current top level object is empty", so only
+  # a whole-line strip may ignore the diagnostic. A filter that drops every
+  # line containing the phrase strips the assertion too, lineage_render_binstl
+  # returns success, and this control fails.
+  if [[ ! -f "${src}/failed-assert.scad" ]]; then
+    echo "FAIL  selftest: fixture ${src}/failed-assert.scad is missing"
+    return 1
+  fi
+  local LINEAGE_RENDER_LOG="${out}/failed-assert.log"
+  rm -f "$LINEAGE_RENDER_LOG"
+  local fail_rc=0
+  lineage_render_binstl "${src}/failed-assert.scad" "${out}/failed-assert.stl" || fail_rc=$?
+  if [[ "$fail_rc" -eq 0 ]]; then
+    echo "FAIL  selftest: failed-assert.scad rendered as a clean empty"
+    echo "      A failing assert(false) on an empty top level must be a failed"
+    echo "      render, not the zero-facet success the base-safety proof accepts."
+    echo "      The assertion quotes the empty-object phrase; a filter that drops"
+    echo "      every line containing it has stripped a real error."
+    rc=1
+  elif [[ ! -s "$LINEAGE_RENDER_LOG" ]] \
+    || ! grep -qF "Assertion 'false' failed" "$LINEAGE_RENDER_LOG" \
+    || ! grep -qE '^[[:space:]]*(ERROR: )?Current top level object is empty\.?[[:space:]]*$' "$LINEAGE_RENDER_LOG"; then
+    echo "FAIL  selftest: failed-assert.scad did not log both the assertion and the empty-object line"
+    echo "      This control passes only when the log has the fixture's assertion"
+    echo "      error and a standalone empty-object line. A syntax error, or a"
+    echo "      build that aborts before that diagnostic, is not a pass."
+    rc=1
+  else
+    echo "ok    selftest: a failing assert on an empty top level is a failed render, not a clean empty"
   fi
 
   return "$rc"

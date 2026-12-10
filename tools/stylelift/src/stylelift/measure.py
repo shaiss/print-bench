@@ -736,6 +736,34 @@ def _orientation(mesh: trimesh.Trimesh, cfg: Config) -> dict:
     }
 
 
+def _walls_ordered(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
+    """Copy of `mesh` with faces in a geometric order.
+
+    Centroid first (x, then y, then z), then each face's three vertices
+    sorted lexicographically. Faces that share that key keep whichever
+    order the sort produces; the key itself does not look at file order.
+    """
+    tri = np.asarray(mesh.triangles, dtype=np.float64)
+    centroids = tri.mean(axis=1)
+    # Sort the three vertices within each face so winding does not change
+    # the key. A structured row sorts (x, y, z) lexicographically.
+    packed = np.empty(tri.shape[:2], dtype=[("x", "f8"), ("y", "f8"), ("z", "f8")])
+    packed["x"] = tri[:, :, 0]
+    packed["y"] = tri[:, :, 1]
+    packed["z"] = tri[:, :, 2]
+    packed.sort(axis=1)
+    verts = np.ascontiguousarray(packed).view(np.float64).reshape(len(tri), 9)
+    # np.lexsort: the last key is the primary one.
+    order = np.lexsort((
+        verts[:, 8], verts[:, 7], verts[:, 6], verts[:, 5],
+        verts[:, 4], verts[:, 3], verts[:, 2], verts[:, 1], verts[:, 0],
+        centroids[:, 2], centroids[:, 1], centroids[:, 0],
+    ))
+    ordered = mesh.copy()
+    ordered.faces = np.ascontiguousarray(ordered.faces[order])
+    return ordered
+
+
 def _walls(mesh: trimesh.Trimesh, cfg: Config) -> dict:
     """Material thickness by inward ray casting from area-weighted samples.
 
@@ -745,6 +773,11 @@ def _walls(mesh: trimesh.Trimesh, cfg: Config) -> dict:
     """
     if not mesh.is_watertight or len(mesh.faces) == 0:
         return {"measured": False, "reason": "mesh is not watertight"}
+    # STL write order is not geometry. Nightly 2026.12.x writes the same
+    # triangles in a different order, and this sample walks face indices,
+    # so the draw has to be order-invariant. Sort a copy by centroid, then
+    # by sorted vertex coordinates, before the seeded choice.
+    mesh = _walls_ordered(mesh)
     areas = np.asarray(mesh.area_faces, dtype=float)
     total = float(areas.sum())
     if total <= 0:
