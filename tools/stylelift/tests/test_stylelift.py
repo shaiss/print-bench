@@ -283,6 +283,98 @@ def test_wall_p05_is_invariant_under_face_order():
         assert _walls(perm, Config())["p05_mm"] == base
 
 
+def _uneven_box_shell(n=15, outer=20.0, wall=2.0):
+    """Tessellated box shell with varying wall thickness.
+
+    A regular face grid puts many centroids within float noise of each
+    other, so a centroid taken from the file winding (instead of from
+    sorted vertices) reorders the sample under cyclic face-vertex
+    rotation. The inner-surface displacement makes thickness vary, so a
+    reordered draw changes the reported metrics.
+    """
+    verts = []
+    faces = []
+
+    def add_rect_grid(corners, nu, nv, flip=False):
+        c00, c10, c11, c01 = (np.asarray(c, dtype=float) for c in corners)
+        base = len(verts)
+        for j in range(nv + 1):
+            v = j / nv
+            a = c00 * (1 - v) + c01 * v
+            b = c10 * (1 - v) + c11 * v
+            for i in range(nu + 1):
+                u = i / nu
+                verts.append(a * (1 - u) + b * u)
+
+        def vid(i, j):
+            return base + j * (nu + 1) + i
+
+        for j in range(nv):
+            for i in range(nu):
+                a, b, c, d = vid(i, j), vid(i + 1, j), vid(i + 1, j + 1), vid(i, j + 1)
+                if flip:
+                    faces.append([a, d, c])
+                    faces.append([a, c, b])
+                else:
+                    faces.append([a, b, c])
+                    faces.append([a, c, d])
+
+    o = outer / 2
+    inn = o - wall
+    panels = [
+        ([(-o, -o, o), (o, -o, o), (o, o, o), (-o, o, o)], False),
+        ([(-o, o, -o), (o, o, -o), (o, -o, -o), (-o, -o, -o)], False),
+        ([(-o, o, -o), (-o, o, o), (o, o, o), (o, o, -o)], False),
+        ([(o, -o, -o), (o, -o, o), (-o, -o, o), (-o, -o, -o)], False),
+        ([(o, -o, -o), (o, o, -o), (o, o, o), (o, -o, o)], False),
+        ([(-o, -o, o), (-o, o, o), (-o, o, -o), (-o, -o, -o)], False),
+        ([(-inn, -inn, inn), (inn, -inn, inn), (inn, inn, inn), (-inn, inn, inn)], True),
+        ([(-inn, inn, -inn), (inn, inn, -inn), (inn, -inn, -inn), (-inn, -inn, -inn)], True),
+        ([(-inn, inn, -inn), (-inn, inn, inn), (inn, inn, inn), (inn, inn, -inn)], True),
+        ([(inn, -inn, -inn), (inn, -inn, inn), (-inn, -inn, inn), (-inn, -inn, -inn)], True),
+        ([(inn, -inn, -inn), (inn, inn, -inn), (inn, inn, inn), (inn, -inn, inn)], True),
+        ([(-inn, -inn, inn), (-inn, inn, inn), (-inn, inn, -inn), (-inn, -inn, -inn)], True),
+    ]
+    for corners, flip in panels:
+        add_rect_grid(corners, n, n, flip)
+    mesh = trimesh.Trimesh(vertices=np.asarray(verts), faces=np.asarray(faces),
+                           process=True)
+    positions = mesh.vertices.copy()
+    inner = np.abs(np.max(np.abs(positions), axis=1) - inn) < 1e-9
+    rng = np.random.default_rng(0)
+    delta = rng.uniform(-0.8, 0.8, size=int(inner.sum()))
+    directions = positions[inner]
+    directions = directions / np.linalg.norm(directions, axis=1, keepdims=True)
+    positions[inner] = positions[inner] - directions * delta[:, None]
+    return trimesh.Trimesh(vertices=positions, faces=mesh.faces, process=True)
+
+
+def test_wall_metrics_are_invariant_under_face_vertex_rotation():
+    # Nightly may also rotate the three vertices within a face. A centroid
+    # taken from the file winding is not rotation-invariant in float, and
+    # on a densely tessellated shell that reorders the seeded sample.
+    mesh = _uneven_box_shell()
+    assert mesh.is_watertight
+    assert len(mesh.faces) > Config().thickness_samples
+    base = _walls(mesh, Config())
+    assert base["measured"] is True
+    keys = ("p05_mm", "median_mm", "mode_mm", "min_mm", "samples", "shelled")
+    for seed in (1, 2, 3):
+        rng = np.random.default_rng(seed)
+        faces = mesh.faces[rng.permutation(len(mesh.faces))].copy()
+        shifts = rng.integers(0, 3, size=len(faces))
+        rotated = np.empty_like(faces)
+        for shift in (0, 1, 2):
+            mask = shifts == shift
+            rotated[mask] = np.roll(faces[mask], -shift, axis=1)
+        perm = mesh.copy()
+        perm.faces = rotated
+        assert not np.array_equal(perm.faces, mesh.faces)
+        got = _walls(perm, Config())
+        for key in keys:
+            assert got[key] == base[key], f"{key}: {got[key]!r} != {base[key]!r}"
+
+
 def test_a_solid_block_reports_no_wall(tmp_path):
     # Rays through a solid part measure the part, not a wall; calling that a
     # 15 mm "wall thickness" would poison every style lifted from a solid.
