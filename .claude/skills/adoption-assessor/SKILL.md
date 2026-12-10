@@ -99,7 +99,7 @@ invoked as `/adoption-assessor [issue-numbers]`, or run
    controls, telemetry #93, the model registry #206 / smoke #298) and skim #332
    for the shape. A capability is only *additive* if the baseline does not
    already cover it — and only *real* if the vendor's own code backs it.
-4. **Draft the split verdict** — always all three parts, plus qualifying
+4. **Draft the split verdict** — always all four parts, plus qualifying
    questions and the honest current-state caveat where one applies:
    - **Redundant** — capabilities the baseline already covers.
    - **Additive** — capabilities it genuinely lacks, stated against the study's
@@ -109,6 +109,14 @@ invoked as `/adoption-assessor [issue-numbers]`, or run
      reach (under N2 a copyleft tool can be ruled out for shared core no matter
      how additive). End with a one-line **recommended disposition** for the human
      (*worth raising* / *declined*) — a recommendation, never the ruling.
+   - **Features worth lifting (ideas only)** — always present; write `none` if
+     empty. Capabilities the bench could reimplement itself, clean-room (no
+     code copied or vendored), even when adopting the tool is declined. For
+     each item give the vendor feature with a source path, the bench gap (a
+     file path or an issue), a rough size, and the risk. Drop anything that
+     fails N6 (it must trace to a real design-session need). This is separate
+     from integration: integration depends on the tool, lifting rewrites the
+     idea.
 5. **Post it** via `post_adoption_disposition({ number: <n>, body: <verdict> })`.
    One comment per study; the tool caps posts per run.
 

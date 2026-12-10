@@ -5,8 +5,9 @@ way to answer one question about any outside tool — a vendor product, an
 OpenSCAD library, a slicer, a CI service — **without** deciding to adopt it in
 the same breath. It measures the tool against the quality machinery the bench
 already runs, and states plainly where the tool is **redundant**, where it is
-**additive**, and **where integration would make sense**, plus the questions
-that must be answered first.
+**additive**, **where integration would make sense**, and which **features are
+worth lifting** (clean-room ideas only), plus the questions that must be
+answered first.
 
 The point is that the study is *neutral* and *repeatable*: the same tool
 studied twice, by different hands, lands on the same verdict, because the
@@ -38,6 +39,11 @@ two are kept identical the same way the design-brief form mirrors
 - the **integration surface** frames where the tool would plug in (a `lib/`
   module, a `scripts/` tool, a `styles/` pack, one design, the autonomy loop) —
   it scopes the evaluation, it does not commit to it.
+- **features worth lifting** are optional and clean-room: capabilities the
+  bench could reimplement itself (no code copied or vendored), even if the
+  product is not adopted. One item per line — the feature, the gap it would
+  fill (a file or an issue), a rough size. A candidate must trace to a real
+  design-session need (N6). Leave the section blank if none.
 
 ## How it is assessed
 
@@ -52,7 +58,7 @@ offers is only *additive* if the baseline does not already cover it:
 | Telemetry (issue #93) — `telemetry/log.ndjson`, one record per default-branch gate run | A time-series of scores, gate wall-time, and budget headroom — the bench measuring itself |
 | The model/provider registry (issue #206) + smoke (issue #298) | Which models run and that each is *callable* with a real 1-token request — proof of servability, **not** of being better |
 
-Every study lands as a **split verdict**, in three parts, always all three:
+Every study lands as a **split verdict**, in four parts, always all four:
 
 - **Redundant** — the capabilities the baseline above already covers. A tool
   that only restates what `gate.sh`, the negative controls, telemetry, or the
@@ -64,6 +70,15 @@ Every study lands as a **split verdict**, in three parts, always all three:
   surface that would carry it (one design's opt-in, a single `scripts/` tool, a
   `lib/` helper), and the cost of that seam — including the license reach, which
   under N2 can rule a tool out for shared core no matter how additive it is.
+- **Features worth lifting (ideas only)** — always present; write `none` when
+  empty. Capabilities the bench could reimplement itself, clean-room (no code
+  copied or vendored), even when adopting the tool is declined. Each item
+  names the vendor feature with a source path, the bench gap (a file path or
+  an issue), a rough size, and the risk. Drop anything that fails N6 (it does
+  not trace to a real design-session need). This is separate from integration:
+  integration depends on the tool, lifting rewrites the idea. The shape of one
+  filled section is the comment on
+  [issue #1126](https://github.com/shaiss/print-bench/issues/1126#issuecomment-7604477994).
 
 Two disciplines keep the verdict honest:
 
