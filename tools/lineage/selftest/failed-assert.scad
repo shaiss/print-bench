@@ -7,6 +7,11 @@
 // stay a failed render. base-safe.scad is the clean empty this is not: no
 // assert, so the base-safety proof may count it as zero facets. A design
 // that blew up mid-render must not look like one.
+//
+// The assertion message quotes the empty-object phrase on purpose. The
+// guard may ignore only a line that is that diagnostic and nothing else.
+// A filter that drops every line containing the phrase would also drop
+// this assertion, and the selftest must then fail.
 
 $fn = 8;
 
@@ -14,4 +19,4 @@ module lid() {
     cube([10, 10, 2], center = true);
 }
 
-assert(false, "selftest: a failing assert must not count as a clean empty");
+assert(false, "selftest: a failing assert must not count as a clean empty (Current top level object is empty)");
