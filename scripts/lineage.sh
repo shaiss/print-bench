@@ -55,7 +55,7 @@ read -ra OSC_ARGS <<<"${OPENSCAD_ARGS:-}"
 # same exit 1 — so keying on the empty message alone would report a design that
 # blew up mid-render as one that cleanly emitted no geometry, and the
 # base-safety proof would pass on a design nobody can even render. Demanding
-# the absence of ERROR is what keeps "empty" meaning empty.
+# the absence of any other ERROR is what keeps "empty" meaning empty.
 #
 # LINEAGE_RENDER_LOG=<path>, when set, additionally saves OpenSCAD's full
 # output there on every path (an optional out-parameter: unset by default,
@@ -81,8 +81,16 @@ lineage_render_binstl() {
     printf '%s\n' "$log" > "$LINEAGE_RENDER_LOG"
   fi
   if (( rc != 0 )); then
+    # Nightly builds since 2026-12-02 (openscad/openscad f051005c92 / #7327)
+    # log this line in the error group, so it now reads
+    # "ERROR: Current top level object is empty." The Oct 2026 nightly still
+    # prints it bare. Strip only that whole line, either wording, before the
+    # ERROR test. A failed assert, a parse error or a CGAL error is a
+    # different line and still fails the render.
+    local errs
+    errs=$(sed -E '/^[[:space:]]*(ERROR: )?Current top level object is empty\.?[[:space:]]*$/d' <<<"$log")
     if grep -qF "Current top level object is empty" <<<"$log" \
-       && ! grep -qF "ERROR" <<<"$log"; then
+       && ! grep -qF "ERROR" <<<"$errs"; then
       return 0
     fi
     sed 's/^/      /' <<<"$log" | tail -20
@@ -197,6 +205,24 @@ lineage_selftest() {
     echo "FAIL  selftest: facet counts do not separate a base-safe file from an ordinary one"
     echo "      base-safe.scad: ${n_safe} facets (expected 0), base.scad: ${n_base} facets (expected non-zero)."
     rc=1
+  fi
+
+  # Not in the render loop above: success here is a NON-zero render. An empty
+  # top level that also trips assert(false) prints the empty-object line on
+  # top of the assert's ERROR (nightly 2026.12.08+ prefixes the empty line
+  # with "ERROR:" too). Treating that as a clean empty would let the
+  # base-safety proof pass a design nobody can render.
+  if [[ ! -f "${src}/failed-assert.scad" ]]; then
+    echo "FAIL  selftest: fixture ${src}/failed-assert.scad is missing"
+    return 1
+  fi
+  if lineage_render_binstl "${src}/failed-assert.scad" "${out}/failed-assert.stl"; then
+    echo "FAIL  selftest: failed-assert.scad rendered as a clean empty"
+    echo "      A failing assert(false) on an empty top level must be a failed"
+    echo "      render, not the zero-facet success the base-safety proof accepts."
+    rc=1
+  else
+    echo "ok    selftest: a failing assert on an empty top level is a failed render, not a clean empty"
   fi
 
   return "$rc"

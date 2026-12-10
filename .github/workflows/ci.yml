@@ -429,9 +429,9 @@ jobs:
         uses: ./.github/actions/setup-openscad-nightly
         with:
           # Bump when the OBS package set must be re-fetched (issue #916).
-          # 2026-10-24 salts the key so this PR proves a cache-miss install
+          # 2026-12-09 salts the key so this PR proves a cache-miss install
           # on ubuntu-24.04 (VERSION_ID is also in the action's cache key).
-          cache-version: "2026-10-24"
+          cache-version: "2026-12-09"
       - name: Install the render toolchain (xvfb, ImageMagick, gifsicle)
         if: steps.plan.outputs.render == 'true'
         # Deliberately plain apt-get rather than awalsh128/cache-apt-pkgs-action,
@@ -1202,7 +1202,7 @@ jobs:
         # it does in the gate that judges the printable parts.
         uses: ./.github/actions/setup-openscad-nightly
         with:
-          cache-version: "2026-10-24"
+          cache-version: "2026-12-09"
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
@@ -1359,7 +1359,7 @@ jobs:
       - name: Install OpenSCAD nightly (cached)
         uses: ./.github/actions/setup-openscad-nightly
         with:
-          cache-version: "2026-10-24"
+          cache-version: "2026-12-09"
       # Same reason as scad-check above: check.sh's fusecheck selftest needs
       # printcheck, and the selftest has no skip path.
       - uses: actions/setup-python@v7
@@ -1431,7 +1431,7 @@ jobs:
         if: needs.changes.outputs.gate_designs != ''
         uses: ./.github/actions/setup-openscad-nightly
         with:
-          cache-version: "2026-10-24"
+          cache-version: "2026-12-09"
       - uses: actions/setup-python@v7
         if: needs.changes.outputs.gate_designs != ''
         with:
@@ -1452,7 +1452,7 @@ jobs:
         # Ahead of the gate, and blocking, because a gate that has silently
         # stopped firing is indistinguishable from a gate with nothing to
         # report — every derivative below would pass by saying nothing. It
-        # costs seconds: four small fixtures, no printcheck, no slicer.
+        # costs seconds: five small fixtures, no printcheck, no slicer.
         if: needs.changes.outputs.gate_designs != ''
         env:
           OPENSCAD_BIN: openscad-nightly
@@ -1797,7 +1797,7 @@ jobs:
         # Same engine as render-gate so base and head render identically.
         uses: ./.github/actions/setup-openscad-nightly
         with:
-          cache-version: "2026-10-24"
+          cache-version: "2026-12-09"
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
