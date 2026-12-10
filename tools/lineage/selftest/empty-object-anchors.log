@@ -1,0 +1,8 @@
+# Synthetic OpenSCAD log for scripts/lineage.sh selftest. Not a real render.
+# The filter must keep the leading-text and trailing-text ERROR lines (they
+# only contain the empty-object phrase) and strip only whole-line diagnostics.
+ERROR: earlier failure. Current top level object is empty.
+ERROR: Current top level object is empty. because of earlier failure
+Current top level object is empty.
+ERROR: Current top level object is empty.
+  Current top level object is empty.
