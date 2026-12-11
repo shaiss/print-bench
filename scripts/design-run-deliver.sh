@@ -1640,6 +1640,27 @@ burn_assert_require_hashes() {
   return 0
 }
 
+# Mutation strip for #890: remove --require-hashes from every physical line
+# of a (possibly backslash-continued) `pip install`, while leaving full-line
+# comments intact so a comment-only mention still fails the production guard.
+# Matching only `/pip install/` leaves the flag on a continuation line and
+# selftest exits "mutation failed to strip --require-hashes".
+burn_mutate_strip_require_hashes() {
+  awk '
+    BEGIN { continuing = 0 }
+    /^[[:space:]]*#/ { print; next }
+    {
+      if (/pip install/ || continuing) {
+        gsub(/ --require-hashes/, "")
+        continuing = ($0 ~ /\\[[:space:]]*$/)
+        print
+        next
+      }
+      print
+    }
+  '
+}
+
 selftest() {
   local repo_root="$1"
   local tmp root bare base
@@ -4773,11 +4794,7 @@ EOF
   # fixture still looks "green" to the old comment-satisfied check.
   {
     mut="${tmp}/burn-require-hashes-mut.yml"
-    awk '
-      /^[[:space:]]*#/ { print; next }
-      /pip install/ { gsub(/ --require-hashes/, ""); print; next }
-      { print }
-    ' "$burn" > "$mut"
+    burn_mutate_strip_require_hashes < "$burn" > "$mut"
     # Comment-only mention must remain (otherwise we are not testing #890).
     grep -q -- '--require-hashes' "$mut" || {
       echo "selftest: mutation fixture lost its comment mention of --require-hashes" >&2
@@ -4792,6 +4809,57 @@ EOF
     fi
     if burn_assert_require_hashes "$mut" 2>/dev/null; then
       echo "selftest: --require-hashes guard accepted a comment-only mention (#890)" >&2
+      exit 1
+    fi
+  }
+  # Multiline continuation fixture (#890 Copilot): --require-hashes sits on a
+  # backslash-continuation line, with a full-line comment also mentioning it.
+  # (a) unmutated passes; (b) fixed mutation strips + guard fails; (c) the
+  # comment-only residue still fails. The old `/pip install/`-only mutation
+  # must leave the continuation flag intact on this fixture.
+  {
+    ml="${tmp}/burn-require-hashes-multiline.yml"
+    cat > "$ml" <<'EOF'
+      # decoy: workflow comment mentioning --require-hashes
+      - name: Install preflight Python tools after disabling sudo
+        id: preflight_pip
+        run: |
+          # full-line comment about --require-hashes must survive mutation
+          python3 -m pip install \
+            --require-hashes --no-deps --only-binary :all: -r "$req"
+          python3 -m pip install --no-deps --no-build-isolation -e tools/printcheck
+      - name: Next step
+EOF
+    burn_assert_require_hashes "$ml" || {
+      echo "selftest: multiline --require-hashes fixture must pass unmutated" >&2
+      exit 1
+    }
+    old_mut="${tmp}/burn-require-hashes-multiline-old-mut.yml"
+    awk '
+      /^[[:space:]]*#/ { print; next }
+      /pip install/ { gsub(/ --require-hashes/, ""); print; next }
+      { print }
+    ' "$ml" > "$old_mut"
+    if ! burn_preflight_pip_run_flat "$old_mut" \
+         | grep -E '^[[:space:]]*python3 -m pip install .* -r ' \
+         | grep -qF -- '--require-hashes'; then
+      echo "selftest: expected old pip-install-only mutation to leave continuation --require-hashes" >&2
+      exit 1
+    fi
+    mut="${tmp}/burn-require-hashes-multiline-mut.yml"
+    burn_mutate_strip_require_hashes < "$ml" > "$mut"
+    grep -q -- '--require-hashes' "$mut" || {
+      echo "selftest: multiline mutation fixture lost its comment mention of --require-hashes" >&2
+      exit 1
+    }
+    if burn_preflight_pip_run_flat "$mut" \
+         | grep -E '^[[:space:]]*python3 -m pip install .* -r ' \
+         | grep -qF -- '--require-hashes'; then
+      echo "selftest: mutation failed to strip --require-hashes from multiline pip install" >&2
+      exit 1
+    fi
+    if burn_assert_require_hashes "$mut" 2>/dev/null; then
+      echo "selftest: --require-hashes guard accepted comment-only multiline mutation (#890)" >&2
       exit 1
     fi
   }
