@@ -26,8 +26,11 @@
 #     host, no userinfo-spoofed URL, no reserved GitHub path (settings, …).
 #   * The running repository is never a vendor candidate: `GITHUB_REPOSITORY`
 #     when set, otherwise `shaiss/print-bench`, compared case-insensitively.
-#     A URL that appears only inside a "Features worth lifting" section is not
-#     a candidate either — that section cites bench gaps, not the vendor.
+#     A URL that appears only inside the issue-form "Features worth lifting"
+#     field is not a candidate either — that field cites bench gaps, not the
+#     vendor. Only an exact `### <field label>` heading from
+#     .github/ISSUE_TEMPLATE/adoption-study.yml, outside a code fence, starts
+#     or ends that field.
 #   * The clone runs NO vendor code: `git clone` only writes files, hooks are
 #     disabled (core.hooksPath=/dev/null), submodules are not recursed, and the
 #     package is NEVER installed or executed. The "code-level comparison" is a
@@ -73,33 +76,106 @@ text = os.environ.get("ASSESSOR_RAW_TEXT", "")
 _self = os.environ.get("GITHUB_REPOSITORY", "").strip() or "shaiss/print-bench"
 SELF_REPO = _self.lower()
 
-def without_lifting_sections(src):
-    """Drop "Features worth lifting" sections. Issue forms render field labels
-    as ### headings; the template uses ##. A URL that also appears outside the
-    section is kept, at its outside occurrence."""
+LIFTING_LABEL = "Features worth lifting (ideas only)"
+
+def form_field_labels():
+    """Field labels from the adoption-study issue form. GitHub renders each
+    as a top-level `### <label>` heading. Stdlib only — the form is
+    line-shaped (`      label: ...`), and this parser must not grow a YAML
+    dependency. A missing or empty form falls back to the labels the form
+    ships with, so a checkout that cannot see the file still bounds the field."""
+    path = os.path.join(".github", "ISSUE_TEMPLATE", "adoption-study.yml")
+    labels = []
+    try:
+        with open(path, encoding="utf-8") as fh:
+            in_body = False
+            for line in fh:
+                if not in_body:
+                    if line.startswith("body:"):
+                        in_body = True
+                    continue
+                m = re.match(r"^      label: (.+?)\s*$", line)
+                if not m:
+                    continue
+                raw = m.group(1).strip()
+                if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "\"'":
+                    raw = raw[1:-1]
+                labels.append(raw)
+    except OSError:
+        labels = []
+    if labels:
+        return labels
+    return [
+        "Vendor / company",
+        "Product name",
+        "Product URL",
+        "License",
+        "Category",
+        "What it does / what it claims",
+        "Capabilities offered",
+        "Integration surface",
+        LIFTING_LABEL,
+        "Links & docs",
+        "Licensing & distribution notes",
+        "Maintenance & provenance",
+        "Assumptions & claims to verify",
+        "Open questions",
+    ]
+
+def without_lifting_sections(src, labels):
+    """Drop the issue-form Features worth lifting field.
+
+    Only an exact top-level form heading (`### <label>` for a label in the
+    form, optional closing hashes) outside a code fence starts or ends the
+    field. A `#` or `##` line, a non-label `###` line, and the same words
+    inside ``` or ~~~ fences are body text. A URL that also appears outside
+    the field is kept, at its outside occurrence."""
+    label_set = set(labels)
     lines = src.splitlines(keepends=True)
     out = []
     skipping = False
-    skip_level = 0
-    head = re.compile(r"^(#{1,6})[ \t]+(.*)$")
-    lift = re.compile(r"features worth lifting\b", re.IGNORECASE)
+    in_fence = False
+    fence_char = ""
+    fence_len = 0
+    fence_re = re.compile(r"^( {0,3})(`{3,}|~{3,})(.*)$")
+    field_re = re.compile(r"^###[ \t]+(.*)$")
     for line in lines:
         bare = line.rstrip("\r\n")
-        m = head.match(bare)
-        if m:
-            level = len(m.group(1))
-            title = m.group(2).strip().rstrip("#").strip()
-            if skipping and level <= skip_level:
-                skipping = False
-            if not skipping and lift.match(title):
-                skipping = True
-                skip_level = level
-                continue
+        fm = fence_re.match(bare)
+        if fm:
+            marks = fm.group(2)
+            rest = fm.group(3)
+            char = marks[0]
+            length = len(marks)
+            if not in_fence:
+                # A backtick fence whose info string contains a backtick is
+                # not an opener (CommonMark).
+                if not (char == "`" and "`" in rest):
+                    in_fence = True
+                    fence_char = char
+                    fence_len = length
+            elif char == fence_char and length >= fence_len and rest.strip() == "":
+                in_fence = False
+            if not skipping:
+                out.append(line)
+            continue
+        if in_fence:
+            if not skipping:
+                out.append(line)
+            continue
+        hm = field_re.match(bare)
+        if hm:
+            title = hm.group(1).strip()
+            title = re.sub(r"[ \t]+#+\s*$", "", title).strip()
+            if title in label_set:
+                skipping = title == LIFTING_LABEL
+                if skipping:
+                    continue
         if not skipping:
             out.append(line)
     return "".join(out)
 
-scanned = without_lifting_sections(text)
+scanned = without_lifting_sections(text, form_field_labels())
 
 # GitHub reserved first-path segments that are NOT user/org repo owners. A URL
 # like github.com/settings/keys must never be treated as the repo "settings/keys".
@@ -354,14 +430,15 @@ https://github.com/acme-robotics/slicerpro
     echo "FAIL  selftest: running repo was still a vendor candidate: [$out]"; return 1
   fi
 
-  # A non-self URL that appears ONLY in the lifting section is not a candidate.
+  # A non-self URL that appears ONLY in the lifting field is not a candidate.
   # The same URL repeated under Links & docs still is (it is not lifting-only).
-  out="$(GITHUB_REPOSITORY='' ASSESSOR_RAW_TEXT='## Features worth lifting (ideas only)
+  # The boundary is the form's ### field heading, not a ## heading.
+  out="$(GITHUB_REPOSITORY='' ASSESSOR_RAW_TEXT='### Features worth lifting (ideas only)
 
 https://github.com/someone/unrelated
 https://github.com/acme-robotics/slicerpro
 
-## Links & docs
+### Links & docs
 
 https://github.com/acme-robotics/slicerpro
 ' extract_repo_urls)"
@@ -369,6 +446,74 @@ https://github.com/acme-robotics/slicerpro
     echo "ok    selftest: a lifting-only URL is dropped; one also named outside the section is kept"
   else
     echo "FAIL  selftest: lifting-only exclusion wrong, got: [$out]"; return 1
+  fi
+
+  # A fenced "### Features worth lifting" example inside Links & docs is body
+  # text. Both fence characters: the vendor URL after the fence stays primary.
+  out="$(GITHUB_REPOSITORY='' ASSESSOR_RAW_TEXT='### Links & docs
+
+```md
+### Features worth lifting (ideas only)
+```
+
+https://github.com/acme-robotics/slicerpro
+' extract_repo_urls)"
+  if [ "$out" = "acme-robotics/slicerpro" ]; then
+    echo "ok    selftest: a backtick-fenced lifting heading does not drop the vendor"
+  else
+    echo "FAIL  selftest: backtick-fenced lifting heading hid the vendor: [$out]"; return 1
+  fi
+
+  out="$(GITHUB_REPOSITORY='' ASSESSOR_RAW_TEXT='### Links & docs
+
+~~~
+### Features worth lifting (ideas only)
+~~~
+
+https://github.com/acme-robotics/slicerpro
+' extract_repo_urls)"
+  if [ "$out" = "acme-robotics/slicerpro" ]; then
+    echo "ok    selftest: a tilde-fenced lifting heading does not drop the vendor"
+  else
+    echo "FAIL  selftest: tilde-fenced lifting heading hid the vendor: [$out]"; return 1
+  fi
+
+  # A # or ## line, or a ### line that is not a form field, inside the lifting
+  # field does not end it. A third-party URL after those lines stays out of
+  # vendor selection.
+  out="$(GITHUB_REPOSITORY='' ASSESSOR_RAW_TEXT='### Features worth lifting (ideas only)
+
+# note
+## also a note
+### not a form field
+https://github.com/someone/unrelated
+
+### Links & docs
+
+https://github.com/acme-robotics/slicerpro
+' extract_repo_urls)"
+  if [ "$out" = "acme-robotics/slicerpro" ]; then
+    echo "ok    selftest: lesser headings inside the lifting field do not end it"
+  else
+    echo "FAIL  selftest: a heading inside the lifting field ended it: [$out]"; return 1
+  fi
+
+  # A ## Features worth lifting line in an earlier field is not a form-field
+  # boundary, so the later ### fields — and the vendor they name — stay visible.
+  out="$(GITHUB_REPOSITORY='' ASSESSOR_RAW_TEXT='### Integration surface
+
+## Features worth lifting
+
+a sketch, not a repo
+
+### Links & docs
+
+https://github.com/acme-robotics/slicerpro
+' extract_repo_urls)"
+  if [ "$out" = "acme-robotics/slicerpro" ]; then
+    echo "ok    selftest: a ## lifting line in an earlier field does not hide later fields"
+  else
+    echo "FAIL  selftest: an earlier ## lifting line hid later fields: [$out]"; return 1
   fi
 }
 
