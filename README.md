@@ -276,7 +276,7 @@ write-scoped workflows is in [docs/actions-security.md](docs/actions-security.md
 Wondering whether an outside library, slicer, or service belongs in the bench?
 File an **Adoption study** issue: a neutral, repeatable evaluation that measures
 the tool against print-bench's own gates and reports where it is redundant,
-where it is additive, and where integration would make sense — no adoption
+where it is additive, where integration would make sense, and which features are worth lifting — no adoption
 decision implied by asking. The process, the disposition labels, and how Reeve
 surfaces studies awaiting a read live in
 [docs/adoption-studies.md](docs/adoption-studies.md).

@@ -5,7 +5,7 @@ name: Adoption-study assessor (scheduled advisory verdicts)
 # open `adoption-study` issues that carry no `disposition:*` label (the
 # "awaiting a disposition" set — docs/adoption-studies.md) and posts ONE
 # advisory split-verdict comment per study: the redundant / additive /
-# where-integration reading plus qualifying questions, modelled on the worked
+# where-integration / features worth lifting reading plus qualifying questions, modelled on the worked
 # example (issue #332). A human then applies the `disposition:*` label.
 #
 # Before the agent runs, a TRUSTED workflow step (scripts/assessor-context.sh)

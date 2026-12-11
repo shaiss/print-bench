@@ -3,7 +3,7 @@
 **Status: BUILT (shipped disarmed).** This document is the design of record for
 the unattended agent that reads a filed [adoption study](adoption-studies.md)
 and auto-drafts its split verdict — the *redundant / additive /
-where-integration* reading a human writes today. The routine is built and
+where-integration / features worth lifting* reading a human writes today. The routine is built and
 committed; it **ships disarmed** — the git-tracked `.github/adoption-assessor.conf`
 carries `enabled: true`, but the live `ADOPTION_ASSESSOR_ENABLED` repo variable
 is **unset**, so nothing fires until a maintainer arms it with that one repo
