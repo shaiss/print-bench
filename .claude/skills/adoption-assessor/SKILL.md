@@ -1,6 +1,6 @@
 ---
 name: adoption-assessor
-description: Unattended, advisory-only assessor that reads ONE filed adoption-study issue and auto-drafts its split verdict (redundant / additive / where integration makes sense) as a comment a human still dispositions. It drafts; it never decides adoption, applies a label, or merges. Runs on a schedule (shipped disarmed) or when invoked as /adoption-assessor [issue-numbers].
+description: Unattended, advisory-only assessor that reads ONE filed adoption-study issue and auto-drafts its split verdict (redundant / additive / where integration makes sense / features worth lifting) as a comment a human still dispositions. It drafts; it never decides adoption, applies a label, or merges. Runs on a schedule (shipped disarmed) or when invoked as /adoption-assessor [issue-numbers].
 ---
 
 # Adoption-study assessor

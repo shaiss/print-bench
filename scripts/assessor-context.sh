@@ -24,6 +24,10 @@
 #   * Only `https://github.com/<owner>/<repo>` URLs are ever cloned — extracted
 #     and validated by the `--selftest`-proven parser below. No ssh, no other
 #     host, no userinfo-spoofed URL, no reserved GitHub path (settings, …).
+#   * The running repository is never a vendor candidate: `GITHUB_REPOSITORY`
+#     when set, otherwise `shaiss/print-bench`, compared case-insensitively.
+#     A URL that appears only inside a "Features worth lifting" section is not
+#     a candidate either — that section cites bench gaps, not the vendor.
 #   * The clone runs NO vendor code: `git clone` only writes files, hooks are
 #     disabled (core.hooksPath=/dev/null), submodules are not recursed, and the
 #     package is NEVER installed or executed. The "code-level comparison" is a
@@ -64,6 +68,39 @@ import os, re, sys
 
 text = os.environ.get("ASSESSOR_RAW_TEXT", "")
 
+# The repo this routine runs in is never the vendor. CI sets GITHUB_REPOSITORY;
+# a local run falls back to the bench itself. Compared case-insensitively.
+_self = os.environ.get("GITHUB_REPOSITORY", "").strip() or "shaiss/print-bench"
+SELF_REPO = _self.lower()
+
+def without_lifting_sections(src):
+    """Drop "Features worth lifting" sections. Issue forms render field labels
+    as ### headings; the template uses ##. A URL that also appears outside the
+    section is kept, at its outside occurrence."""
+    lines = src.splitlines(keepends=True)
+    out = []
+    skipping = False
+    skip_level = 0
+    head = re.compile(r"^(#{1,6})[ \t]+(.*)$")
+    lift = re.compile(r"features worth lifting\b", re.IGNORECASE)
+    for line in lines:
+        bare = line.rstrip("\r\n")
+        m = head.match(bare)
+        if m:
+            level = len(m.group(1))
+            title = m.group(2).strip().rstrip("#").strip()
+            if skipping and level <= skip_level:
+                skipping = False
+            if not skipping and lift.match(title):
+                skipping = True
+                skip_level = level
+                continue
+        if not skipping:
+            out.append(line)
+    return "".join(out)
+
+scanned = without_lifting_sections(text)
+
 # GitHub reserved first-path segments that are NOT user/org repo owners. A URL
 # like github.com/settings/keys must never be treated as the repo "settings/keys".
 RESERVED = {
@@ -86,7 +123,7 @@ pat = re.compile(
 )
 
 seen = []
-for m in pat.finditer(text):
+for m in pat.finditer(scanned):
     owner, repo = m.group(1), m.group(2)
     if repo.lower().endswith(".git"):
         repo = repo[:-4]
@@ -96,6 +133,8 @@ for m in pat.finditer(text):
     if owner.lower() in RESERVED:
         continue
     slug = f"{owner}/{repo}"
+    if slug.lower() == SELF_REPO:
+        continue
     if slug not in seen:
         seen.append(slug)
 
@@ -221,6 +260,10 @@ assemble() {
 
 selftest() {
   local out
+  # Pin the fallback self-repo. A caller with GITHUB_REPOSITORY set must not
+  # change the cases that document "unset"; the cases that need the env var
+  # set it on the command.
+  unset GITHUB_REPOSITORY
 
   # GOOD: a study-shaped body → the primary repo, with path / anchor / .git
   # stripped and duplicates collapsed to one slug.
@@ -270,6 +313,62 @@ file:///etc/passwd
     echo "ok    selftest: multiple repos preserve first-seen order and dedupe"
   else
     echo "FAIL  selftest: order/dedup wrong, got: [$out]"; return 1
+  fi
+
+  # REGRESSION: a print-bench gap URL in Features worth lifting must not become
+  # the vendor tree when Product URL is not a GitHub repo and Links & docs
+  # names the real vendor. Issue forms render labels as ### headings. With
+  # GITHUB_REPOSITORY unset the fallback self-repo is shaiss/print-bench.
+  out="$(GITHUB_REPOSITORY='' ASSESSOR_RAW_TEXT='### Product URL
+
+https://example.com
+
+### Features worth lifting (ideas only)
+
+https://github.com/shaiss/print-bench/issues/842
+
+### Links & docs
+
+https://github.com/acme-robotics/slicerpro
+' extract_repo_urls)"
+  if [ "$out" = "acme-robotics/slicerpro" ]; then
+    echo "ok    selftest: a print-bench gap URL in Features worth lifting is not the vendor"
+  else
+    echo "FAIL  selftest: lifting-section print-bench URL hijacked vendor selection: [$out]"; return 1
+  fi
+
+  # The running repo is excluded wherever it appears, case-insensitively,
+  # including outside the lifting section. GITHUB_REPOSITORY wins over the
+  # shaiss/print-bench fallback.
+  out="$(GITHUB_REPOSITORY='Shaiss/PRINT-BENCH' ASSESSOR_RAW_TEXT='### Product URL
+
+https://github.com/shaiss/Print-Bench
+
+### Links & docs
+
+https://github.com/acme-robotics/slicerpro
+' extract_repo_urls)"
+  if [ "$out" = "acme-robotics/slicerpro" ]; then
+    echo "ok    selftest: GITHUB_REPOSITORY is excluded case-insensitively, even outside the lifting section"
+  else
+    echo "FAIL  selftest: running repo was still a vendor candidate: [$out]"; return 1
+  fi
+
+  # A non-self URL that appears ONLY in the lifting section is not a candidate.
+  # The same URL repeated under Links & docs still is (it is not lifting-only).
+  out="$(GITHUB_REPOSITORY='' ASSESSOR_RAW_TEXT='## Features worth lifting (ideas only)
+
+https://github.com/someone/unrelated
+https://github.com/acme-robotics/slicerpro
+
+## Links & docs
+
+https://github.com/acme-robotics/slicerpro
+' extract_repo_urls)"
+  if [ "$out" = "acme-robotics/slicerpro" ]; then
+    echo "ok    selftest: a lifting-only URL is dropped; one also named outside the section is kept"
+  else
+    echo "FAIL  selftest: lifting-only exclusion wrong, got: [$out]"; return 1
   fi
 }
 

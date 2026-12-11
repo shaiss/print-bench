@@ -42,8 +42,9 @@ two are kept identical the same way the design-brief form mirrors
 - **features worth lifting** are optional and clean-room: capabilities the
   bench could reimplement itself (no code copied or vendored), even if the
   product is not adopted. One item per line — the feature, the gap it would
-  fill (a file or an issue), a rough size. A candidate must trace to a real
-  design-session need (N6). Leave the section blank if none.
+  fill (a file path or a #issue number, not a GitHub URL), a rough size. A
+  candidate must trace to a real design-session need (N6). Leave the section
+  blank if none.
 
 ## How it is assessed
 
@@ -74,10 +75,10 @@ Every study lands as a **split verdict**, in four parts, always all four:
   empty. Capabilities the bench could reimplement itself, clean-room (no code
   copied or vendored), even when adopting the tool is declined. Each item
   names the vendor feature with a source path, the bench gap (a file path or
-  an issue), a rough size, and the risk. Drop anything that fails N6 (it does
-  not trace to a real design-session need). This is separate from integration:
-  integration depends on the tool, lifting rewrites the idea. The shape of one
-  filled section is the comment on
+  a #issue number, not a GitHub URL), a rough size, and the risk. Drop
+  anything that fails N6 (it does not trace to a real design-session need).
+  This is separate from integration: integration depends on the tool, lifting
+  rewrites the idea. The shape of one filled section is the comment on
   [issue #1126](https://github.com/shaiss/print-bench/issues/1126#issuecomment-7604477994).
 
 Two disciplines keep the verdict honest:
