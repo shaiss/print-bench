@@ -26,10 +26,11 @@ a stop and cannot come off:
 
 It is a flat plate about 52 mm across and 13 mm deep at the back, which on
 a 25 mm collar reads more like a small tracker than a hanging disc. At about
-15.5 g it goes unnoticed on a medium or large dog and is a lot of tag on a
-toy breed: check it suits the dog before you print. On the back, the collar
-lies between two grooved rails and a flat clip slides in behind it until
-two latch fingers click. Pinch the two ears together to take it off:
+15.5 g (17 g with the bumper) it should go unnoticed on a medium or large
+dog and is a lot of tag on a toy breed: check it suits the dog before you
+print. On the back, the collar lies between two grooved rails and a flat
+clip slides in behind it until two latch fingers click. Pinch the two ears
+together to take it off:
 
 ![The tag on a 25 mm collar](previews/on-collar.png)
 
@@ -83,6 +84,17 @@ The same read, seen along one rim:
 
 ![The coupon's park gauge along the rim: the door bar's edge lines up with the rim notch](previews/coupon-gauge.png)
 
+If the shadow is hard to judge in the light you tune in, colour the notches
+as the pictures do. Take the slider out first: close the door and push a
+pen through the two holes in the tray's floor. Then touch a little paint or
+nail polish onto each notch's floor with a toothpick, not the bottle's
+brush, or rub a dark wax crayon in and wipe the rim's top clean. Keep the
+colour inside the notch: its two ends, about 1 mm apart, are the whole
+window, so colour spread past them makes a door parked outside it look
+inside. Let it dry before the slider goes back in, or it can run into the
+gap beside the slider and glue it. It can stay on: you keep the tray for
+every round.
+
 ## What you get
 
 Seven printed parts. Six are rigid and print together; the bumper is optional.
@@ -94,7 +106,7 @@ Seven printed parts. Six are rigid and print together; the bumper is optional.
 | `number` | white + black digits + orange hint | the phone number card; the address pocket is on its back | 48.5 × 29.6 × 2.2 mm |
 | `address` | white + black text + orange tab | the captive pull-out card | 46.2 × 38.0 × 1.0 mm |
 | `back` | teal | slide-on back plate with two self-locking pawls and the two collar rails | 50.9 × 31.6 × 7.3 mm |
-| `clip` | teal | slides in behind the collar and latches | 45.0 × 28.6 × 1.8 mm |
+| `clip` | teal | slides in behind the collar and latches. Worth a spare: it is the one small loose part, out of the tag whenever the collar is washed or swapped, and easy to drop in the grass. Add a second copy to the teal plate in the slicer (about 46 minutes and 2.5 g more, on the basis below), or keep the coupon's clip if it passed its check at the `clip_fit` and `collar_w` you print with: it is the same part, in the coupon's colour, with its fit value engraved underneath | 45.0 × 28.6 × 1.8 mm |
 | `bumper` | TPU, any colour | soft band round the rim, for comfort and quiet; its lip also stands 1.0 mm off the face, above the door's 0.8 mm grip pad, so a tag laid or dragged face down on a floor rides on TPU, not on the pad. The tag works without it | 54.1 × 35.5 × 4.8 mm |
 
 Assembled it is 52 × 33 mm and 7.2 mm thick (12.9 mm at the two rails, for a
@@ -399,8 +411,9 @@ calibration. Never reach for elephant-foot compensation.
 6. Stretch the **bumper** over the front rim until its rib drops into the
    groove.
 7. Lay the collar between the two rails on the back and slide the **clip** in
-   from the side until it clicks. To take the tag off, pinch the two ears
-   together and slide the clip out.
+   from the side until it clicks. Put it on with the name the right way up
+   for someone facing the dog: it clips on upside down just as easily. To
+   take the tag off, pinch the two ears together and slide the clip out.
 
 In use: push the orange bar up to read the number, push it back down to cover
 it. Pull the orange tab to read the address, push it home until it clicks.
@@ -429,9 +442,10 @@ back down before you walk away.
 - It is sized for a 25 × 3 mm collar. Measure your collar's width and
   thickness before you print anything, and set `collar_w` and `collar_t`
   (a wider collar needs a taller tag, `tag_h`; the file says how tall).
-  The clip fits one thickness: on a thinner collar it works but slides along
-  it, so reprint the back plate and clip with your `collar_t`. Set the width
-  too: left at 25 mm, a 19 mm collar has 6.6 mm of play between the rails.
+  The rails fit one thickness: on a thinner collar the tag works but slides
+  along it, so reprint the back plate with your `collar_t` (the clip is the
+  same at any thickness). Set the width too: left at 25 mm, a 19 mm collar
+  has 6.6 mm of play between the rails.
   The mount is for a flat strap. A rolled or rope collar has no flat face
   for it to hold, so the tag can tilt about it, and the file refuses a
   collar thicker than 6 mm.

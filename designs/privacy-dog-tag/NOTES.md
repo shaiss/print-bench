@@ -550,7 +550,9 @@ before the colour plates.
 - **The open card is a lever.** About 14 N across the tab, with the card out,
   bends the 1 mm card at the mouth for good.
 - **One collar thickness.** The tunnel is `collar_t` + 0.4 mm. On a thinner
-  collar the tag slides along it; reprint the back plate and clip.
+  collar the tag slides along it; reprint the back plate. The clip does not
+  change with `collar_t`, only with `clip_fit` and `collar_w` (its STL is
+  byte-identical at 2, 3 and 5 mm).
 - **One-colour prints.** Engraved white-on-white digits read by shadow only.
   Without colour inlays, rub paint or wax crayon into the lettering.
 - **Angle.** Read the number roughly square-on. From more than about 14°
@@ -568,9 +570,9 @@ at a time, 0.05 mm per step.
 
 Before printing anything, measure the real collar's width and thickness and
 set `collar_w` and `collar_t` (the defaults are 25 × 3 mm, assumed, not
-given): the rails and the clip follow them, and a wider collar needs a
-taller tag (`tag_h`; the file refuses one too short and says how tall)
-(Drik, review round 2).
+given): the rails follow both and the clip the width, and a wider collar
+needs a taller tag (`tag_h`; the file refuses one too short and says how
+tall) (Drik, review round 2).
 
 Watch the coupon's first layer go down: each snap arch is a 0.45 mm strip,
 two lines wide, on the bed. If one skips, lifts or drags, stop, clean and re-level the bed
@@ -841,6 +843,18 @@ the door closed, decision 4).
   twisted at the tag, or on a rolled collar the mount is not for. The v1
   week's facing word is the evidence that would reopen a back cue (Drik,
   review round 9).
+- The tag clips on upside down as readily as the right way up. Turned 180°
+  on the strap, the mirrored rails still take the collar and the clip goes
+  in from the other end, since a flat strap turned end for end is the same
+  strap: no mount can key it out. The name is the key, wrong at a glance,
+  and the right way up (name readable to someone facing the dog, tab at the
+  bottom) is the intended way, what every picture shows and what the
+  README's assembly step 7 says. Upside down, the name and SLIDE / UP read
+  upside down and the door opens toward the ground, so the edge whose knock
+  can open it (top edge first, under Limits worth knowing) is the lower
+  one, nearer the ground. The ADDRESS tab sits at the top edge, where it
+  snags most, and the address card's weight then holds it home instead of
+  pulling it toward its stop. The snag half is B2's (Drik, review round 10).
 
 ## Field test log
 
