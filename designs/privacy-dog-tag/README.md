@@ -197,10 +197,18 @@ slice the assembled preview; it is one welded lump.
   not a wider first-layer default. The arches' first layer is part of the
   spring, and a wider line strains more.
 - **Check in the slicer preview:** each snap arch must be two continuous
-  perimeters from end to end, with no gap fill and no missing segment. If
-  one shows gap fill or a single line, set the wall line width to about
-  0.22 mm (two lines make the 0.45 mm arch) or enable thin-wall detection,
-  and look again. The arches are the thin curves in this close-up of their
+  perimeters from end to end, with no gap fill and no missing segment. The
+  setting that decides it is the wall generator ("Wall generator" under
+  Quality in Bambu Studio and Orca, in Advanced mode; "Perimeter generator"
+  under Layers and perimeters in PrusaSlicer). Use Arachne, with the wall
+  line width at about 0.22 mm (two lines make the 0.45 mm arch): in
+  PrusaSlicer 2.7 that lays every arch as two clean lines. Classic at that
+  width runs a thin line of gap fill down the middle of every arch, and
+  thin-wall detection does not change either result. If your slicer's
+  Arachne still shows gap fill or a single line, switch to Classic with the
+  wall and first-layer line widths both at about 0.24 mm, which in
+  PrusaSlicer also gives two clean lines, and look again. The arches are
+  the thin curves in this close-up of their
   roots, a model render seen from straight above (not a slicer preview); the
   wide band on the right is the frame's 1.0 mm side wall (the thin step on
   its right edge is a 0.2 mm anchor pad), so each arch is under half the
