@@ -577,16 +577,19 @@ two lines wide, on the bed. If one skips, lifts or drags, stop, clean and re-lev
 before going on; a lifted arch is a spring that clicks wrong or cracks.
 The labels below are engraved `inlay_t` (0.4 mm, four layers) into the bed
 face, so they show the first layer too: shallow or fuzzy values mean it is
-squashed too flat. Raise the first layer's Z offset a touch or lower its
-flow before any fit (Jane, review round 7); never reach for elephant-foot
-compensation here, which would thin the arches (decision 15).
+squashed too flat. Raise the first layer's Z offset a touch (Live Adjust Z
+on a Prusa), or recalibrate the flow if every layer looks over-full, then
+print the whole coupon again before trusting any fit (Jane, review round
+7); never reach for elephant-foot compensation here, which would thin the
+arches (decision 15).
 Print the coupon and the six rigid parts on the same printer, nozzle and
-flow calibration, in the same brand of PETG, dried before the coupon and
-kept dry until the parts are done: if any of that changes in between,
-print the whole coupon again, tray included, since the tray stands in for
-a shell printed as things were (Jane, review round 7). The TPU bumper goes
-before the coupon or after the six parts, so the 0.2 mm nozzle stays in
-throughout.
+flow calibration (flow ratio, or extrusion multiplier in PrusaSlicer), in
+the same brand of PETG for every colour, dried before the coupon and kept
+dry until the parts are done: if any of that changes in between, print the
+whole coupon again, tray included, since the tray stands in for a shell
+printed as things were (Jane, review round 7). The TPU bumper, on its
+larger nozzle, goes before the coupon or after the six parts, so the
+0.2 mm nozzle stays in from the coupon to the last part.
 Every piece is engraved underneath with what it was printed with: the tray
 with all four fit values (`PAD`, `CARD`, `DET`, `CLIP`), the slider with
 `PAD` (on the back of its door bar, clear of the arches and of the fuse
@@ -721,7 +724,9 @@ reprint it alone with `dt_fit` +0.05.
   lowest arch's root under every setting unless the side walls below it
   are painted too. Rear is fine for the other parts, where it keeps the
   ridge off the face a reader touches.
-- Bumper: TPU 95A, its own job, any nozzle.
+- Bumper: TPU 95A, its own job, on a nozzle larger than 0.2 mm (TPU and a
+  0.2 mm nozzle do not get on), printed before the coupon or after the six
+  rigid parts (Print this first).
 - Colour: one plate per base colour (teal: shell, back plate, clip; white:
   both cards; orange: slider), so each plate only changes filament during the
   four layers its lettering occupies. Check the prime tower in each colour

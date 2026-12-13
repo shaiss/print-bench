@@ -102,8 +102,8 @@ colour at the settings below, the six rigid parts take just under 6 hours.
 That is PrusaSlicer's estimate with its own default speeds and no printer
 profile, at a 0.2 mm nozzle and 0.1 mm layers, the same basis as the
 coupon's 4½ hours below; your printer's profile is likely quicker. The
-colour plates add their filament swaps, and the TPU bumper is its own job
-(any nozzle; a larger one is fine).
+colour plates add their filament swaps, and the TPU bumper is its own job,
+on a nozzle larger than 0.2 mm (see Honest limits).
 
 A new phone number or a move is one card, not a new tag. Set `phone` (or
 `address_1` … `address_3`) and the fit values you tuned on the coupon, and
@@ -127,9 +127,11 @@ Watch its first layer go down: each snap arch is a strip just two lines
 wide, and if one skips, lifts or drags, stop and re-level before going on.
 The values are engraved 0.4 mm into the bed face, so if they come out
 shallow or fuzzy, the first layer is squashed too flat: raise the nozzle a
-touch for the first layer (its Z offset) or lower the first layer's flow
-before you trust any fit. Leave elephant-foot compensation at 0 (see Print
-settings): it would shave the arches. The coupon tells you whether your
+touch for the first layer (its Z offset, or Live Adjust Z on a Prusa), or
+recalibrate the flow if every layer looks over-full, then print the whole
+coupon again before you trust any fit. Do not reach for elephant-foot
+compensation: set it to 0, as Print settings says (many profiles ship it
+on), since it would shave the arches. The coupon tells you whether your
 printer needs one of the four fit parameters nudged before you commit to
 the colour print.
 
@@ -146,12 +148,16 @@ nearly 2 hours for the rail piece and clip). The tray is the same whatever the f
 the one you have; its label then shows the first round's values, so read each new
 piece's own label instead. Tune all three steps in a day, then leave the door
 open overnight before you print the tag. Print the coupon and the six rigid
-parts on the same printer, nozzle and flow calibration, in the same brand of
-PETG, dried before the coupon and kept dry until the parts are done: the
-tuned values hold for that machine as it was. If any of that changes in
-between, print the whole coupon again, tray included. Print the TPU bumper
-before the coupon or after the six parts, so the 0.2 mm nozzle stays in
-throughout. `NOTES.md` has the procedure under "Print this first".
+parts on the same printer, nozzle and flow calibration (the flow ratio, or
+the extrusion multiplier in PrusaSlicer), in the same brand of PETG for
+every colour, dried before the coupon and kept dry until the parts are
+done: the tuned values hold for that machine as it was. If any of that
+changes in between, print the whole coupon again, tray included: the tuned
+values do not change the tray, but it stands in for the shell, so it has to
+be printed as the shell will be. Print the TPU bumper, on its larger
+nozzle, before the coupon or after the six parts, so the 0.2 mm nozzle stays
+in from the coupon to the last part. `NOTES.md` has the procedure under
+"Print this first".
 
 The printable deliverable is a plate of the six rigid parts as six separate
 objects. Set your name, number, address and fit values in
@@ -176,7 +182,7 @@ slice the assembled preview; it is one welded lump.
   0.1 mm layers.
 - **Material:** PETG for the six rigid parts. The arches, the card's detent
   fingers and the latches are working springs: PLA creeps and cracks there.
-  TPU 95A for the bumper, as its own print job (a larger nozzle is fine).
+  TPU 95A for the bumper, as its own print job, on a nozzle larger than 0.2 mm.
 - **Infill / walls:** 3 perimeters, 100 % infill. The parts are thin enough
   that this is what a slicer does anyway.
 - **Supports:** none. Every overhang is a 45° chamfer or a V groove.
