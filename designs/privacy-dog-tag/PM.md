@@ -13,15 +13,15 @@ number at a glance, does it with one finger, and feels it click.**
 
 | # | Constraint | Number | Source | Reopens if |
 |---|---|---|---|---|
-| N1 | Closed, the tag shows the name and nothing else | no part of a digit shows in the window, no part of an address line is outside the body (`fit-number-hidden`, `fit-address-hidden`) | owner: "I like the privacy idea" | never |
+| N1 | Closed, the tag shows the name and nothing else | no part of a digit shows in the window, also where the door settles shut at the loose end of the fit; no part of an address line is outside the body (`fit-number-hidden`, `fit-number-hidden-loose`, `fit-address-hidden`) | owner: "I like the privacy idea" | never |
 | N2 | How to open it is written on the tag | every instruction ≥ 1.8 mm cap height (`min_cap_h`, asserted per line) | owner: "it also needs to be obvious should someone need to open it" | owner accepts a symbol instead of words |
-| N3 | Opening is not hard, and opening shows all of it | door ≤ 4 N, card ≤ 5 N by the model (asserted; defaults 2.3 N and 3.2 N); every digit and every address line fully uncovered (`fit-number-shown`, `fit-address-shown`) | owner: "It should also not be hard" | a field test shows the model is off by more than 2× |
-| N4 | The reveal is mechanical and it clicks | door is bistable (rise / thickness ≥ 2.3, ≥ 1 N to open, both asserted) and parks open on its own second rest; card has a detent at each end | owner: "something mechanical that reveals it" | never |
+| N3 | Opening is not hard, and opening shows all of it | door ≤ 4 N at the tight end of the pad fit, card ≤ 5 N by the model (asserted; defaults 2.0 N and 3.2 N); every digit and every address line fully uncovered (`fit-number-shown`, `fit-address-shown`) | owner: "It should also not be hard" | a field test shows the model is off by more than 2× |
+| N4 | The reveal is mechanical and it clicks | across a pad-fit window of at least ± 0.05 mm the door is bistable, needs ≥ 1 N to open, holds open with ≥ 0.35 N and parks on its own second rest with the digits clear (all asserted); card has a detent at each end | owner: "something mechanical that reveals it" | never |
 | N5 | Phone number behind the door at the top; address on a pull-tab card that slides into the bottom edge; no phone number on the card | — | owner's redirect ("forget the latch … pull tab … slide into the bottom of the tag") | owner |
 | N6 | Nothing comes off in use | card captive (`fit-captive`), door printed in place (`ci.fusecheck`), clip latched (`fit-clip-latch`) | a tag that sheds parts on a dog is litter and a choking hazard | never |
 | N7 | Multi-colour, multi-material, 0.2 mm nozzle | lettering as flush colour bodies; TPU bumper; 0.45 mm arches | owner: "take advantage of multi color and multi material … a .2 nozzle" | owner |
 | N8 | No supports, every part prints flat | 45° chamfers and V grooves only; printcheck 100/100 on all eight gated parts | repo FDM rules | never |
-| N9 | The printed springs stay inside PETG's working strain | arches ≤ 2.6 % at the tight end of their fit; card and clip fingers ≤ 2.0 % (all asserted) | NOTES, decision 4 | a material with measured data replaces PETG |
+| N9 | The printed springs stay inside PETG's working strain | arches ≤ 2.6 % mid-snap (the stem's tip included) and ≤ 2.0 % parked, at the tight end of their fit; card and clip fingers ≤ 2.0 % (all asserted). Printed PETG yields at 3.1 – 5.9 % | NOTES, decision 4 and "Strain limits" | a material with measured data replaces PETG |
 
 N2 and N3 are the two no gate can check: only a person who has never seen
 the tag can say whether it is obvious and easy. That verdict is a v1 item.
@@ -40,7 +40,7 @@ or address committed to the repo (the defaults are placeholders, and stay so).
 ## v1 — definition of done
 
 - [x] Gate green on both geometry kernels: eight parts 100/100 and
-      test-sliced, 21 fit checks and 6 motion sweeps (their negative controls
+      test-sliced, 27 fit checks and 6 motion sweeps (their negative controls
       included), the fuse check with its fused control.
 - [ ] Coupon printed; `pad_squeeze`, `card_gap`, `det_e`, `clip_fit` tuned
       and the values logged in NOTES.md.
@@ -77,13 +77,13 @@ and shows the four-colour previews next to them. No AI imagery.
 
 | # | Item | Why this rank | Cost |
 |---|---|---|---|
-| B1 | Print the coupon, tune the four knobs, log a FIELD-TEST | nothing has been printed; every force on the page is a prediction | ~11 g, about half an hour |
-| B2 | Cycle and creep test of the door (200 cycles, overnight open) | the one failure that would make the tag useless | the coupon from B1 |
-| B3 | Strap-mount variant | the mount the owner liked in the concept round; fits any collar thickness | a derivative: new back plate and a TPU strap |
+| B1 | Print the coupon, tune the four knobs, log a FIELD-TEST: the real collar's width and thickness, the forces felt, where the door parks; then smear the tag with mud, let it dry and check the door and card still work; and rake a phone torch across the closed face at dusk to see whether any digit glints through the door's gaps | nothing has been printed; every force on the page is a prediction, the collar size is assumed, and dirt and glancing light are the two leaks no gate can see (Drik, review round 1) | ~12 g a round, an evening for two or three rounds |
+| B2 | Hold-closed robustness: make the closed door harder to knock or snag open | the closed state is what the tag spends its life in, and a door knocked open shows the number to everyone until someone notices; it needs about 2 N (1.6 at the loose end of the fit) on the grip pad's edge (Drik, review round 1, promoted from B7) | options: shield the pad's lower edge, a detent at closed, or a stiffer door (`plate_t`, a fifth arch); decide after B1's numbers |
+| B3 | Cycle and creep test of the door (200 cycles, overnight open) | the one failure that would make the tag useless | the coupon from B1 |
 | B4 | Multi-colour 3MF with filaments assigned | saves the per-part import step, which is the fiddliest part of the print | tooling: `plate.sh` has no notion of bodies within an object |
 | B5 | Multi-colour studio shot | the hero would show the product as printed | tooling: `product-shot.sh` renders one mesh, one colour |
-| B6 | Small-dog size (tag under 48 mm wide) | the arches need 42 mm of span at this strain | a different arch layout |
-| B7 | Firmer hold-open click | 0.5 N expected is the soft spot of the door | a fifth arch (tag 35.6 mm tall) or deeper arches (`plate_t`), decided on the coupon |
+| B6 | Strap-mount variant | the mount the owner liked in the concept round; fits any collar thickness. Demoted (Drik): the clip only moves when the collar is washed or swapped | a derivative: new back plate and a TPU strap |
+| B7 | Small-dog size (tag under 52 mm wide) | the arches need 46 mm of span at this strain | a different arch layout |
 
 ## Open decisions
 
@@ -107,3 +107,5 @@ and shows the four-colour previews next to them. No AI imagery.
 | 2026-12-13 | Force limits asserted (door 1 to 4 N, card ≤ 5 N) and hidden / shown checks added to the fit gate (N1, N3, N4) | a non-negotiable should fail the render, not wait for a reviewer |
 | 2026-12-13 | Arch lean (`arch_bias`) set to 0; door model corrected for the stem against a finite-element run (`arch_fe.py`) | the lean cost two thirds of the hold-open force, and the stem alone already makes every arch snap the same way |
 | 2026-12-13 | Coupon tray floor made as thick as the shell's skin; gussets in the frame's top corners with push-out holes under them | the tray should lean like the shell does, and the old push-out hole pushed on the springs |
+| 2026-12-13 | Review round 1: door model refitted in the printed frame, the pad-fit window derived and asserted (± 0.05 mm at least), the stem's tip counted (× 1.25 strain); tag 48 → 52 mm wide, slider 2.0 → 2.2 mm | an independent finite-element check showed the old window's loose end held open with 0.34 N, not 0.5, and the peak strain was 2.7 % at nominal; 52 mm is the narrowest width that meets the strain caps with the window (NOTES, decision 21) |
+| 2026-12-13 | Hold-closed robustness promoted to B2, strap mount demoted to B6 | Drik: the closed door is the daily state; the clip moves a few times a year |

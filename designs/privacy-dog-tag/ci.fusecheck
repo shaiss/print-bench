@@ -9,10 +9,15 @@
 #
 # flexure zones, in the slider's print frame (bed at z = 0, part centred):
 # x 2.5..17.5 on each side of the stem, y -2.5..9.8 (every arch, closed), and
-# only the 1.6 mm the arches are tall (z up to 2.2 is clear of nothing else:
-# the frame's side walls sit outside x = 17.5, the stem inside x = 2.5).
-flexure 2.5,-2.5,-0.1:17.5,9.8,2.2
-flexure -17.5,-2.5,-0.1:-2.5,9.8,2.2
+# every z the part reaches. Nothing else of the slider lies in that box at any
+# height: the frame's side walls sit outside x = 17.5, the stem inside
+# x = 2.5, the door bar and its grip pad below y = -2.5.
+#
+# The box is fixed, so it is valid for the default geometry this manifest
+# gates (tag_w 52, tag_h 33, digit_h 2.9). A customised tag moves the arches
+# and has to re-derive it.
+flexure 2.5,-2.5,-0.1:17.5,9.8,10
+flexure -17.5,-2.5,-0.1:-2.5,9.8,10
 assert privacy-dog-tag-slider.stl =2
 # The coupon carries the same slider in the same place, plus five loose
 # pieces: tray, pocket slice, card head, rail slice, clip. 6 raw, 7 split.

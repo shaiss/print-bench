@@ -66,7 +66,7 @@ text_style = "deboss"; // [deboss, inlay]
 
 /* [Tag body] */
 // mm - width of the rigid body (the TPU bumper adds 2 x band_t)
-tag_w = 48.0;
+tag_w = 52.0;
 // mm - height of the rigid body
 tag_h = 33.0;
 // mm - outer corner radius
@@ -98,7 +98,7 @@ arch_n = 4; // [2:1:5]
 // mm - spacing of the arches along the travel
 arch_pitch = 2.6;
 // mm - slider plate thickness (the frame; the moving parts are mover_gap thinner)
-plate_t = 2.0;
+plate_t = 2.2;
 // mm - clearance between the moving parts and the back of the front skin
 mover_gap = 0.4;
 // mm - how far the door's grip pad stands proud of the front face
@@ -107,7 +107,7 @@ boss_proud = 0.4;
 /* [Fit & tolerances] */
 // mm - drop-in clearance per side between the shell and the two plates it holds
 fit_xy = 0.2;
-// mm - extra squeeze per side where the slider frame bears on the shell beside the arches; 0 = line to line (TUNE on the coupon: +0.05 if the open door hides the top of the digits, -0.05 if it is stiff or parks against its stop)
+// mm - extra squeeze per side where the slider frame bears on the shell beside the arches, -0.15 to +0.15; 0 = line to line (TUNE on the coupon: +0.05 if the door parks below the gauge notches, -0.05 if it parks above them)
 pad_squeeze = 0.0;
 // mm - print-in-place gap along the travel between parts that must come off the bed separate
 pip_gap = 0.45;
@@ -161,6 +161,11 @@ c_act = "#FF7A1A";         //   the two things that move
 c_dark = "#16171A";        //   digits and address
 c_tpu = "#3B3F45";         //   TPU bumper
 petg_E = 2000;             // MPa - PETG modulus, used for the force predictions only
+arch_twist = 1.25;         // the stem tips about 1.4 deg mid-snap and that raises the arches' peak strain this much (finite elements, NOTES.md)
+door_hold_min = 0.35;      // N - at the loose end of the pad fit the open door must still take this much push to close
+door_strain_max = 0.026;   // peak bending strain of the arches mid-snap (twist included) at the tight end of the pad fit ...
+door_rest_max = 0.020;     // ... and parked open: printed PETG yields at 3.1 to 5.9 % (NOTES.md)
+pad_tol = 0.05;            // mm - the pad fit must work with the pads printed this far off, each way, per side
 glyph_fn = 10;             // curve subdivisions per glyph segment
 ink_close = 0.1;           // lettering: slivers between strokes narrower than 2 x this are filled in
 eps = 0.01;
@@ -208,12 +213,12 @@ lip_e = 0.8;               // depth of the V groove in each rail (45-degree flan
 lip_land = 0.5;            // rail left above the groove
 tun_fit = 0.4;             // the collar tunnel is this much deeper than collar_t
 rail_edge = 0.3;           // the rails stand this far in from the back plate's edge
-stop_w = 2.5;              // the grooves end this far short of the rails' far end: the clip's stop
+stop_w = 2.5;              // the grooves end this far short of the rails' far end
 abut_w = 2.4;              // rail left between a latch pocket and the rail's entry end
-clip_play = 0.15;          // free play of the latched clip along the slide, each way
+clip_play = 0.15;          // free play of the latched clip along the slide, each way: out to its hooks, in to its pinch ears
 cfin_l = 13;               // clip latch finger: length, root to hook
 cfin_w = 1.6;              //   width
-cfin_slit = 1.1;           //   slit behind it (>= hook_e + 0.3)
+cfin_slit = 1.8;           //   slit behind it: room for the finger's tip, which swings further than its hook
 cfin_clear = 0.4;          //   the finger's edge runs this far inside the rail's face
 hook_e = 0.7;              // latch hook engagement in its pocket
 hook_l = 2.0;              // latch hook length
@@ -279,9 +284,7 @@ yh0 = yd0 + s_max;                           // hint band: below it the door bar
 yh1 = yd0 + door_h + s_see;                  // ... and from s_see up the door bar covers it
 arch_span = 2 * in_hw;
 stem_c = stem_w + 0.35;                      // rigid width at the middle of each arch: the stem plus what its root fillets stiffen
-arch_rise = arch_rise_for(rest_open);
-rise_lo = arch_rise_for(s_see);              // rise the arches act as if they had at the loose ...
-rise_hi = arch_rise_for(s_max);              // ... and the tight end of the pad fit
+arch_rise = arch_rise_for(rest_open);        // drawn so that, line to line, the arches park the door at rest_open
 yc1 = max(yw1 + hide_m + arch_rise + arch_t / 2,
           yd0 + door_h + s_max + pip_gap + arch_t / 2);   // lowest arch clamp line
 yc_top = yc1 + (arch_n - 1) * arch_pitch;    // highest arch clamp line
@@ -330,7 +333,7 @@ d_clip1 = d_tun + clip_t;                    // ... and its neck-side face (the 
 rail_far = bp_w - dt_ov - rail_edge - 0.25;   // rails: half length, 0.25 mm inside the land they stand on
 rail_near = rail_far - 2.5;                  // ... and where their grooved part ends, at the entry (+x) end
 groove_x0 = -(rail_far - stop_w);            // closed end of the grooves
-clip_x0 = groove_x0 + clip_play;             // clip leading end, latched
+clip_x0 = groove_x0 + clip_play;             // clip leading end, latched (its lead-in keeps it off the groove's end: the ears are the stop)
 pocket_x1 = rail_near - abut_w;              // latch pocket: the wall the hook locks against
 hook_x1 = pocket_x1 - clip_play;             // hook lock face, latched
 hook_x0 = hook_x1 - hook_l;
@@ -338,55 +341,90 @@ hook_ramp = 35;                              // deg - the hook's lead-in ramp, f
 pocket_x0 = hook_x0 - hook_e / tan(hook_ramp) - clip_play - 0.3;
 fing_x0 = (hook_x0 + hook_x1) / 2 - cfin_l;  // finger root (closed end of the slit)
 nose_x1 = fing_x0 - 1.5;                     // the V-nosed edges end here, short of the finger roots
-ear_x0 = rail_near + 0.6;
+ear_x0 = rail_near + clip_play;              // pinch ears: pushed in, they stop the clip against the rail ends
 clip_x1 = ear_x0 + ear_l;                    // clip trailing end
 clip_travel = rail_near - clip_x0 + 3;       // slide that takes the clip right out
 y_nose = y_rb - (lip_e - clip_fit);          // bottom edge of the clip (nose tip)
 y_fin = y_rb + cfin_clear;                   // bottom finger's outer edge
+// the clip's latch finger is a cantilever from the closed end of its slit, pressed in at its ear. The hook's
+// lock face has to move hook_e + 0.2 to come clear; the finger's tip is further out and swings further.
 cfin_I = clip_t * pow(cfin_w, 3) / 12;
-cfin_F = 3 * petg_E * cfin_I * (hook_e + 0.2) / pow(cfin_l, 3);          // N to press one latch finger clear
-cfin_strain = 1.5 * cfin_w * (hook_e + 0.2) / pow(cfin_l, 2);
+cfin_a = ear_x0 + ear_l / 2 - fing_x0;       // root to the middle of the ear, where it is pinched
+cfin_b = hook_x1 - fing_x0;                  // root to the hook's lock face
+cfin_L = clip_x1 - fing_x0;                  // root to the tip
+cfin_go = hook_e + 0.2;                      // travel of the lock face that frees the hook
+cfin_F = 6 * petg_E * cfin_I * cfin_go / (cfin_b * cfin_b * (3 * cfin_a - cfin_b));                        // N on each ear to release
+cfin_tip = cfin_go * cfin_a * cfin_a * (3 * cfin_L - cfin_a) / (cfin_b * cfin_b * (3 * cfin_a - cfin_b));  // mm the tip swings meanwhile
+cfin_strain = cfin_F * cfin_a * cfin_w / (2 * petg_E * cfin_I);
 
 // ---------------------------------------------------------------------------
-// Snap-arch model (Qiu, Lang & Slocum 2004, "A curved-beam bistable
-// mechanism"; the second mode is suppressed because the stem ties the arch
-// centres together and cannot rotate). Per arch, with F = f*l^3/(E*I*h),
-// D = d/h and Q = h/t:
-//   first mode   F1 = 3/2*pi^4*Q^2 * D*(D - 3/2 + r)*(D - 3/2 - r),  r = sqrt(1/4 - 4/(3Q^2))
-//   third mode   F3 = pi^4*(8 - 6D)   between D_top and D_bot = 1 -/+ sqrt(1 - 16/(3Q^2))
-// so it parks at d = h*(3/2 + r), opens against F3(D_top) and closes against
-// -F3(D_bot). Mid-snap the arch is double-bowed (mode amplitudes A1, A3 with
-// A1^2 + 4*A3^2 = h^2/4 - 4/3*t^2); the bending strain at its centre peaks at
-// (2*pi/l)^2 * (h/2 + sqrt(5*C)) * t/2. Parked it is a plain mirrored arch.
-// A change dc of the chord (the pad fit) acts like a rise h' with
-// h'^2 = h^2 + 4*l*dc/pi^2, which is why the pad fit is the one thing to tune.
+// Snap-arch model. Each arch is a cosine curve, printed stress-free with the
+// door closed, clamped in the frame at both ends and tied to the stem along its
+// middle c = stem_c. Point-pushed, such an arch follows Qiu, Lang & Slocum
+// (2004, "A curved-beam bistable mechanism"): rise h, thickness t, span l,
+// Q = h/t, K = pi^4*E*I/l^3, and a pad error e per side (+ = the frame is
+// squeezed: its chord is shorter than drawn) acts like a rise h' with
+//   hp^2 = (h'/h)^2 = 1 + 8*l*e/(pi^2*h^2),   rho = sqrt(hp^2 - kappa/Q^2)
+// and the door then opens against  f = n*K*h*(6*rho + 2),  closes against
+// n*K*h*(6*rho - 2) and parks at d = h*(1 + (hp + rho)/2), kappa = 16/3.
 //
-// That is an arch pushed at a point. Here the middle c = stem_c of every arch
-// is part of the stem, which keeps its as-printed curvature in both states.
-// A beam finite-element model of the arch as drawn (NOTES.md, "The snap door
-// in numbers") puts these numbers on what that costs, and they are applied
-// below. They were fitted for c/l from 0.04 to 0.08 and Q from 4 to 7:
-//   parked travel / rise   3/2 + r - 1.52*c/l
-//   push to open           x (0.95 - 1.1*c/l)
-//   push to close          x 0.97 / (1 + 11.3*c/l)
-//   strain                 x 1.03 mid-snap, x (1 + 2.2*c/l) parked
-//   it takes over at       d = h*(4/3 - 0.35*c/l)
+// The stem changes all of that by a few per cent, so the numbers here are
+// those forms fitted to a finite-element model of the arch as drawn (arch_fe.py:
+// a co-rotational beam model of half an arch, stem and fillets included; 275
+// runs over Q 3.5 to 7.3, c/l 0.03 to 0.08 and hp 0.61 to 1.28, worst errors
+// 1.9 % on the push to open, 0.11 n*K*h on the push to close, 0.05 h on where
+// it parks and 5 % on strain). The guards keep the design inside that range.
+//
+// The pad fit is what the printer decides. It sets how firmly the door snaps
+// and holds, where it parks, and the strain, so the arches are drawn for the
+// line-to-line fit and the model then finds the band of pad errors pad_lo ..
+// pad_hi over which the door still holds open firmly (door_hold_min), parks
+// with the digits clear and short of its stop, and keeps its strain down
+// (door_strain_max, door_rest_max). The guards ask for pad_tol each way, compared
+// to 1e-6, not to eps: eps is a geometric overlap (0.01 mm), a fifth of pad_tol.
+//
+// The stem ties the arch centres together, but it is not held square: mid-
+// snap it tips about 1.4 degrees until the door bar's corners touch the frame,
+// and that raises the peak strain by arch_twist. The strain peaks at the
+// arches' roots in the frame; where they meet the stem it is about 55 % of that.
 // ---------------------------------------------------------------------------
-function arch_kf0(h) = 1.5 + sqrt(1 / 4 - 4 / (3 * pow(h / arch_t, 2)));         // parked travel / rise, point-pushed arch
-function arch_kf(h) = arch_kf0(h) - 1.52 * stem_c / arch_span;                   // ... and on the stem
-function arch_rise_for(d, h = 0, i = 0) = i >= 8 ? h : arch_rise_for(d, d / arch_kf(i == 0 ? d / 1.86 : h), i + 1);
+function arch_x() = stem_c / arch_span;
+function arch_hp(e, h) = sqrt(max(1 + 8 * arch_span * e / (PI * PI * h * h), 1e-12));
+function arch_rho(e, h) = sqrt(max(pow(arch_hp(e, h), 2) - 4.42829 * pow(arch_t / h, 2), 0));
+function arch_park(e, h) = let (r = arch_rho(e, h)) h * (1 + (arch_hp(e, h) + r) / 2 + arch_x() * (-3.03671 + 1.31256 * r) - 0.0015);
+// the rise that parks a line-to-line door at d (a fixed point of arch_park; converges in under 20 steps)
+function arch_rise_for(d, h = 0, i = 0) = i >= 40 ? h : let (g = i == 0 ? d / 1.86 : h) arch_rise_for(d, g * d / arch_park(0, g), i + 1);
+function arch_K() = pow(PI, 4) * petg_E * (plate_t - mover_gap) * pow(arch_t, 3) / 12 / pow(arch_span, 3);
+function arch_A() = 0.90837 + 1.24349 * arch_x();
+// the door's behaviour against a pad error e (mm per side)
+function door_f_open(e) = arch_n * arch_K() * arch_rise * (arch_A() * 6 * arch_rho(e, arch_rise) + 2 * (0.80118 - 4.39197 * arch_x()));    // N, peak push to open
+function door_f_close(e) = arch_n * arch_K() * arch_rise * (arch_A() * 6 * arch_rho(e, arch_rise) - 2 * (1.10994 + 10.33796 * arch_x())); // N, peak push to close = how firmly it holds open
+function door_park(e) = arch_park(e, arch_rise);                                                     // mm, where it parks
+function door_flip(e) = let (hp = arch_hp(e, arch_rise)) arch_rise * (1 + hp / 3 + arch_x() * (7.459 - 7.694 * hp));   // mm, where it takes over
+function door_rest(e) = let (u = 1 - arch_hp(e, arch_rise))                                          // mm, where it sits closed (- = on its down-stop)
+    arch_rise * (-0.00903 * arch_x() + 0.96833 * u - 0.26938 * arch_x() * u);
+function arch_s0() = pow(2 * PI / arch_span, 2) * arch_rise * arch_t / 2;
+function door_strain(e) = let (hp = arch_hp(e, arch_rise), C = hp * hp / 4 - 4 / 3 * pow(arch_t / arch_rise, 2))    // peak mid-snap, twist included
+    arch_twist * arch_s0() * (1.03464 * (hp / 2 + sqrt(5 * max(C, 0))) + 0.61167 * (1 - hp));
+function door_rest_strain(e) = let (hp = arch_hp(e, arch_rise), pk = door_park(e) / arch_rise)       // parked open
+    arch_s0() * (0.97695 * pk / 2 + 1.83416 * arch_x() * pk + 0.13871 * (1 - hp));
 function arch_C(h) = h * h / 4 - 4 / 3 * arch_t * arch_t;
-function arch_Dtop(h) = 1 - sqrt(1 - 16 / (3 * pow(h / arch_t, 2)));
-function arch_Dbot(h) = 1 + sqrt(1 - 16 / (3 * pow(h / arch_t, 2)));
-function arch_k(h) = petg_E * arch_I * h / pow(arch_span, 3);                    // N per unit of F
-function arch_peak_strain(h) = 1.03 * pow(2 * PI / arch_span, 2) * (h / 2 + sqrt(5 * arch_C(h))) * arch_t / 2;
-function arch_rest_strain(h) = (1 + 2.2 * stem_c / arch_span) * pow(2 * PI / arch_span, 2) * (h * arch_kf0(h) / 2) * arch_t / 2;
+// the pad error at which f (rising with e) reaches v, searched from -0.4 to +0.4 mm: an end of that range if it never does
+function pad_solve(f, v, lo = -0.4, hi = 0.4, i = 0) =
+    f(lo) >= v ? lo : f(hi) <= v ? hi : i >= 40 ? (lo + hi) / 2 :
+    let (m = (lo + hi) / 2) f(m) >= v ? pad_solve(f, v, lo, m, i + 1) : pad_solve(f, v, m, hi, i + 1);
 arch_Q = arch_rise / arch_t;
-arch_I = (plate_t - mover_gap) * pow(arch_t, 3) / 12;
-f_open = (0.95 - 1.1 * stem_c / arch_span) * arch_n * arch_k(arch_rise) * pow(PI, 4) * (8 - 6 * arch_Dtop(arch_rise));            // N, peak push to open
-f_close = 0.97 / (1 + 11.3 * stem_c / arch_span) * arch_n * arch_k(arch_rise) * pow(PI, 4) * (6 * arch_Dbot(arch_rise) - 8);     // N, peak push to close
-d_flip = arch_rise * (4 / 3 - 0.35 * stem_c / arch_span);                            // mm, where it takes over
-pad_window = PI * PI * (rise_hi * rise_hi - rise_lo * rise_lo) / (16 * arch_span);   // +/- mm per side
+pad_lo_hold = pad_solve(function (e) door_f_close(e), door_hold_min);
+pad_lo_see = pad_solve(function (e) door_park(e), s_see + 0.2);   // (0.2 mm to spare: the shell's walls give a little)
+pad_hi_strain = pad_solve(function (e) door_strain(e), door_strain_max);
+pad_hi_rest = pad_solve(function (e) door_rest_strain(e), door_rest_max);
+pad_hi_stop = pad_solve(function (e) door_park(e), s_max - 0.1);
+pad_lo = max(pad_lo_hold, pad_lo_see);       // mm per side: the loosest pad fit the door works with ...
+pad_hi = min(pad_hi_strain, pad_hi_rest, pad_hi_stop);   // ... and the tightest
+rise_hi = arch_rise * arch_hp(pad_hi, arch_rise);        // the rise the arches act as if they had at the tight end
+f_open = door_f_open(0);
+f_close = door_f_close(0);
+d_flip = door_flip(0);
 // detent finger of the address card (cantilever, end load)
 fing_I = drawer_t * pow(finger_t, 3) / 12;
 fing_F = 3 * petg_E * fing_I * det_e / pow(finger_l, 3);           // N normal force per finger
@@ -399,8 +437,10 @@ f_card_in = 2 * fing_F * det_gain(det_in);
 // under "this design enforces its own limits", so each one stands on its own.
 // ---------------------------------------------------------------------------
 assert(arch_t > 0.4, "arch_t must be over 0.4 mm: two perimeters of a 0.2 mm nozzle");
-assert(arch_Q >= 2.3,
-       str("The snap arches are too flat to be bistable (rise / arch_t must be 2.3 or more): raise digit_h or lower arch_t", "; got ", arch_Q));
+assert(arch_Q >= 3.5 && arch_Q <= 7.3,
+       str("The snap arches' rise must be 3.5 to 7.3 times arch_t, where the door's spring model was fitted: lower arch_t (or digit_h) if it is under, raise arch_t if it is over", "; got ", arch_Q));
+assert(arch_x() >= 0.03 && arch_x() <= 0.08,
+       str("The door's stem must be 3 to 8 % of the arch span, where the door's spring model was fitted: change tag_w", "; got ", 100 * arch_x(), " %"));
 assert(arch_span / arch_rise >= 10,
        str("The snap arches must stay shallow (span / rise of 10 or more): widen the tag or lower digit_h", "; got ", arch_span / arch_rise));
 assert(root_r >= 0.5 * arch_t, "The arch root fillet must be at least half of arch_t");
@@ -416,9 +456,15 @@ assert(yc_top + 1.0 <= ins_y1 - ins_r + eps && yc_top + arch_t / 2 + root_r <= i
        "The top snap arch must root below the frame's corner radius: raise tag_h, or lower arch_n, arch_pitch or corner_r");
 assert(win_hw >= 10, "tag_w is too narrow for the door window");
 assert(mover_gap >= 2 * layer_h && plate_t - mover_gap >= 1.2, "plate_t must leave 1.2 mm of slider behind a mover_gap of at least two layers");
-assert(100 * arch_peak_strain(rise_hi) <= 2.6,
-       str("The snap arches would bend past 2.6 % strain at the tight end of their fit: lower digit_h or arch_t, or widen the tag", "; got ",
-           100 * arch_peak_strain(rise_hi), " %"));
+assert(pad_lo <= -pad_tol + 1e-6,
+       str("The snap door must still hold open firmly with its pads printed 0.05 mm loose (and park with the digits clear): raise plate_t or arch_n", "; it works down to ",
+           pad_lo, " mm per side"));
+assert(pad_hi >= pad_tol - 1e-6,
+       str("The snap door's arches must stay under their strain limits with the pads printed 0.05 mm tight (and park short of the stop): widen the tag (tag_w) or lower arch_t", "; it works up to ",
+           pad_hi, " mm per side"));
+assert(arch_hp(pad_lo, arch_rise) >= 0.61 && arch_hp(pad_hi, arch_rise) <= 1.28,
+       "The door's pad-fit window reaches past where its spring model was fitted: lower pad_tol");
+assert(abs(pad_squeeze) <= 0.15 + 1e-6 && pad_h > 0, "pad_squeeze must be between -0.15 and +0.15 mm and leave the anchor pads standing (fit_xy + pad_squeeze over 0)");
 assert(pull >= 10, str("The address card needs 10 mm of travel: raise tag_h", "; got ", pull, " mm"));
 assert(inlay_t <= min(face_t, card_t, drawer_t) - 0.6 + eps, "inlay_t must leave 0.6 mm of material behind the lettering");
 assert(lip_t >= boss_proud + ridge_h + 0.2 - eps, "The bumper lip (lip_t) must stand 0.2 mm prouder than the door pad and its ridges");
@@ -429,7 +475,9 @@ assert(rail_wy >= 2.2,
 assert(collar_t >= 1 && collar_t <= 6, "collar_t must be between 1 and 6 mm");
 assert(clip_fit >= 0.05 && clip_fit <= lip_e - 0.4, "clip_fit must leave at least 0.4 mm of the clip's edges inside the rail grooves");
 assert(nose_x1 - clip_x0 >= 12, "tag_w is too narrow for the collar clip: its grooved edges would be under 12 mm long");
-assert(cfin_slit >= hook_e + 0.3 && 100 * cfin_strain <= 2.0, "The collar clip's latch fingers would be overstrained: lengthen cfin_l or lower hook_e");
+assert(cfin_slit >= cfin_tip + 0.1,
+       str("The collar clip's latch fingers would meet the clip before their hooks let go: widen cfin_slit", "; it needs ", cfin_tip + 0.1, " mm"));
+assert(100 * cfin_strain <= 2.0, "The collar clip's latch fingers would be overstrained: lengthen cfin_l or lower hook_e");
 assert(clip_x1 <= tag_w / 2 - 1, "The collar clip's pinch ears must stay inside the tag's outline");
 assert(pawl_slot >= pawl_e + 0.3, "pawl_slot must be wide enough for the latch tooth to retract");
 assert(d_dt0 - d_back0 >= 0.6 - eps, "The back plate is too thin for its dovetail: raise back_t");
@@ -438,28 +486,39 @@ assert(pawl_y - latch_play - ear_y >= 2.5 && pawl_root + pawl_slot <= cav_y1 - c
 assert(slit_w >= card_gap + det_e + 0.2, "slit_w must leave the detent fingers room to flex (card_gap + det_e + 0.2)");
 assert(rail_w - det_d >= 0.6 - eps, "det_e must leave 0.6 mm of rail behind the detent notch");
 assert(foot >= 0 && foot <= 0.3, "foot (first-layer relief) must be between 0 and 0.3 mm");
-assert(f_open <= 4,
-       str("The snap door must open under one finger (4 N or less by the model): lower arch_n, arch_t or plate_t", "; got ", f_open, " N"));
-assert(f_open >= 1,
-       str("The snap door would be too soft to click and hold (under 1 N to open by the model): raise arch_n or arch_t", "; got ", f_open, " N"));
+assert(door_f_open(pad_hi) <= 4,
+       str("The snap door must open under one finger (4 N or less by the model, at the tight end of the pad fit): lower arch_n, arch_t or plate_t", "; got ", door_f_open(pad_hi), " N"));
+assert(door_f_open(pad_lo) >= 1,
+       str("The snap door would be too soft to click shut (under 1 N to open by the model, at the loose end of the pad fit): raise arch_n or arch_t", "; got ", door_f_open(pad_lo), " N"));
 assert(f_card_out <= 5,
        str("The address card must pull out between two fingers (5 N or less by the model): lower det_e", "; got ", f_card_out, " N"));
 assert(100 * 1.5 * finger_t * det_e / pow(finger_l, 2) <= 2.0,
        "The address card's detent fingers would be overstrained: lengthen finger_l or lower det_e");
 
-echo(str("[privacy-dog-tag] door: ", arch_n, " arches, span ", arch_span, ", rise ", arch_rise, ", t ", arch_t, " (rise/t ", arch_Q,
-         "). Push to open ", f_open, " N; takes over at ", d_flip, " mm; parks at ", rest_open, " mm (digits clear from ", s_see,
-         ", hard stop at ", s_max, "); push to close ", f_close, " N"));
-echo(str("[privacy-dog-tag] arch bending strain: ", 100 * arch_peak_strain(arch_rise), " % peak mid-snap, ", 100 * arch_rest_strain(arch_rise),
-         " % parked open, 0 closed; at the tight end of the pad fit ", 100 * arch_peak_strain(rise_hi), " % / ", 100 * arch_rest_strain(rise_hi),
-         " %. Pad fit window +/- ", pad_window, " mm per side (E = ", petg_E, " MPa)"));
+echo(str("[privacy-dog-tag] door: ", arch_n, " arches, span ", arch_span, ", rise ", arch_rise, ", t ", arch_t, ", depth ", plate_t - mover_gap,
+         ", stem ", stem_c, ", E ", petg_E, " (rise/t ", arch_Q, "). Push to open ", f_open, " N; takes over at ", d_flip, " mm; parks at ",
+         door_park(0), " mm (digits clear from ", s_see, ", hard stop at ", s_max, "); push to close ", f_close, " N"));
+echo(str("[privacy-dog-tag] pad fit: works from ", pad_lo, " to ", pad_hi, " mm per side (limits: hold-open ", door_hold_min,
+         " N, strain ", 100 * door_strain_max, " % mid-snap / ", 100 * door_rest_max, " % parked; loose end set by ",
+         pad_lo_hold >= pad_lo_see ? "the hold-open force" : "where it parks", ", tight end by ",
+         pad_hi == pad_hi_strain ? "the mid-snap strain" : pad_hi == pad_hi_rest ? "the parked strain" : "the stop",
+         "). Loose end: open ", door_f_open(pad_lo), " N, close ", door_f_close(pad_lo), " N, parks at ", door_park(pad_lo),
+         "; shut, it settles ", door_rest(pad_lo), " mm from where it was printed. Tight end: open ", door_f_open(pad_hi), " N, close ", door_f_close(pad_hi),
+         " N, parks at ", door_park(pad_hi), "; shut, it settles ", door_rest(pad_hi), " mm (its down-stop is at ", -pip_gap, ")"));
+echo(str("[privacy-dog-tag] pad_squeeze ", pad_squeeze, ": printed exactly, the door opens at ", door_f_open(pad_squeeze), " N, closes at ",
+         door_f_close(pad_squeeze), " N, parks at ", door_park(pad_squeeze), " mm, strain ", 100 * door_strain(pad_squeeze),
+         " %; it tolerates the printer making the pads ", pad_lo - pad_squeeze, " to ", pad_hi - pad_squeeze, " mm per side off"));
+echo(str("[privacy-dog-tag] arch bending strain: ", 100 * door_strain(0), " % peak mid-snap, ", 100 * door_rest_strain(0),
+         " % parked open, 0 closed; at the tight end of the pad fit ", 100 * door_strain(pad_hi), " % / ", 100 * door_rest_strain(pad_hi),
+         " % (twist factor ", arch_twist, ")"));
 echo(str("[privacy-dog-tag] address card: travel ", pull, " mm; pull out ", f_card_out, " N, push home ", f_card_in,
          " N; finger strain ", 100 * 1.5 * finger_t * det_e / pow(finger_l, 2), " %"));
 echo(str("[privacy-dog-tag] body ", tag_w, " x ", tag_h, " x ", d_back1, " mm (", d_back1 + rail_p, " at the rails); ",
          tag_w + 2 * band_t, " x ", tag_h + 2 * band_t, " mm with bumper"));
 echo(str("[privacy-dog-tag] collar mount: tunnel ", rail_gap, " x ", tun_h, " mm; rails ", rail_wy, " mm wide (", rail_wy - lip_e,
          " behind the grooves); clip ", clip_x1 - clip_x0, " x ", 2 * (collar_yc - y_nose), " x ", clip_t, " mm, ", nose_x1 - clip_x0,
-         " mm of each edge in a groove; latch fingers ", cfin_F, " N each to release, ", 100 * cfin_strain, " % strain while pressed, 0 latched"));
+         " mm of each edge in a groove; latch fingers ", cfin_F, " N on each ear to release, ", 100 * cfin_strain,
+         " % strain while pinched, 0 latched; the finger tips swing ", cfin_tip, " mm in a ", cfin_slit, " mm slit"));
 
 // ---------------------------------------------------------------------------
 // Text fitting. Lettering is DejaVu Sans (regular) with every stroke edge
@@ -900,7 +959,8 @@ module address_card_2d(bumps = true) {
     // detent bumps near the finger tips
     if (bumps) mirror_x() translate([head_hw - eps, bump_y]) detent_2d(card_gap + det_e + eps);
     // fillets under the shoulders
-    mirror_x() translate([body_hw, head_y0]) rotate(180) root_fillet_2d(0.5, 1.0, 0.05);
+    // (0.25 mm: the stop block's inner face is 0.3 mm out; the second argument only sizes the library's crack-starter guard)
+    mirror_x() translate([body_hw, head_y0]) mirror([0, 1]) root_fillet_2d(0.25, 0.5, 0.05);
 }
 module address_lines_2d() {
     lines = [for (l = [address_1, address_2, address_3]) if (len(l) > 0) l];
@@ -1123,7 +1183,7 @@ module lead_cut(face) {
 }
 module clip_solid() {
     difference() {
-        slab(d_tun, d_clip1) clip_2d();
+        slab_foot(d_tun, d_clip1, 1) clip_2d();
         both_edges() for (f = [0, 1]) nose_cut(f);
         for (f = [0, 1]) lead_cut(f);
     }
@@ -1217,8 +1277,8 @@ module to_bed(name) {
 // parks in the tray about where it will in the tag.
 module coupon_tray() {
     top = face_t + plate_t;
-    m0 = yd0 + door_h + s_see;       // the door bar's top edge once the digits are clear ...
-    m1 = yd0 + door_h + s_max;       // ... and where it would meet its stop
+    m0 = yd0 + door_h + door_park(pad_lo);   // the door bar's top edge, parked, at the loose end of the pad fit ...
+    m1 = yd0 + door_h + door_park(pad_hi);   // ... and at the tight end
     difference() {
         linear_extrude(top) outline_2d();
         translate([0, 0, face_t]) linear_extrude(plate_t + 1) cavity_2d();
@@ -1228,8 +1288,22 @@ module coupon_tray() {
         // park gauge: a notch in both rims. Clicked open and let go, the door bar's
         // top edge must come to rest somewhere along the notches
         mirror_x() translate([cav_hw - 0.5, m0, top - 0.5]) cube([wall + 1.5, m1 - m0, 1]);
+        // the four fit values it was printed with, engraved in the underside (read from below), so
+        // coupons printed a tuning step apart can be told apart
+        translate([0, 0, -1]) linear_extrude(1 + inlay_t) mirror([1, 0]) {
+            fit_text(str("PAD ", pad_squeeze, "  CARD ", card_gap), 0, 40, 6.2, 9.2, 2.4, "coupon label");
+            fit_text(str("DET ", det_e, "  CLIP ", clip_fit), 0, 40, 2.4, 5.4, 2.4, "coupon label");
+        }
     }
+    // key: two pins in the gap the top arch never reaches, between it and the frame's top bar.
+    // Turned end for end, the slider would sit on them with its door bar, so it only drops in one way
+    mirror_x() translate([key_x, key_y, face_t - eps]) cylinder(r = key_r, h = 1 + eps);
 }
+key_x = in_hw * 0.45;
+key_top = yc_top + sqrt(2 * arch_C(rise_hi)) + arch_t / 2;   // highest the top arch gets, mid-snap
+key_y = (key_top + in_y1) / 2;
+key_r = min(0.5, (in_y1 - key_top) / 2 - 0.15);
+assert(key_r >= 0.3, "The coupon tray's key pins need 0.9 mm between the top snap arch and the frame: raise tag_h, or lower arch_n or arch_pitch");
 // (kept 0.3 mm inside the cavity, so they cut the floor and never the walls,
 // and above the top arch's root)
 module tray_pushout_2d() mirror_x() intersection() {
@@ -1436,8 +1510,12 @@ module main() {
     else if (part == "fit-stack-ctrl") with_nom(1) fit_stack(dx_number = 0.4);
     else if (part == "fit-pads") with_nom(2) pair() { solid("shell"); translate([0, 0, -zx]) frame_solid(); }
     else if (part == "fit-door-max") with_nom(1) kin_door(s_max - 0.05);
-    else if (part == "fit-door-over") with_nom(1) kin_door(s_max + 0.3);
-    else if (part == "fit-captive") with_nom(1) pair() { nsolid("number"); at("address") translate([0, -pull - 1, 0]) solid("address"); }
+    // the coupon's slider in its tray (the tray's key pins included), the right way round and turned end for end
+    else if (part == "fit-tray") with_nom(1) pair() { coupon_tray(); translate([0, 0, face_t + d_card0 + zx]) slider_solid(); }
+    else if (part == "fit-tray-ctrl") with_nom(1) pair() { coupon_tray(); translate([0, tag_h, face_t + d_card0 + zx]) rotate(180) slider_solid(); }
+    else if (part == "fit-door-over") with_nom(1) kin_door(s_max + 0.2);
+    else if (part == "fit-captive") with_nom(1) pair() { nsolid("number"); at("address") translate([0, -pull - 1, 0]) address_solid(false); }
+    else if (part == "fit-card-out") with_nom(1) pair() { union() { nsolid("number"); nsolid("shell"); nsolid("back"); } at("address") translate([0, -(pull - 0.02), 0]) address_solid(); }
     else if (part == "fit-latch") with_nom(1) pair() { nsolid("shell"); at("back") translate([0, -1, 0]) solid("back"); }
     else if (part == "fit-dovetail") with_nom(1) pair() { nsolid("shell"); translate([0, 0, -0.5]) solid("back"); }
     else if (part == "fit-back-slide") with_nom(1) for (k = [1 : 4]) pair() {
@@ -1446,12 +1524,15 @@ module main() {
     }
     else if (part == "fit-clip-lift") with_nom(1) pair() { nsolid("back"); at("clip") translate([0, 0, -0.5]) solid("clip"); }
     else if (part == "fit-clip-latch") with_nom(1) pair() { nsolid("back"); at("clip") translate([0.6, 0, 0]) solid("clip"); }
+    else if (part == "fit-clip-in") with_nom(1) no_hooks() pair() { nsolid("back"); at("clip") translate([-(clip_play - 0.02), 0, 0]) solid("clip"); }
+    else if (part == "fit-clip-in-ctrl") with_nom(1) no_hooks() pair() { nsolid("back"); at("clip") translate([-(clip_play + 0.05), 0, 0]) solid("clip"); }
     else if (part == "fit-ink") fit_ink();
     else if (part == "fit-ink-ctrl") fit_ink(dx = 30);
     // the privacy itself: closed, no part of a digit shows; from s_see up, no part of one is covered;
     // home, no address line is outside the tag; pulled to its stop, every line is clear of the bumper
     else if (part == "fit-number-hidden") digits_seen(0);
     else if (part == "fit-number-hidden-ctrl") digits_seen(s_see);
+    else if (part == "fit-number-hidden-loose") digits_seen(door_rest(pad_lo));
     else if (part == "fit-number-shown") digits_hidden(s_see);
     else if (part == "fit-number-shown-ctrl") digits_hidden(0);
     else if (part == "fit-address-hidden") address_out(0);
