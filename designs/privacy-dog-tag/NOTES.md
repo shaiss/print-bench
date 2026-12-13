@@ -679,7 +679,13 @@ reprint it alone with `dt_fit` +0.05.
   the slider off pre-loads or tears the arches it just printed unloaded.
 - **First layer of the slider at the same line width as its walls** (about
   0.22 mm; 0.24 mm on the Classic fallback below), not a wider first-layer
-  default ("The snap door in numbers", first layer).
+  default ("The snap door in numbers", first layer). It is its own field and
+  often defaults wider: the initial or first layer line width in Bambu
+  Studio and Orca, the first layer extrusion width in PrusaSlicer (Jane,
+  review round 8). On the cards the same wide first layer narrows the
+  grooves of the lettering in the bed face, so lettering that prints shallow
+  after a clean preview means the first layer went down too wide: its line
+  width first, then the Z offset or the flow (Jane, review round 8).
 - In the slicer preview each snap arch must be two unbroken perimeters end to
   end, with no gap fill. The wall generator decides it first, and under
   Classic the line widths (review round 6). Measured on a PrusaSlicer 2.7.2

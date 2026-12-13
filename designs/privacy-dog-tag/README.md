@@ -103,7 +103,10 @@ That is PrusaSlicer's estimate with its own default speeds and no printer
 profile, at a 0.2 mm nozzle and 0.1 mm layers, the same basis as the
 coupon's 4½ hours below; your printer's profile is likely quicker. The
 colour plates add their filament swaps, and the TPU bumper is its own job,
-on a nozzle larger than 0.2 mm (see Honest limits).
+on a nozzle larger than 0.2 mm (see Honest limits). From the first coupon
+to the six rigid parts that is about 10½ hours of printing in one colour,
+before the swaps, any tuning reprints and a night with the coupon's door
+left open.
 
 A new phone number or a move is one card, not a new tag. Set `phone` (or
 `address_1` … `address_3`) and the fit values you tuned on the coupon, and
@@ -211,8 +214,10 @@ slice the assembled preview; it is one welded lump.
   prints it crisper, but with PETG it needs the glue.
 - **First layer of the slider:** at the same line width as its walls (about
   0.22 mm, or 0.24 mm on the Classic fallback below), not a wider
-  first-layer default. The arches' first layer is part of the spring, and a
-  wider line strains more.
+  first-layer default. It is a field of its own, and it often defaults
+  wider: the initial or first layer line width in Bambu Studio and Orca,
+  the first layer extrusion width in PrusaSlicer. The arches' first layer is
+  part of the spring, and a wider line strains more.
 - **Check in the slicer preview:** each snap arch must be two continuous
   perimeters from end to end, with no gap fill and no missing segment. The
   setting that decides it first is the wall generator ("Wall generator"
@@ -328,7 +333,10 @@ instructions a stranger needs, and on a muddy tag at dusk the big engraved
 name outlasts them. The smallest strokes are thinner than two lines of a
 0.2 mm nozzle, so before you print, zoom the slicer preview on SLIDE / UP,
 the digits and ADDRESS at your line width and check that every groove is
-there, not filled in or skipped.
+there, not filled in or skipped. If they still print shallow, the first
+layer went down too wide: bring its line width to the walls' (see Print
+settings), then check the Z offset or the flow, as for the coupon's values,
+and never reach for elephant-foot compensation.
 
 ## Assembly & use
 
