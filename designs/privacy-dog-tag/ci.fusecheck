@@ -1,0 +1,22 @@
+# Deterministic fuse detector (tools/printcheck fusecheck), run on the SLICED
+# STLs. The slider is one piece by design: the snap arches ARE the connection
+# between the door and its frame, so a raw body count proves nothing. Drop the
+# middle of both arch fans (each arch stays rooted in the frame at one end and
+# in the stem at the other) and the part must fall into exactly two bodies,
+# the frame and the door. A weld anywhere else along the door's travel (the
+# door bar in its guides, the grip pad in the window, the stem against the
+# top of the frame) keeps it at one.
+#
+# flexure zones, in the slider's print frame (bed at z = 0, part centred):
+# x 2.5..17.5 on each side of the stem, y -2.5..9.8 (every arch, closed), and
+# only the 1.6 mm the arches are tall (z up to 2.2 is clear of nothing else:
+# the frame's side walls sit outside x = 17.5, the stem inside x = 2.5).
+flexure 2.5,-2.5,-0.1:17.5,9.8,2.2
+flexure -17.5,-2.5,-0.1:-2.5,9.8,2.2
+assert privacy-dog-tag-slider.stl =2
+# The coupon carries the same slider in the same place, plus five loose
+# pieces: tray, pocket slice, card head, rail slice, clip. 6 raw, 7 split.
+assert privacy-dog-tag-coupon.stl =7
+# Known-fused control: the same slider with a 6 mm weld across the gap under
+# the door bar. It must stay one body with the zones dropped.
+control fused 1

@@ -1,0 +1,46 @@
+# Preview shot descriptions
+
+What each `cameras.conf` shot exists to show. A camera is frozen once a
+reviewer has seen its shot: add a line, never reframe one. None of these has
+been through a review round yet.
+
+The assembled views are colour previews: every part in the colour it is meant
+to print in, with the lettering laid on in its ink colour. They are drawn
+from the same solids that are exported, but the colours are a preview, not a
+render of a multi-material print.
+
+- **contact-sheet** — the toolchain's fixed 2×2 (iso / top / front /
+  bottom-iso) of the default render: the assembled tag, door closed, card
+  home. The top view is the tag as a stranger reads it. The bottom-iso
+  quadrant shows the back plate, the two collar rails and the latched clip.
+  The parts print separately, so this is not the bed-contact check; `plate`,
+  `slider` and `coupon` are.
+- **hero** — the front, door closed, from slightly below and to the right:
+  the name, SLIDE / UP above the orange door, MY NUMBER on it, and the
+  ADDRESS tab hanging out of the bottom edge. Everything a passer-by sees.
+- **on-collar** — the same tag on a 25 mm collar, from the other side: where
+  the strap runs behind the tag and how much of the tag hangs below it.
+- **revealed** — door parked open (the digits where SLIDE / UP was covered)
+  and the address card pulled to its stop. The camera is close to square-on
+  on purpose: the digits lie 3 mm down a well.
+- **collar-mount** — the back, on the collar: the two rails, the clip
+  latched behind the strap, its two pinch ears at the right-hand end.
+- **clip-out** — the same view with the clip 60 % of the way out: the
+  V-nosed edges that ride in the rail grooves and the two latch fingers.
+- **stack-exploded** — the seven parts pulled apart front to back: bumper,
+  shell, slider, number card, address card, back plate, clip. The order they
+  go together in, read bottom to top.
+- **cutaway** — everything left of x = −4 mm removed, on the collar: the
+  skin, the slider layer with three arches in section, the two cards, the
+  back plate, the collar in its tunnel and the clip behind it.
+- **plate** — all seven parts lying the way they print. Shell, number card
+  and address card are face down, so their lettering is underneath; the
+  slider shows its four arches, the back plate its rails.
+- **slider** — the print-in-place snap door as it comes off the bed: frame,
+  four arches drawn in their as-printed (closed, stress-free) shape, the
+  stem that ties them, the door bar and its grip pad. This is the part the
+  fuse check splits.
+- **coupon** — the "print this first" plate: the same slider, the tray that
+  stands in for the shell (its rim notches gauge where the door parks), the
+  top of the address pocket, the head of the address card, the entry end of
+  the rails and the whole clip.

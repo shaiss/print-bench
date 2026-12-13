@@ -1,0 +1,444 @@
+# privacy-dog-tag — engineering notes
+
+## Goal
+
+A collar tag that shows a passer-by only the dog's name. The phone number is
+behind a small door that clicks open on printed snap arches, and the address
+is on a captive card that pulls out of the bottom edge; both moves are written
+on the tag and take one finger. It clips to the collar with a printed latch,
+and is made for a multi-colour printer with a 0.2 mm nozzle.
+
+## Given / assumed measurements
+
+| Quantity | Value | Status |
+|---|---|---|
+| Phone number behind a door on the front; address on a pull-out card at the bottom | — | given |
+| The reveal is mechanical, obvious to a stranger, and not hard | — | given |
+| Multi-colour and multi-material print | — | given |
+| Nozzle | 0.2 mm | given ("we could use a .2 nozzle") |
+| Layer height | 0.1 mm | assumed (what a 0.2 mm nozzle normally runs) |
+| Collar width | 25 mm | **assumed** — asked, not answered yet (`collar_w`) |
+| Collar thickness | 3.0 mm | **assumed** (`collar_t`) |
+| Colours | teal body, white cards, orange for the two things that move, black digits, a dark TPU bumper | **assumed** |
+| Rigid material | PETG | assumed (the door, the card's detents and the latches are springs) |
+| Name, number, address | `MAX`, `555-123-4567`, `42 MAPLE STREET` / `SPRINGFIELD` | placeholders |
+| Mount | a printed clip behind the collar | **my choice**, see decision 9; the concept sketch showed a ratchet strap |
+
+Nothing here has been printed. Every force and strain below is a prediction.
+
+## The stack
+
+Seven parts. Everything loads into the shell from the back and the back plate
+closes it. Depths are measured from the front face.
+
+| Depth (mm) | What is there |
+|---|---|
+| 0 – 1.0 | shell skin: the name is set into its front face; the door window is cut through it |
+| 1.0 – 3.0 | slider: frame, four snap arches, door. The moving parts are 1.4 – 3.0, so they run 0.4 clear of the skin |
+| 3.0 – 4.0 | number card: digits and the SLIDE / UP hint on its front |
+| 4.0 – 5.2 | address pocket, formed by rails on the back of the number card; the 1.0 mm address card floats in it |
+| 5.2 – 5.4 | spare depth, so the back plate always slides home |
+| 5.4 – 7.0 | back plate, dovetailed into the shell on three sides |
+| 7.0 – 12.7 | the two collar rails: 3.4 mm tunnel for the collar, 1.8 mm clip, 0.5 mm of rail over the clip |
+
+Body 48 × 33 × 7.0 mm, 12.7 mm at the rails, 51.2 × 36.2 mm with the bumper.
+The six rigid parts weigh about 14 g in PETG (shell 2.9, slider 1.3, number
+card 1.8, address card 1.7, back plate 4.1, clip 2.3), the TPU bumper 1.6 g.
+
+## Key decisions
+
+1. **A rigid shell printed face down, with flat plates stacked inside it.**
+   Each part is a flat print with no supports. The name and both cards'
+   lettering lie in the face on the bed, which is the crispest face a printer
+   makes and confines the colour changes to the first four layers. The
+   mechanism is its own part, so a door that does not click is a 20-minute
+   reprint, not a new tag.
+
+2. **The door is a print-in-place bistable slider.** Four pre-curved arches
+   tie the door's stem to the frame. As printed the door is closed and the
+   arches are stress-free; pushed up, they snap through and park the door
+   open. The arches are 0.45 mm thick (two perimeters of a 0.2 mm nozzle),
+   1.6 mm deep, 42 mm long. That thickness is the reason for the nozzle: a
+   snap arch's strain goes with thickness × rise / span², the span is fixed by
+   the tag's width and the rise by how far the door must travel, so 0.45 mm
+   is the thickest arch that stays under the strain limit (decision 4).
+   `arch_t = 0.5` is refused at this tag size.
+
+3. **The arch is generated inline, on the library's shape function.**
+   `lib/compliant.scad` supplies the cosine shape (`bistable_arch_y`) and the
+   root fillet (`root_fillet_2d`), but its arch module refuses anything
+   thinner than 0.8 mm (a 0.4 mm-nozzle floor), so the 0.45 mm band is drawn
+   here with the same guards restated for this nozzle: rise / t ≥ 2.3, span /
+   rise ≥ 10, root fillet ≥ 0.5 t, an even sample count.
+
+4. **Strain is capped at 2.6 % at the tight end of the fit, and closed is
+   stress-free.** At the defaults the arch sees 2.2 % for a moment mid-snap
+   and 1.6 % while parked open; if the pad fit (decision 6) prints at its
+   tight end those become 2.5 % and 1.8 %. Closed is the state the tag spends
+   its life in, and it is the as-printed shape. The door is not meant to be
+   stored open: PETG creeps at 1.6 % (see "Use"). The cap leaves no room to
+   spare at this size: 48 mm is as narrow as a tag with 2.9 mm digits can be.
+
+5. **The door parks on the arches' own second rest, not on a stop.** The
+   digits are clear from 4.3 mm of travel, the arches are sized to park at
+   5.16 mm, and the hard stop (the stem meeting the frame) is at 5.9 mm. An
+   arch held against a stop short of its second rest stays double-bowed, at
+   about 1.4 times the strain of a parked one, so nothing stops the door in
+   between on purpose. The 1.6 mm band from 4.3 to 5.9 is the tolerance the
+   pad fit has to hit. Past 5.9 the stem is on the frame, and the frame is
+   backed by the shell there, so over-travel loads plastic in compression,
+   not the arches.
+
+6. **Anchor pads, and one tuning knob (`pad_squeeze`).** A snap arch pushes
+   its abutments apart: about 2.2 N per arch at the moment it snaps, so
+   roughly 9 N on each side wall for an instant and about half that while
+   parked open. If the abutments give, the arch behaves as if it had less
+   rise: it parks short, clicks weaker, and past about 0.19 mm per side it
+   stops being bistable at all. So the slider's frame carries a pad on each
+   side, level with the arches, that bears on the shell wall, and the shell's
+   skin ties the two walls together. The thrust acts 1.7 mm behind the middle
+   of that 1 mm skin, so the walls lean out a little: by hand calculation
+   about 0.02 mm per side at the snap and half that parked. That is inside
+   the fit's tolerance, and it is counted in the forces to expect ("The snap
+   door in numbers"). The pads are drawn line to line with the wall. Whether
+   they print 0.05 mm proud or shy is the one thing only a printer can say,
+   and it moves the parking position across the whole 1.6 mm band (± 0.066 mm
+   per side), which is why `pad_squeeze` exists and why the coupon gauges it.
+
+7. **All four arches snap the same way, and it is the stem that makes
+   them.** Mid-snap an arch is double-bowed, and a free arch can bow either
+   way: shoulders ahead of its centre or behind it. Neighbours 2.6 mm apart
+   that chose differently would touch. Here the middle 2.4 mm of every arch
+   is part of the stem, and a finite-element run of the arch as drawn
+   (`arch_fe.py`) shows that this alone settles it: the shoulders go first,
+   and it takes a shape error of about 0.05 mm the other way to change that.
+   The clearance above the top arch is sized for it.
+   The first version of this file also built a deliberate lean into the
+   printed shape (`arch_bias`, 0.08 mm, flattening the shoulders) "to make
+   sure". The same run shows what that would cost on the arch as it is now:
+   1.8 N to open and 0.2 N to hold the door open, against 2.3 N and 0.7 N
+   without it. It is now 0. A lean the other way raises both forces, but only
+   up to the point where the arch no longer knows which way to go, so that is
+   not used either.
+
+8. **The door is guided by its arches, not by rails.** The stem ties the four
+   arch centres together and cannot rotate, and the door bar's ends just run
+   in the frame with 0.35 mm a side. A push off centre cannot wedge it.
+
+9. **The mount is a printed clip, not the ratchet strap in the sketch.** The
+   collar lies between two grooved rails on the back plate; a flat clip
+   slides in from the side behind the collar, its V-nosed edges in the
+   grooves, until two fingers latch. Pulling the tag off the collar loads
+   those edges along 20 mm each, not the latch; pinch both ears to release
+   (one alone does nothing). Chosen because it is two rigid flat prints, has
+   no free end to chew, does not jingle, and can be checked by the same
+   boolean gates as the rest. What it costs: it fits one collar thickness, it
+   adds 5.7 mm of depth, and it is a slide-and-latch, not a cinch.
+   Alternatives not built: two zip ties through slots (ugly, but the
+   strongest); a TPU ladder strap with a printed pawl (the closest thing to
+   the sketch: adjustable, but TPU creeps under a set load and the strap
+   needs its own material on the plate); a belt-style slide with two slots
+   (the collar has to come off the dog to thread it).
+   Strength, by hand and untested: under a straight pull the 45° flanks wedge
+   the rails apart like two cantilevers, and the back plate's dovetail does
+   the same to the shell walls. With 15 MPa across the layers that is of the
+   order of 200 N before a rail root or a dovetail lip breaks and about
+   100 N before anything yields; there is no notch factor in those numbers,
+   so read them as ± 50 %. Sliding the clip out without pinching is the
+   weaker direction: each hook bears 1.3 mm off its finger's axis, and a
+   finger starts to yield at roughly 25 N, 50 N for the pair. In service only
+   friction pushes that way. It is an ID tag mount, not a leash point, and it
+   lets go before a collar does.
+
+10. **The address card is captive and clicks at both ends.** Its head is
+    wider than its body: two shoulders meet stop blocks on the number card
+    after 14.1 mm (3 mm² of shear per side), and two fingers in the head
+    carry bumps that drop into notches at "home" and at "out". Different
+    flank angles make it easier to push home (40°) than to pull out (50°).
+
+11. **The back plate slides up into a three-sided 45° dovetail and locks on
+    two pawls.** The pawls are rooted above their teeth, so a load that tries
+    to slide the plate back out puts them in compression and drives the teeth
+    in. Press both teeth in to open the tag. The dovetail lips stop where the
+    corner arcs would leave less than 0.8 mm of shell behind them.
+
+12. **A TPU bumper with a lip prouder than the door.** The lip stands 1.0 mm
+    off the face; the door's grip pad and its ridges stand 0.8 mm. Laid face
+    down or dragged across a floor, the tag rides on TPU and the pad cannot
+    be rubbed open. The bumper carries no load; the tag is complete and
+    locked without it.
+
+13. **Lettering is DejaVu Sans regular, thickened in the model.** The regular
+    cut is the one face present everywhere this file is rendered (desktop,
+    CI, and the product site's in-browser configurator, which ships no bold),
+    and OpenSCAD 2021.01 substitutes a missing face without a warning. So the
+    strokes are grown here with an offset instead. How far depends on the
+    size: whatever is added to a stroke comes out of the gaps inside the
+    letter, and at 3 mm a full bold closed the mouth of the 5 to 0.22 mm.
+    Lettering of 5 mm and up gets the full bold; below that it is thickened
+    only as far as leaves 0.4 mm gaps, and a label too small for 0.45 mm
+    strokes and 0.4 mm gaps splits the shortfall. Letter spacing opens up to
+    match. Nothing is auto-shrunk below a 1.8 mm cap height (`min_cap_h`):
+    the model refuses and says which text. The two hints share one size, and
+    so do the address lines.
+
+14. **The digits stand 0.7 mm clear of the window's lower edge (`sill_m`).**
+    They lie 3 mm down a well (1 mm of skin, 2 mm of slider). Seen from
+    below, the window's edge hides their feet; with the first margin of
+    0.4 mm that started 9° off square, which is how a tag lying on a palm is
+    normally looked at. 0.7 mm makes it 15°. It was paid for in digit height
+    (2.8 mm caps, was 3.1), not in travel: the door's travel sets the arch
+    strain and has no slack. From above, the corner of the parked door's grip
+    pad is what limits the view, at about 30°.
+
+15. **First-layer relief is modelled (`foot`), except at the flexure roots.**
+    The bed-face edges of every fitted part step in 0.2 mm over two layers,
+    so elephant's foot cannot close a fit and the slicer's compensation can
+    stay off (it would thin the arches). Where an arch roots in the frame,
+    the frame keeps its full section down to the bed: the relief would
+    otherwise leave the root fillet hanging clear of the wall for two layers,
+    which is a notch at the root of a spring.
+
+16. **Colour bodies tile each part exactly.** Every ink is a 2D drawing on
+    one face, 0.4 mm deep. A part's base colour is the solid minus its inks,
+    each ink is the solid intersected with its volume, so the bodies cannot
+    overlap or leave a gap, and `fit-ink` checks it. The gated parts are the
+    engraved (`deboss`) versions, because pockets are the harder geometry to
+    print and a glyph-only body is all thin wall to printcheck by design.
+
+17. **The default export is a picture, and says so.** `part = "assembly"`
+    previews in colour and exports as one engraved one-colour mesh (for the
+    product shots and the site's 3D viewer). The deliverable for printing is
+    the 3MF plate built from `ci.plate`.
+
+18. **Built to survive two geometry kernels.** CI renders with Manifold, the
+    release build with CGAL. Every part is a handful of convex bodies or
+    prisms, unioned or cut so that no two pieces share a face: cutters run on
+    past the surface they cut, added pieces are sunk into their neighbours,
+    depths are snapped to 1/1024 mm, and cones that cross a wall of the same
+    outline are built on a second tessellation of it. Every circle is divided
+    into a multiple of four segments, so it has a vertex on each of its four
+    extreme points: a rounded outline then measures exactly its nominal size
+    and is the same on the left as on the right. (With OpenSCAD's own
+    division a 2 mm corner came out 2.5 µm short on one side only, and left
+    sliver faces wherever a square piece met it.)
+
+19. **The promises are asserted or gated wherever a gate can hold them.** By
+    its own force model the file refuses a door that needs more than 4 N or
+    less than 1 N to open, and a card that needs more than 5 N to pull. Four
+    fit checks hold the privacy itself, seen square-on from the front: with
+    the door closed no part of a digit shows; once it has opened 4.3 mm no
+    part of one is still covered; with the card home no part of an address
+    line is outside the tag; with the card out every line is clear of the
+    bumper. Whether a stranger finds it obvious is not something a gate can
+    say.
+
+20. **The coupon's tray is built like the shell where it matters.** Its floor
+    is as thick as the shell's skin and, like the skin, is all that ties its
+    two walls together against the arches, so the door parks in the tray
+    about where it will in the tag. The slider's frame has a gusset in each
+    top corner, the one place nothing moves, and the tray has a hole under
+    each: a pen through them pushes the frame out without touching the door
+    or its arches.
+
+## The snap door in numbers
+
+Model: Qiu, Lang and Slocum, "A curved-beam bistable mechanism" (J. MEMS
+2004), with the second (antisymmetric) mode suppressed because the stem ties
+the arch centres together. Per arch, with F = f·l³/(E·I·h), D = d/h, Q = h/t:
+
+- first mode: F1 = 3/2·π⁴·Q²·D·(D − 3/2 + r)(D − 3/2 − r), r = √(1/4 − 4/(3Q²))
+- third mode: F3 = π⁴·(8 − 6D) between D = 1 ∓ √(1 − 16/(3Q²))
+- it parks at d = h·(3/2 + r), opens against F3 at the lower D and closes
+  against −F3 at the upper one
+- a change dc of the chord acts like a rise h′ with h′² = h² + 4·l·dc/π²
+
+That is an arch pushed at a point. Here the middle 2.75 mm of every arch (the
+2.4 mm stem and what its root fillets stiffen) cannot bend, which costs some
+travel and nearly half of the hold-open force. `arch_fe.py`, next to this
+file, is a small finite-element model of the arch as drawn: half an arch in
+co-rotational beam elements, its centre moved step by step and the rest left
+to find its own shape. The formulas in the `.scad` carry five corrections
+fitted to it (listed above the model there). The script re-derives them over
+the range the file allows and fails if the two disagree:
+`python3 designs/privacy-dog-tag/arch_fe.py` (numpy and scipy; CI does not
+run it).
+
+At the defaults (E = 2000 MPa): span 42, rise 2.77, t 0.45, depth 1.6,
+Q = 6.2, four arches.
+
+| | Point-pushed arch | This file | Finite elements | Expect on a print |
+|---|---|---|---|---|
+| Push to open | 2.68 N | 2.35 N | 2.33 N | about 2 N (1.3 – 2.7) |
+| It takes over at | 3.69 mm | 3.63 mm | 3.62 mm | |
+| Parks at | 5.44 mm | 5.16 mm | 5.15 mm | about 5.0 mm |
+| Push to close (what holds it open) | 1.26 N | 0.70 N | 0.71 N | about 0.5 N (0.3 – 0.9) |
+| Strain, mid-snap / parked | 2.14 % / 1.37 % | 2.21 % / 1.57 % | 2.22 % / 1.56 % | |
+
+The last column folds in what neither model has:
+
+- **The shell walls lean** (decision 6). At about 0.02 mm per side that takes
+  roughly 5 % off the opening force, 12 % off the hold-open force and 0.1 mm
+  off the parking travel. The lean is a hand estimate (the skin bending as a
+  plate, the side walls twisting); the percentages are read off finite-element
+  runs with sprung abutments.
+- **Bead shape.** A wall of two round-sided beads is about 12 % less stiff in
+  bending than the rectangle the model assumes. The first layer, squashed
+  wider on the bed, gives 5 to 13 % back.
+- **PETG's modulus** runs from about 1500 to 2400 MPa between brands and
+  colours: every force × 0.75 to × 1.2. Strain and travel do not depend on it.
+- **Shape error.** If the printed arch is 0.03 mm flatter or fuller at its
+  shoulders than drawn, the opening force moves by a tenth and the hold-open
+  force by a third (finite elements: 2.1 / 0.5 N and 2.6 / 1.0 N).
+
+And the pad fit moves everything together: at the loose end of its window the
+door opens at 1.9 N, holds with 0.5 N and parks at 4.3 mm; at the tight end
+2.7 N, 0.8 N and 5.9 mm.
+
+The closing force is the soft spot: it is the hold-open force, it is the
+number that falls first when the abutments give, and at 0.3 N the click on
+the way down will be faint. Two parameters buy a firmer click without more
+strain: a fifth arch (`arch_n`; needs a tag 35.6 mm tall), or deeper arches
+(`plate_t`: each 0.2 mm adds an eighth to both forces and 0.2 mm to the
+tag's thickness).
+
+**A question for whoever owns `lib/compliant.scad`.** Its switch-force
+constant, `f_s = 1486.57·E·I·h/l³`, is about twice the per-arch figure used
+here (about 735 at this Q, with the arch centre held against rotation; an
+arch whose centre is free to rotate switches at a little over half of that).
+It equals twice the single-arch value at rise / t = 10, so one reading is
+that it is the force of a pair. The library takes it from Srivastava et al.
+(arXiv:2511.06039), who quote it from Palathingal and Ananthasuresh (2017),
+which I have not read, so I cannot say where the factor comes from. What I
+can say: on the arch that paper designs for 17 N (span 70, rise 8.08, t 1,
+width 2.5, E 2400) the library formula gives 17.5 N, the Qiu model just
+under 9 N and a finite-element run 8.0 N. If the constant is per pair,
+`bistable_arch_span_for()` returns a span about 1.28 times too long for a
+single arch. This design does not use the constant and I have not touched
+the library, but the designs that size a switch force from it may be
+clicking at half what they echo.
+
+Other springs: the address card's detent fingers (1.0 × 1.0 × 6 mm) need
+3.2 N to pull the card and 2.1 N to push it home at 1.25 % strain, and only
+while a bump is climbing out of a notch. The clip's latch fingers take 1.5 N
+each at 1.28 %, only while pinched.
+
+## What is checked, and by what
+
+- `ci.parts`: the seven printable parts, engraved style. printcheck 100/100
+  on each, watertight, one body; test slice.
+- `printcheck.args` is `--nozzle 0.2 --layer-height 0.1`, the first in the
+  repo. printcheck's thin-wall floor is twice the nozzle it is told about, so
+  on the default 0.4 mm the arches and every letter pocket read as thin
+  walls. The flags apply to the whole design, bumper included. Note that
+  `gate.sh`'s test slice is fixed at a 0.4 mm nozzle and 0.2 mm layers: it
+  proves the meshes slice, not that a 0.4 mm nozzle can print them (it
+  cannot).
+- `ci.fitchecks`: 21 boolean checks. Eight must render nothing: the home
+  stack, the door at its stop, the back plate's slide-in path, the colour
+  bodies, and what a reader sees (number and address, hidden and shown;
+  decision 19). The rest must interfere: the controls for those, and the
+  retention features (card, back plate, clip), where interference is the
+  design working.
+- `ci.kinematics`: three sweeps (door, address card, clip), eight steps each,
+  each with a control that must jam.
+- `ci.fusecheck`: with the middle of the arch fans dropped, the slider must
+  fall into exactly two bodies (frame, door), the coupon into seven, and a
+  deliberately welded slider must stay one.
+- `ci.plate`: the six rigid parts as six objects in one 3MF.
+- All of the above pass on OpenSCAD 2021.01 (CGAL) and on the Manifold
+  kernel CI uses, the latter run locally through `openscad-wasm`.
+- A sweep of 74 parameter variations (sizes, collar, arches, walls, every
+  clearance, long and empty texts, coarse `$fa`/`$fs`) on Manifold: 58 pass
+  every check above, and 16 are refused by an assert that says what to
+  change. Fourteen of those stop the whole file. The other two are lettering
+  that would have to shrink below `min_cap_h`: that assert sits in the text
+  layout, so it stops the part that carries the text and the assembly, while
+  the other parts still render.
+
+What no check here can see: whether the door clicks, where it parks, how the
+card and clip feel, whether the lettering is legible in your filaments. That
+is what the coupon is for.
+
+## Limits worth knowing
+
+- **Size.** At the default digit height the tag cannot be narrower than
+  48 mm (the arches would be overstrained; the file refuses 47.5) or much
+  shorter than 33 mm (the collar rails would not fit). The tag must be about
+  8 mm taller than the collar is wide. Smaller dogs need smaller digits
+  (`digit_h`) first. A tag wider than about 62 mm needs a fifth arch or
+  thicker ones, or the door is too soft to click.
+- **A hard knock can open the door.** The door weighs about 0.3 g and the
+  barrier is a few millijoules: a tag dropped on concrete top edge first can
+  do it. Nothing is lost; the number just shows until someone closes it.
+- **Grit.** The door runs in 0.35 – 0.45 mm gaps and its bay has no drain.
+  Dried mud can jam it open or shut until it is rinsed out.
+- **The open card is a lever.** About 14 N across the tab, with the card out,
+  bends the 1 mm card at the mouth for good.
+- **One collar thickness.** The tunnel is `collar_t` + 0.4 mm. On a thinner
+  collar the tag slides along it; reprint the back plate and clip.
+- **One-colour prints.** Engraved white-on-white digits read by shadow only.
+  Without colour inlays, rub paint or wax crayon into the lettering.
+- **Angle.** Read the number roughly square-on. From more than about 15°
+  below, the window's edge starts to hide the feet of the digits; from more
+  than about 30° above, the open door's grip pad starts to hide their tops.
+
+## Print this first
+
+`privacy-dog-tag-coupon.scad` (about 100 × 90 mm, 11 g, one colour, PETG,
+0.2 mm nozzle, 0.1 mm layers). It carries the real snap door, a tray that
+stands in for the shell, the top of the address pocket with the head of the
+address card, and the entry end of the collar rails with the whole clip.
+Everything is cut from the production modules. Tune in this order, one change
+at a time, 0.05 mm per step:
+
+1. **The door (`pad_squeeze`).** Press the slider into the tray, grip pad up,
+   until it sits flat. Push the bar up: it must click and stay. Let go and
+   look at the bar's upper edge: it must rest somewhere along the notches cut
+   in the tray's two rims.
+   - Springs back, or rests short of the notches: +0.05, reprint the slider.
+   - Hard to press in, stiff, or resting hard at the far end of the notches:
+     −0.05.
+
+   To take the slider out again, close the door and push a pen through the
+   two holes in the tray's floor. They sit under the gussets in the frame's
+   top corners; never push on the door, its stem or the arches.
+   Then cycle it 200 times, leave it open overnight, and check it still parks
+   in the notches and still clicks shut.
+2. **The address card (`card_gap`, then `det_e`).** Lay the card head between
+   the rails of the pocket piece and slide it up until it clicks. It must
+   slide freely (tight: `card_gap` +0.05) and stay put when shaken (no click:
+   `det_e` +0.05; a fight to move: −0.05).
+3. **The clip (`clip_fit`).** Slide the clip into the rail piece until both
+   fingers click. It must go in without force (tight: +0.05) and not rattle
+   (loose: −0.05). Pull without pinching: it must not come out. Pinch both
+   ears: it must.
+
+The clip on the coupon is the production part; keep it if it fits. Not on the
+coupon: the back plate's dovetail (`dt_fit`) and the drop-in fit of the two
+plates (`fit_xy`). If the back plate will not slide home on the real parts,
+reprint it alone with `dt_fit` +0.05.
+
+## Print settings
+
+- 0.2 mm nozzle, 0.1 mm layers, PETG, 3 perimeters, 100 % infill, no supports.
+- Orientation as exported: shell, number card and address card face down;
+  slider, back plate and clip the other way up; bumper lip down.
+- Elephant-foot compensation off (decision 15).
+- In the slicer preview each snap arch must be two unbroken perimeters end to
+  end, with no gap fill.
+- Bumper: TPU 95A, its own job, any nozzle.
+- Colour: one plate per base colour (teal: shell, back plate, clip; white:
+  both cards; orange: slider), so each plate only changes filament during the
+  four layers its lettering occupies.
+- Fits a 180 × 180 mm bed.
+
+## Use
+
+Leave the door closed. Parked open, the arches sit at 1.6 % strain and PETG
+relaxes over weeks: the door would park lower and click weaker each time.
+Closed, they carry nothing.
+
+## Field test log
+
+No prints logged yet.

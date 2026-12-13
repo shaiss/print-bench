@@ -1,0 +1,6 @@
+# This design is for a 0.2 mm nozzle at 0.1 mm layers (NOTES.md, "Print
+# settings"), and printcheck judges wall thickness against the nozzle it is
+# told about. The snap arches are 0.45 mm (two 0.225 mm perimeters) and the
+# smallest lettering has strokes of about 0.36 mm: thin walls on the default
+# 0.4 mm nozzle, printable on the nozzle the design is for.
+--nozzle 0.2 --layer-height 0.1

@@ -1,0 +1,53 @@
+# Boolean fit gates (scripts/gate.sh). Each part renders the INTERSECTION of
+# parts that must not collide: "<part> empty" must render zero facets, and
+# every "<part> interferes" is a negative control that must render some,
+# proving the empty checks beside it can fail.
+#
+# Assembled, as designed (nominal: crush features off, faces that merely
+# touch pulled 0.005 mm apart):
+#   fit-stack       every pair of neighbouring parts, home position: shell,
+#                   slider, number card, address card, back plate, collar clip
+#   fit-stack-ctrl  the same with the number card shifted 0.4 mm sideways
+#   fit-pads        the slider frame's anchor pads DO reach the shell walls
+#                   (they are the arches' abutment: a gap here means no snap)
+fit-stack       empty
+fit-stack-ctrl  interferes
+fit-pads        interferes
+# The door at the end of its travel, and 0.3 mm past it (the hard stop exists):
+fit-door-max    empty
+fit-door-over   interferes
+# What must NOT come apart (each of these is a retention feature, so the
+# "interference" is the design working):
+#   fit-captive     the address card pulled 1 mm past its stops
+#   fit-latch       the back plate pushed 1 mm back out past its pawls
+#   fit-dovetail    the back plate lifted 0.5 mm straight off the shell
+#   fit-clip-lift   the collar clip lifted 0.5 mm out of its rail grooves
+#   fit-clip-latch  the collar clip pulled 0.6 mm back out past its hooks
+fit-captive     interferes
+fit-latch       interferes
+fit-dovetail    interferes
+fit-clip-lift   interferes
+fit-clip-latch  interferes
+# ... and what must go together: the back plate (teeth retracted) at four
+# stations along its slide-in path.
+fit-back-slide  empty
+# Colour bodies: no ink hangs outside the part it colours and no two colours
+# claim the same volume; the control slides the inks 30 mm off their parts.
+fit-ink         empty
+fit-ink-ctrl    interferes
+# The privacy itself, seen square-on from the front (2D outlines, extruded):
+#   fit-number-hidden   door closed: no part of a digit shows in the window
+#   fit-number-shown    door open by s_see (the opening the model calls
+#                       "digits clear"): no part of a digit is still covered
+#   fit-address-hidden  card home: no part of an address line is outside the tag
+#   fit-address-shown   card pulled to its stop: no part of a line is still
+#                       behind the tag or its bumper
+# Each control is the same picture at the other end of the travel.
+fit-number-hidden        empty
+fit-number-hidden-ctrl   interferes
+fit-number-shown         empty
+fit-number-shown-ctrl    interferes
+fit-address-hidden       empty
+fit-address-hidden-ctrl  interferes
+fit-address-shown        empty
+fit-address-shown-ctrl   interferes
