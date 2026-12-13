@@ -26,7 +26,9 @@ render of a multi-material print.
   share one baseline. The bar runs 1.6 mm past each side of the window
   (`win_lap`) on purpose, so no gap at the ends can show a digit.
 - **on-collar** — the same tag on a 25 mm collar, from the other side: where
-  the strap runs behind the tag and how much of the tag hangs below it.
+  the strap runs behind the tag and how much of the tag hangs below it. The
+  door is shut, as on a dog: the orange bar is its grip pad, which at this
+  tilt can read as open (Drik, review round 13), so the caption says so.
 - **revealed** — door parked open (the digits where SLIDE / UP was covered)
   and the address card pulled to its stop. The camera is close to square-on
   on purpose: the digits lie 3.2 mm down a well. The orange step above the

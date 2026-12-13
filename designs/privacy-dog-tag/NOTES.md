@@ -732,54 +732,162 @@ the new plate, or reprint it too (review-round-11 verification).
   PrusaSlicer), so the README caps that too. Field names and per-object
   menus are read from the three slicers' source at release tags (Bambu
   Studio 02.09.02, Orca 2.5.3, PrusaSlicer 2.9.8), not clicked through.
-- **No brim** on the slider (Jane, review round 1): a brim, Auto included,
-  runs into the 0.45 mm gaps round the arches and welds the mechanism shut.
+- **No brim** on the slider (Jane, review round 1), though not for the
+  reason first recorded here, that a brim "runs into the 0.45 mm gaps
+  round the arches". Measured in review round 12's ear check (an OpenSCAD
+  section and a PrusaSlicer 2.7.2 slice with an outer-only brim at
+  separation 0 and 0.1): the slider's first layer is one closed frame ring,
+  0.6 mm wide at the bed beside the door bar (1.0 nominal less the 0.2 mm
+  foot on each edge), and every arch, door and stem gap is a hole inside
+  it, so an outer-only brim puts nothing in them. A brim type that also
+  rings holes (inner, outer and inner, the automatic ears) does. The rule
+  stays because an outer brim bonds along the whole 0.6 mm ring, whose
+  outer edge is the slider's pad and crush-rib fit in the shell, and
+  peeling it loads that thin ring. Nor would Auto have reached the gaps.
+  Read from the slicers' source at release tags (Bambu Studio 02.09.02.65,
+  Orca 2.5.3, PrusaSlicer 2.9.8), not slice-tested: Bambu Studio's and
+  Orca's default Auto brim is outer-only, keeps out of holes, and takes a
+  width worked out per part from its height and first-layer stiffness,
+  zero when that comes out under 5 mm; Painted with no ear clicked prints
+  no brim at all, which is why the README sets it; and PrusaSlicer's stock
+  profiles set a brim width of 0.
   If the first layer will not hold, add mouse ears on the frame's outer
   corners, none reaching a gap inside it. Measured on the slider's first
   layer (review round 11): the two gusset corners are 2.03 mm from the bay
-  above the top arch and take a 3 mm ear; the two beside the door bar are
+  above the top arch at the middle of their rounding (about 1.3 mm at 2 mm
+  along the outline either side) and take a 3 mm ear; the two beside the
+  door bar are
   0.59 mm from the door's gap at the bed, so they take an ear only from
   OrcaSlicer 2.5's outer-only mode or a cylinder part overlapping 0.4 mm at
   most (a 4 mm disc stays clear at 0.5 mm overlap and reaches the gap at
-  1.0 mm).
-- **Mouse ears on both cards from the start** (Jane, review round 4): a
-  thin, wide PETG card can curl at its corners a few layers up even after a
-  good first layer, lifting the lettering in its bed face. Four corners on
-  each card, snapped off and trimmed flush (both cards slide in a fit). On
-  the coupon the tray, the pocket piece (48.5 × 17 mm) and the card head
-  (46.2 × 15.5 mm) get them too, from the start (Jane, review round 9): the
-  tray carries all four values in its bed face and the pocket piece `CARD`
-  and `DET`, and the pocket piece and card head are cut from the two cards,
-  1.0 mm thick at the bed over almost all their plan, so a curled corner
-  there also spoils the card's fit. The tray is less prone to curl, a 1.0
-  mm floor boxed by a 3.2 mm rim, but its label is a reading. The clip is a
-  flat 1.8 mm plate, about six times as stiff as a 1.0 mm card, like the
-  production clip; the rail piece is a 1.6 mm plate stiffened by its rails;
-  the slider keeps its no-brim rule. The clip's and rail piece's `CLIP`
-  labels are readings too, but they sit on the centre lines, about 10.5
-  mm and 13.4 mm from the nearest corner, where the tray's runs 2.7 mm
-  from its bottom edge to within 3.6 mm of a corner's rounding and the
-  pocket piece's 1.4 mm from its cut edge to within 3.1 mm of its square
-  corner (measured on the rendered pieces' outlines, review round 11 and
-  its verification). Two of the clip's corners are the ends of its V-nosed
-  edges, whose lower flank rises from the bed (the first layer stops 0.75
-  mm short of the tip), so an ear there fuses onto the face that rides in
-  the groove at `clip_fit` per flank, and a stub left by trimming could
-  drag. Its other two are the pinch ears, which run clear of the rails.
+  0.6 mm).
+- **Brim only on the shell, the number card and the bumper** (review round
+  12's ear check, landed as measured; it corrects a line on the page since
+  review rounds 1 and 2, that the other parts "can take a brim ... because
+  the cards, back plate and clip all slide in a fit"). An outer brim follows
+  the outline into a slit open to the edge. In PrusaSlicer each loop is an
+  offset of the part's outline; in Bambu Studio and Orca the loop nearest
+  the part runs in once the slit is wider than about 0.66 and 0.43 mm on a
+  0.2 mm nozzle profile (from their source, as below). Bambu Studio's may
+  close the back plate's 0.6 mm gap, but the 1.1 mm slot behind it stays
+  open to its brim band, so it fills that slot all the same. Three parts
+  have such a slit at the bed, wider there than nominal wherever the 0.2 mm
+  foot relieves its walls: the address card's detent-finger slits (1.3 ×
+  7.65 mm, 0.9 nominal, open at the head end), the back plate's 1.1 mm slot
+  behind each latch pawl (12.15 mm long, reached through the 0.6 mm gap
+  under the pawl tip; both are cut after the foot, so nominal), and the
+  clip's latch-finger slits (2.2 × 20.6 mm, 1.8 nominal, open at the
+  trailing end). In the PrusaSlicer slice the brim filled about 93 % of each
+  address slit and reached its root at separation 0 (64 % at 0.1, under 0.1
+  mm from each wall), about 75 % of the pawl slot and gap, and about 91 % of
+  each clip slit at either separation: each welds a spring that must flex,
+  and none can be trimmed from inside. A geometric offset model of the same
+  outlines agrees. The shell, the number card and the bumper have no opening
+  at the bed narrower than 3 mm, and their windows and lettering are closed
+  holes. On the coupon the card head, the clip and the rail piece carry the
+  same slits, and a brim also joins the pieces: each has a neighbour 4.2 to
+  5.9 mm away at the bed (the gaps run 4.2 to 9.3 mm), and a 3 mm brim joins
+  all six at a 0.1 mm brim gap and leaves two webs at none; the stock 5 mm
+  width reaches further. So the coupon takes ears only. A brim set on one
+  part alone does not keep off the unbrimmed part beside it (review round
+  12's verification, a PrusaSlicer 2.7.2 slice: a box with a 5 mm outer brim
+  3 mm past the clip's open slit ends, the clip at brim width 0). The brim
+  filled the gap, stopped about 0.1 mm short of the clip's outline and ran
+  2.1 mm into its latch-finger slit, because PrusaSlicer keeps a brim off a
+  neighbour only by that neighbour's contour plus the brim gap, and an open
+  slit lies outside the contour. Bambu Studio and Orca were not slice-tested
+  for this, so the page has a brimmed part moved its brim's width plus 2 mm
+  clear of the others, or onto a plate of its own, in every slicer. A part
+  also has one brim type in Bambu Studio and Orca, so the number card takes
+  a brim or ears, not both.
+- **Mouse ears on the cards from the start** (Jane, review round 4): a thin,
+  wide PETG card can curl at its corners a few layers up even after a good
+  first layer, lifting the lettering in its bed face. Snapped off and
+  trimmed flush (both cards slide in a fit). Sizes per corner, landed as
+  measured in review round 12's ear check (each ear centred where a
+  click-on-corner tool puts it, at the middle of the corner's rounding, and
+  allowed D/2 + 0.3 mm to the nearest slit, hole or lettering at the bed):
+  the earlier "6 mm on all four corners of both cards" fails on the address
+  card. Its head's two top corners are the detent fingers' slits (a 6 mm ear
+  reaches 1.75 mm into a slit and covers the finger tip, so none); its
+  shoulders allow 4.2 mm (the slit's root 2.41 mm away), but an ear there
+  fills the step under the shoulder, bonding to the card's pull-out stop
+  face and about 1 mm of the body's edge, which passes the stop block 0.3 mm
+  clear, so it is trimmed flush with care; the tab's rounded corners 5.4
+  (the pull arrows 2.99 mm away, which a 6 mm ear touches) and the body's
+  bottom corners 10.1. The number card allows 16 mm or more at every corner.
+  The back plate's top corners take none: they are the rounding of its
+  dovetail, 0.35 mm off the shell's pocket at the first layer. At the middle
+  of its bottom corners' rounding it allows only 1.6 mm, against its stop
+  step 1.1 mm away, a face with the same fit, but 7.9 mm where the rounding
+  meets the bottom edge, so its ears are clicked there; its sides carry the
+  latch pawls. The shell allows 7.5 mm or more at every corner (its window
+  4.08 mm away), though a brim does it. On the coupon the card head's
+  finger-end corners take none, its shoulders 4.2 mm and its handle end
+  12.1; the pocket piece's cut-end corners 5.6 (its label 3.1 mm away); the
+  tray's corners by the push-out holes 3.6 (2.1 mm away on the arc); the
+  slider's gussets 3.4. The coupon's two card pieces get 4 mm, within the 4
+  to 5 mm the first of review round 12's two triages ruled for the coupon's
+  ears (the tray and the slider take 3, as their corners allow), and at
+  these sizes no ear reaches the next piece. Measured with each ear centred
+  where the table puts it (review round 12's verification), every ear's edge
+  is 5.3 mm or more from another piece at the bed, and the nearest two
+  across a gap, the slider's gusset ear and the tray's, are centred about
+  8.5 mm apart, where two 3 mm ears touch at 3; as PrusaSlicer cylinders
+  overlapping 1 mm both figures are about 4.9. On the coupon the tray, the
+  pocket piece (48.5 × 17 mm) and the card head (46.2 × 15.5 mm) get them
+  too, from the start (Jane, review round 9): the tray carries all four
+  values in its bed face and the pocket piece `CARD` and `DET`, and the
+  pocket piece and card head are cut from the two cards, 1.0 mm thick at the
+  bed over almost all their plan, so a curled corner there also spoils the
+  card's fit. The tray is less prone to curl, a 1.0 mm floor boxed by a 3.2
+  mm rim, but its label is a reading. The clip is a flat 1.8 mm plate, about
+  six times as stiff as a 1.0 mm card, like the production clip; the rail
+  piece is a 1.6 mm plate stiffened by its rails; the slider keeps its
+  no-brim rule. The clip's and rail piece's `CLIP` labels are readings too,
+  but they sit on the centre lines, about 10.5 mm and 13.4 mm from the
+  nearest corner, where the tray's runs 2.7 mm from its bottom edge to
+  within 3.6 mm of a corner's rounding and the pocket piece's 1.4 mm from
+  its cut edge to within 3.1 mm of its square corner (measured on the
+  rendered pieces' outlines, review round 11 and its verification). Two of
+  the clip's corners are the ends of its V-nosed edges, whose lower flank
+  rises from the bed (the first layer stops 0.75 mm short of the tip), so an
+  ear there fuses onto the face that rides in the groove at `clip_fit` per
+  flank, and a stub left by trimming could drag. Its other two are the pinch
+  ears, which run clear of the rails.
 - **Making the ears** (Jane, review round 11, landed as measured: her line
-  said no slicer has an ear feature). Read from the slicers' source at
-  their release tags, not slice-tested: Bambu Studio has painted Brim Ears
-  from 1.10 and OrcaSlicer from 2.3, both with Brim type set to Painted;
-  Orca has also had a Mouse ear brim type since 1.6.4, and an outer-only
-  option since 2.5. PrusaSlicer has no ears, so a 4 × 4 × 0.2 mm cylinder
-  added as a part of the object does the job (a separate object would not
-  hold the corner down, and a support enforcer adds nothing under a flat
-  part). The automatic modes, the tool's Auto-generate and Orca's Mouse
-  ear type, also lay brim inside holes, so they would fill the slider's
-  gaps and the lettering: ears go on by hand. Sizes: 6 mm across on the
-  cards and card head (nearest hole 5.4 mm from a card corner), 3 mm
-  elsewhere. The coupon's pieces are as little as 4.2 mm apart (tray to
-  card head), and ears of 8 mm or more can meet across that gap.
+  said no slicer has an ear feature). Read from the slicers' source at their
+  release tags, not slice-tested: Bambu Studio has painted Brim Ears from
+  1.10 and OrcaSlicer from 2.3, both with Brim type set to Painted; Orca has
+  also had a Mouse ear brim type since 1.6.4, and an outer-only option since
+  2.5. PrusaSlicer has no ears, so a cylinder the ear's width across and 0.2
+  mm tall, added as a part of the object, does the job (a separate object
+  would not hold the corner down, and a support enforcer adds nothing under
+  a flat part). The automatic modes, the tool's Auto-generate and Orca's
+  Mouse ear type, also lay brim inside holes, so they would fill the
+  slider's gaps and the lettering: ears go on by hand. From the same source
+  (Bambu Studio 02.09.02.65, Orca 2.5.3): the ear tool works on one whole
+  object selected and centres each ear on the clicked point. Bambu Studio's
+  size is a Head diameter, its slider 5 to 20 mm (the box beside it takes
+  any value), and the ear it prints is smaller, a radius of half that less
+  the brim gap and a line, about 2.7 mm for 6 on a 0.2 mm nozzle profile;
+  Orca 2.5.3 asks for the radius and prints it as given. Bambu Studio's ears
+  also lay brim in any hole they overlap, with no outer-only option; Orca's
+  do too, inside the hole's outline, unless Brim ears outer only is ticked.
+  Orca 2.3 and 2.4 ask for a Head diameter on the same 5 to 20 mm slider as
+  Bambu Studio; Orca 2.5 asks for the radius. PrusaSlicer's bundled Prusa
+  profiles set a brim width of 0, but some vendor bundles set one (4 to 20
+  mm), so the README has its user check it. Sizes per corner are the
+  README's table, from the measurements above, each at or under the most its
+  corner takes. In PrusaSlicer, Add part is in Advanced and Expert mode
+  only, the Size fields scale together until their padlock is opened, and a
+  new part appears beside the object, so it is slid in onto the corner
+  (review-round-11 verification, from PrusaSlicer 2.9.8's source). Clicked
+  on the corner point of an address card shoulder, a 4 mm ear clears the
+  detent finger's slit root by 0.40 mm, and 0.5 mm up the side it overlaps
+  it (review round 12's verification), so the page has the point itself
+  clicked. Orca 2.5's Brim ears outer only is under Process, Others, shown
+  in Advanced mode once Brim type is Painted or Mouse ear.
 - **Textured PEI** for the slider and the coupon, or glue stick on a smooth
   plate (Jane, review round 2): PETG bonds hard to smooth PEI, and prying
   the slider off pre-loads or tears the arches it just printed unloaded.

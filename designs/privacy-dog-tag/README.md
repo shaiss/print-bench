@@ -3,9 +3,11 @@
 A dog tag that shows a passer-by only the dog's name. The phone number sits
 behind a little orange door that **clicks open** on a stack of printed snap
 arches, and the address is on a captive card that **pulls out of the bottom
-edge**. Both moves are written on the tag, take one finger, and click. It
-clips onto the collar with a printed latch: no split ring, nothing to thread,
-nothing meant to jingle. Made for a multi-colour printer and a 0.2 mm nozzle.
+edge**. Both moves are written on the tag, take one finger, and click. The
+tag keeps the number from a glance, not from a hand: anyone holding the dog
+is meant to open it. It clips onto the collar with a printed latch: no split
+ring, nothing to thread, nothing meant to jingle. Made for a multi-colour
+printer and a 0.2 mm nozzle.
 
 Before you print anything, measure your collar (Honest limits) and read
 Print settings. Then start with the coupon under What you get: a test
@@ -36,7 +38,7 @@ print. On the back, the collar lies between two grooved rails and a flat
 clip slides in behind it until two latch fingers click. Pinch the two ears
 together to take it off:
 
-![The tag on a 25 mm collar](previews/on-collar.png)
+![The tag on a 25 mm collar, door shut: the orange bar is the door's grip pad, where it sits until pushed up](previews/on-collar.png)
 
 ![The collar clip sliding in behind the collar and latching](previews/clip-on.gif)
 
@@ -176,7 +178,10 @@ split it to objects and delete all but the piece or pair that step tests
 (about 40 minutes for the slider, 50 for the pocket piece and card head, and
 nearly 2 hours for the rail piece and clip). The tray is the same whatever the four tuned values, so keep
 the one you have; its label then shows the first round's values, so read each new
-piece's own label instead. Tune all three steps in a day, then leave the door
+piece's own label instead. Write the four values and the mark down each
+time you export, too: the labels are the smallest lettering on the coupon,
+in its bed face, so a faint one can still be read off the note. Tune
+all three steps in a day, then leave the door
 open overnight before you print the tag. Print the coupon and the six rigid
 parts on the same printer, nozzle and flow calibration (the flow ratio, or
 the extrusion multiplier in PrusaSlicer), in the same brand of PETG for
@@ -223,44 +228,92 @@ slice the assembled preview; it is one welded lump.
   on (often 0.1 to 0.2 mm), and on the slider it would shave the 0.45 mm
   arches where they meet the bed. The fitted parts carry their own
   first-layer relief (`foot`) instead.
-- **Brim:** none on the slider. A brim (Auto included) runs into the 0.45 mm
-  gaps round the arches and welds the door shut. If the first layer will not
-  hold, add mouse ears on the frame's outer corners, and let no ear reach a
-  gap inside it. The two corners with the gussets take a 3 mm ear in any
-  slicer. At the two corners beside the door bar, the door's gap is 0.6 mm
-  in from the edge at the bed: ear those only in OrcaSlicer 2.5 or later
-  with Brim ears outer only ticked, or with a cylinder part (below) that
-  overlaps the frame by 0.4 mm at most. The no-brim rule is for the
-  slider: the other parts can take a brim if your first layer is marginal,
-  trimmed flush, because the cards, back plate and clip all slide in a fit
-  (trim the clip's two V-shaped edges with care: they ride in the rail
-  grooves). Give both cards mouse ears on their four corners from the
-  start, not only when the first layer is marginal: a thin, wide PETG card
-  can curl at its corners a few layers up even after a good first layer,
-  and that lifts the lettering printed in its bed face. Snap the ears off
-  and trim flush. On the coupon, give the tray, the pocket piece and the
-  card head the same ears from the start: the values you tune by run along
-  one edge of the tray and of the pocket piece, within 8 mm of a corner,
-  and the pocket piece and card head are cut from the two cards, 1.0 mm
-  thick at the bed, so a curled corner there also spoils the card's fit.
-  The clip and the rail piece need none. The clip is a 1.8 mm plate, about
-  six times as stiff as a card, and the rail piece a 1.6 mm plate carrying
-  two rails 5.7 mm tall; their values sit on their centre lines, 10 mm or
-  more from any corner. Two of the clip's corners are also the ends of its
-  V-shaped edges, so a stub left by trimming an ear there could drag in the
-  grooves. The coupon's slider follows the slider's rule above.
+- **Brim:** none on most parts, and that takes a setting. Bambu Studio and
+  Orca default to an Auto brim, an outer brim whose width they work out part
+  by part, so first set Brim type to Painted (Process, Others): it prints no
+  brim at all until you click an ear (below). In PrusaSlicer check that Brim
+  width is 0 (Print Settings, Skirt and brim): Prusa's own profiles ship it
+  at 0, but some bundled vendor profiles don't. An outer brim follows the
+  outline into any slit open to the edge, and three parts have one at the
+  bed: the address card beside each detent finger, the back plate behind
+  each latch pawl (through the gap under the pawl's tip), and the clip
+  beside each latch finger. A brim can fill those slits, welding springs,
+  and a slit cannot be trimmed from inside. The slider's arch gaps are
+  closed holes inside its frame ring, out of an outer brim's reach, but the
+  ring is only 0.6 mm wide at the bed and its outer edge is the slider's fit
+  in the shell, so it takes no brim either. Nor does the coupon: three of
+  its pieces carry the same slits, and a brim also joins the pieces across
+  the 4 to 6 mm between them. The shell, the number card and the bumper can
+  take one if your first layer is marginal. Set it on that part alone: in
+  Bambu Studio and Orca right-click it, Edit Process Settings, Others, Brim
+  type Outer brim only; in PrusaSlicer (not in Simple mode) right-click it,
+  Add settings, Skirt and brim. Make it 3 to 5 mm wide, and never an inner
+  brim, which fills the shell's window and the lettering. Then move that
+  part its brim's width plus 2 mm clear of the other parts on its plate, or
+  give it a plate of its own: a brim stops just short of the next part but
+  runs on into its slits (the shell shares the teal plate with the back
+  plate and the clip, the number card the white one with the address card).
+  Trim it flush.
+- **Mouse ears:** the adhesion help for every part with no brim, and the
+  number card's first choice: in Bambu Studio and Orca a part has one brim
+  type, so a brim on it replaces its ears rather than adding to them. On
+  both cards, the coupon's card pieces and the coupon's tray they go on from
+  the start: a thin, wide PETG card can curl at its corners a few layers up
+  even after a good first layer, and that lifts the lettering printed in its
+  bed face (on the coupon, the values you tune by run along one edge of the
+  tray and of the pocket piece). On the slider and the back plate they go on
+  only if the first layer will not hold. Snap them off and trim flush. Each
+  corner gets the size below, or none, because an ear too big for its corner
+  fills the gap, slit or lettering beside it:
+
+  | Part | Corner | Ear |
+  |---|---|---|
+  | Number card | all four | 6 mm |
+  | Address card | the body's two bottom corners | 6 mm |
+  | Address card | the tab's two rounded corners, and the two shoulders: the square steps where the wide head, the end with the detent fingers, narrows to the body | 4 mm; trim the step under each shoulder flush, it is the card's pull-out stop |
+  | Address card | the head's two top corners | none: they are the detent fingers' slits |
+  | Slider | the two corners at the end away from the door bar (the gusset corners) | 3 mm |
+  | Slider | the two beside the door bar | none, unless OrcaSlicer 2.5 or later with Brim ears outer only ticked (3 mm; Process, Others, shown in Advanced mode once Brim type is Painted), or a 4 mm cylinder (below) overlapping the frame by 0.4 mm at most: the door's gap is 0.6 mm in from the edge at the bed |
+  | Back plate | the two bottom corners (the bigger roundings, nearer the latch pawls), clicked on the straight bottom edge a millimetre or so in from where it starts to curve, not on the rounding | 6 mm |
+  | Back plate | the two top corners, and the sides | none: the top corners are the rounding of the dovetail that slides into the shell, and the sides carry the latch pawls |
+  | Clip | — | none |
+  | Shell, bumper | — | none: they can take a brim instead |
+  | Coupon tray | all four | 3 mm |
+  | Coupon pocket piece | all four | 4 mm |
+  | Coupon card head | the two at the handle end, away from the slits, and the two shoulders | 4 mm; trim the step under each shoulder flush, as on the address card |
+  | Coupon card head | the two at the finger end, beside the slits | none |
+  | Coupon slider | as the slider | |
+  | Coupon clip, rail piece | — | none |
+
+  On the coupon the ears tell you nothing about the fits, and at these
+  sizes none can reach across to the next piece; if one ever does, or a
+  finger comes off the bed joined to its card, cut it free before you
+  judge any fit. The clip and the rail piece need none: the clip is a
+  1.8 mm plate, about six times as stiff as a card, and the rail piece a
+  1.6 mm plate carrying two rails 5.7 mm tall; their values sit on their
+  centre lines, 10 mm or more from any corner.
 - **Making the ears:** in Bambu Studio 1.10 or later and OrcaSlicer 2.3 or
-  later, set Brim type to Painted (Process, Others), open Brim Ears on the
-  top toolbar and click each corner: 6 mm across on the two cards and the
-  card head, 3 mm everywhere else (Orca 2.5 and later asks for the radius,
-  half that). Keep them that small on the coupon: its pieces are as little
-  as 4 mm apart, and bigger ears can meet across a gap and look like the
-  weld the coupon is there to find. Don't use the tool's Auto-generate or
-  Orca's Mouse ear brim type: they also put ears round holes, so they fill
-  the slider's gaps and the lettering. PrusaSlicer has no ears: right-click
-  the part, Add part, Cylinder, size it 4 × 4 × 0.2 mm, Drop to bed, and
-  slide it out until it overlaps the corner by about 1 mm (0.4 mm at the
-  slider's door-bar corners).
+  later, set Brim type to Painted (Process, Others), select the whole object
+  (all its bodies, not one of its parts) in the object list, open Brim Ears
+  on the top toolbar and click each corner on the outer edge, at the middle
+  of its rounding or on the point of a square corner (the address card's
+  shoulders and body corners and the coupon's cut ends are square), with the
+  size from the table as the head diameter. At a shoulder click the point
+  itself, never up the side toward the finger: 0.5 mm up, a 4 mm ear reaches
+  its slit. In Bambu Studio and Orca before 2.5, type the size into the
+  number box beside the Head diameter slider: the slider goes no lower than
+  5 mm, but the box takes 3 or 4. Orca 2.5 and later asks for the radius,
+  half that. Clicked off that middle, an ear creeps toward the gaps the
+  table keeps it off (the back plate's are clicked where the table says).
+  Don't use the tool's Auto-generate or Orca's Mouse ear brim type: they
+  also put ears round holes, so they fill the slider's gaps and the
+  lettering. PrusaSlicer has no ears: in its Advanced or Expert mode (Simple
+  mode has no Add part), right-click the part, Add part, Cylinder, open the
+  padlock beside the Size fields (locked, one size scales all three), size
+  it to the ear's width by its width by 0.2 mm, Drop to bed, and slide it in
+  until it overlaps the corner by about 1 mm (0.4 mm at the slider's
+  door-bar corners; on the back plate, under the bottom edge where the table
+  says).
 - **Build plate:** textured PEI for the slider and the coupon (or a thin
   layer of glue stick on a smooth plate). PETG bonds hard to smooth PEI, and
   prying the slider off it can bend or tear the arches you just printed.
@@ -509,23 +562,24 @@ back down before you walk away.
   the tag after every park or hedge, not just now and then, and when a
   lost dog comes home: whoever found it read the tag, and may have left the
   door open and the card out.
-- Shut, the snap arches sit in the shape they were printed in and carry
-  next to no load. Parked open they are bent to about 1.3 % strain, and
-  PETG slowly gives way under that, faster when warm and quickly near its
+- Shut, the snap arches sit in the shape they were printed in and carry next
+  to no load. Parked open they are bent to about 1.3 % strain, and PETG
+  slowly gives way under that, faster when warm and quickly near its
   softening point, about 80 °C, which a car in the sun can reach. A door
-  that has sat open comes back weaker: it opens more easily, holds open
-  less firmly, and shut it may stop short of coming all the way down. So
-  close it before the tag goes anywhere hot, and keep the tag out of a hot
-  car. Once a month, and after you find the door open, push it shut, click
-  it open and let go (it must stay open), then push it shut again (the
-  orange bar must sit right down, with no dark sliver of the window below
-  it). If either fails, the slider needs replacing: print a new one at the
-  `pad_squeeze` you tuned, about 40 minutes. Getting the old one out is
-  untested, since the shell has no push-out holes like the coupon's tray:
-  take the back plate and both cards off as for a new card, then press the
-  grip pad through the window to push the slider out the back. That may
-  break its arches and leave the frame in the shell; if it does, print a
-  new shell too, about 1¼ hours.
+  that has sat open comes back weaker: it opens more easily, holds open less
+  firmly, and shut it may stop short of coming all the way down. So close it
+  before the tag goes anywhere hot, and keep the tag out of a hot car. Once
+  a month, and whenever you find the door open (above all when a lost dog
+  comes home: a door a finder left open for days is the likeliest to come
+  back short of shut), push it shut, click it open and let go (it must stay
+  open), then push it shut again (the orange bar must sit right down, with
+  no dark sliver of the window below it). If either fails, the slider needs
+  replacing: print a new one at the `pad_squeeze` you tuned, about 40
+  minutes. Getting the old one out is untested, since the shell has no
+  push-out holes like the coupon's tray: take the back plate and both cards
+  off as for a new card, then press the grip pad through the window to push
+  the slider out the back. That may break its arches and leave the frame in
+  the shell; if it does, print a new shell too, about 1¼ hours.
 - The ADDRESS tab is the one part that sticks out, so a blanket, a branch or
   a fence can catch it and pull the card out to its stop. The card cannot
   come off, but the address then shows until someone pushes it home, just
