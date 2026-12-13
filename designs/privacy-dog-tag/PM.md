@@ -53,8 +53,8 @@ or address committed to the repo (the defaults are placeholders, and stay so).
 - [ ] A week on a real collar, after a 30-second twist check (flex the
       collar hard both ways under the tag: no play, no whitening at the
       rail roots; Drik, review round 4): the clip has not walked, nothing
-      has come off, a firm tug on the tag at the clip still holds at the end
-      of the week (Drik, review round 8: the clip is the one part whose quiet
+      has come off, the clip still holds a firm tug on the tag at the end of
+      the week (Drik, review round 8: the clip is the one part whose quiet
       failure loses the dog's ID; Jane, review round 8: a mount that loosens
       is a lost tag), ADDRESS on the tab still reads, the dog's coat is noted
       and the card's mouth, the gaps round the grip pad and the open window
