@@ -25,10 +25,11 @@ a stop and cannot come off:
 ![The door snapping open (slowed down for the eye; the real door snaps between its two rests and will not stay half-open), then the address card pulled out](previews/reveal.gif)
 
 It is a flat plate about 52 mm across and 13 mm deep at the back, which on
-a 25 mm collar reads more like a small tracker than a hanging disc: check it
-suits the dog before you print. On the back, the collar lies between two
-grooved rails and a flat clip slides in behind it until two latch fingers
-click. Pinch the two ears together to take it off:
+a 25 mm collar reads more like a small tracker than a hanging disc. At about
+15.5 g it goes unnoticed on a medium or large dog and is a lot of tag on a
+toy breed: check it suits the dog before you print. On the back, the collar
+lies between two grooved rails and a flat clip slides in behind it until
+two latch fingers click. Pinch the two ears together to take it off:
 
 ![The tag on a 25 mm collar](previews/on-collar.png)
 
@@ -132,7 +133,12 @@ The values are engraved 0.4 mm into the bed face, so if they come out
 shallow or fuzzy, the first layer is squashed too flat: raise the nozzle a
 touch for the first layer (its Z offset, or Live Adjust Z on a Prusa), or
 recalibrate the flow if every layer looks over-full, then print the whole
-coupon again before you trust any fit. Do not reach for elephant-foot
+coupon again before you trust any fit. Filled-in values are the same squash,
+not gap fill: in a PrusaSlicer 2.7.2 slice no line, gap fill included, runs
+into these grooves, and its gap fill goes into the plastic between them, so
+leave gap fill on (turned off, it thins the walls between the letters
+instead). In another slicer, zoom its preview on a value and check that
+every groove is open before you print. Do not reach for elephant-foot
 compensation: set it to 0, as Print settings says (many profiles ship it
 on), since it would shave the arches. The coupon tells you whether your
 printer needs one of the four fit parameters nudged before you commit to
@@ -205,13 +211,22 @@ slice the assembled preview; it is one welded lump.
   the start, not only when the first layer is marginal: a thin, wide PETG
   card can curl at its corners a few layers up even after a good first
   layer, and that lifts the lettering printed in its bed face. Snap the ears
-  off and trim flush.
+  off and trim flush. On the coupon, give the pocket piece and the card
+  head the same ears from the start: they are cut from the two cards, 1.0
+  mm thick at the bed, and the values engraved in that face are the
+  measurement. The coupon's slider follows the slider's rule above.
 - **Build plate:** textured PEI for the slider and the coupon (or a thin
   layer of glue stick on a smooth plate). PETG bonds hard to smooth PEI, and
   prying the slider off it can bend or tear the arches you just printed.
   Textured PEI is the safe plate for the other parts too; the lettering
   printed into the bed face takes its texture and still reads. Smooth PEI
-  prints it crisper, but with PETG it needs the glue.
+  prints it crisper, but with PETG it needs the glue. To take a slider off
+  (the coupon's too), let the plate cool to room temperature, then flex the
+  sheet if it is a flexible one: the frame, the door and the arches all sit
+  on the bed and should let go together. If it still needs a blade, slide a
+  thin one in flat from the grip-pad end, under the frame's end wall and the
+  door bar at once; the nearest arch is about 13 mm in. Never pry at the
+  sides, where the arches root, or at the top end.
 - **First layer of the slider:** at the same line width as its walls (about
   0.22 mm, or 0.24 mm on the Classic fallback below), not a wider
   first-layer default. That line width is a field of its own: the initial
@@ -352,10 +367,16 @@ compensation.
 2. Drop the **slider** into the shell, grip pad through the window. It needs
    firm thumb pressure at the sides: the frame is meant to bear on the shell
    walls there.
-3. Drop the **number card** in on top, digits toward the door.
+3. Drop the **number card** in on top, digits toward the door and the
+   pocket's open end at the tag's bottom edge. It fits the shell any way
+   round, but only that way puts the digits behind the window; if the
+   address card will not lie flat in the next step, take the number card
+   out and turn it.
 4. Lay the **address card** into the pocket on the number card's back,
    lettering down (toward the number card, the way it came off the bed), tab
-   pointing out of the bottom edge.
+   pointing out of the bottom edge. Nothing stops it going in lettering up,
+   so before you close the back, check from the front that the tab shows
+   orange (ADDRESS on a one-colour print).
 5. Slide the **back plate** (the teal part with the two rails on it; the
    shell is the one with the name) up into the shell from the bottom edge
    until both pawls click. To open the tag again, press both latch teeth in
@@ -395,7 +416,11 @@ back down before you walk away.
   thickness before you print anything, and set `collar_w` and `collar_t`
   (a wider collar needs a taller tag, `tag_h`; the file says how tall).
   The clip fits one thickness: on a thinner collar it works but slides along
-  it, so reprint the back plate and clip with your `collar_t`.
+  it, so reprint the back plate and clip with your `collar_t`. Set the width
+  too: left at 25 mm, a 19 mm collar has 6.6 mm of play between the rails.
+  The mount is for a flat strap. A rolled or rope collar has no flat face
+  for it to hold, so the tag can tilt about it, and the file refuses a
+  collar thicker than 6 mm.
 - A hard knock, a scratching paw, a twig that catches the grip pad, or a
   child who finds the click fun can snap the door open. That loses neither
   the tag nor the number, but an open door shows the number until someone
