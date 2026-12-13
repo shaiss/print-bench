@@ -598,7 +598,18 @@ flow calibration (flow ratio, or extrusion multiplier in PrusaSlicer), in
 the same brand of PETG for every colour, dried before the coupon and kept
 dry until the parts are done: if any of that changes in between, print the
 whole coupon again, tray included, since the tray stands in for the shell
-and has to be printed as the shell will be (Jane, review round 7). The TPU
+and has to be printed as the shell will be (Jane, review round 7). That
+holds for the flow too: recalibrate it for every part, never trim it for
+one plate. The smallest lettering is on the two cards, and they carry two
+of the four tuned fits (`card_gap`, `det_e`); the parts print solid, so a
+trim big enough to reopen a groove moves those fits, and one too small to
+move them reopens nothing (Jane, review round 10, landed as measured: her
+fix was the flow down a percent or two for the card plate alone, against
+an `e` filling to a `c`. That is how raised or inlaid letters fail. In the
+one-colour print a counter is a raised island and cannot fill; the letter
+fails by its grooves narrowing or closing, the smallest first, I LIVE AT
+at about 0.36 mm. A colour print's flush inks can bleed a counter shut:
+the 0.6 mm colour test of the shell and number card looks for that). The TPU
 bumper, on a nozzle larger than 0.2 mm, goes before the coupon or after the
 six parts, so the 0.2 mm nozzle stays in from the coupon to the last part.
 Every piece is engraved underneath with what it was printed with: the tray
