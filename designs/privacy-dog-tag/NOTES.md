@@ -686,8 +686,9 @@ reprint it alone with `dt_fit` +0.05.
   the slice below. On the cards a wide first layer narrows the grooves of
   the lettering in the bed face, so lettering that prints shallow after a
   clean preview means the first layer went down too wide: check its line
-  width first, then the Z offset or the flow, and print the coupon again
-  after changing any of them (Jane, review round 8).
+  width first, then the Z offset or the flow (Jane, review round 8), and
+  print the whole coupon again, tray included, after changing any of them,
+  as for the engraved values and the flow above (Jane, review round 7).
 - In the slicer preview each snap arch must be two unbroken perimeters end to
   end, with no gap fill. The wall generator decides it first, and under
   Classic the line widths (review round 6). Measured on a PrusaSlicer 2.7.2

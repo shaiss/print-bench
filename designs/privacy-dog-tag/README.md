@@ -338,8 +338,9 @@ layer went down too wide. If its line width is wider than the walls', bring
 it down to theirs (the first-layer field under Print settings, the same
 field for every part). If that is not enough, raise the Z offset a touch or
 recalibrate the flow, as for the coupon's engraved values, and print the
-coupon again after changing any of these, since its fits were tuned at the
-old settings. Never reach for elephant-foot compensation.
+whole coupon again, tray included, after changing any of these, since its
+fits were tuned at the old settings. Never reach for elephant-foot
+compensation.
 
 ## Assembly & use
 
