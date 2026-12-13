@@ -5,7 +5,7 @@ behind a little orange door that **clicks open** on a stack of printed snap
 arches, and the address is on a captive card that **pulls out of the bottom
 edge**. Both moves are written on the tag, take one finger, and click. It
 clips onto the collar with a printed latch: no split ring, nothing to thread,
-nothing that jingles. Made for a multi-colour printer and a 0.2 mm nozzle.
+nothing meant to jingle. Made for a multi-colour printer and a 0.2 mm nozzle.
 
 ![Product shot](previews/product-hero.png)
 
@@ -69,11 +69,16 @@ four):
 ![The coupon's engraved fit values](previews/coupon-underside.png)
 
 The read the coupon asks of you: click the door open in its tray, let go and
-look along the rim. The upper edge of the wide door bar must come to rest
-somewhere along the notch cut in each rim (here, where this file predicts it
-parks):
+look down on it. The upper edge of the wide door bar (not of the raised grip
+pad on it) must come to rest somewhere along the notch cut in each rim
+(here, where this file predicts it parks; the notches are drawn pale so they
+show in a flat render, and on the print they are tray-coloured):
 
-![The coupon's park gauge: the door bar's edge lines up with the rim notch](previews/coupon-gauge.png)
+![The coupon's park gauge from above: the door bar's upper edge runs between the two rim notches](previews/coupon-gauge-sight.png)
+
+The same read, seen along one rim:
+
+![The coupon's park gauge along the rim: the door bar's edge lines up with the rim notch](previews/coupon-gauge.png)
 
 ## What you get
 
@@ -106,6 +111,9 @@ whether your printer needs one of the four fit parameters nudged before you
 commit to the colour print.
 
 The whole coupon takes about 4½ hours on the 0.2 mm nozzle at 0.1 mm layers.
+Budget the half-day: it takes longer than any one part of the tag because it
+carries all four fits at once, and it is what keeps the colour print from
+being the test.
 A second round is quicker, because you reprint only the piece you are tuning:
 set the new value at the top of `privacy-dog-tag.scad` (or in the
 Customizer), change `coupon_mark`, export the coupon again, and in the slicer
@@ -171,7 +179,9 @@ slice the assembled preview; it is one welded lump.
   0.22 mm (two lines make the 0.45 mm arch) or enable thin-wall detection,
   and look again.
 - **Stringing and seam:** PETG strings on a 0.2 mm nozzle, and the slider is
-  a field of narrow gaps, so tune retraction for clean PETG, and check in
+  a field of narrow gaps, so dry the PETG first (4 to 6 hours at 60 to 65 °C: a damp spool
+  strings across the arch gaps however retraction is tuned), tune
+  retraction, and check in
   the preview that travel moves do not cross the gaps round the arches
   ("Avoid crossing perimeters" in PrusaSlicer, "Avoid crossing walls" in
   Bambu Studio and Orca). On the slider,
@@ -207,6 +217,7 @@ grouped in Customizer sections):
 | `pad_squeeze` | 0 mm | **Tuning knob 1**: how hard the slider frame bears on the shell beside the arches. Decides how firmly the door clicks and where it parks; the model echoes what your value does and refuses more than ± 0.15 mm |
 | `card_gap`, `det_e` | 0.25, 0.3 mm | **Tuning knobs 2 and 3**: how freely the address card slides, and how hard it clicks |
 | `clip_fit` | 0.2 mm | **Tuning knob 4**: clearance of the collar clip in its rail grooves |
+| `dt_fit` | 0.15 mm | Clearance per flank of the back plate in the shell's dovetail. Not on the coupon: if the back plate will not slide home on the real parts, reprint it alone with this 0.05 mm higher |
 | `coupon_mark` | "1" | A short mark engraved on every coupon piece beside its fit values. Change it for each coupon you print. 3 letters or digits with the fit values in 0.05 mm steps always fit; the limit is the label's printed width, and the file refuses one too wide |
 
 The model refuses combinations that cannot work and says what to change: a
@@ -245,7 +256,8 @@ their colour bodies and stop each after about 0.6 mm (the four lettering
 layers and two more), to see that your inks swap cleanly and read: the
 white name on your teal, the black digits and the orange hint on your
 white. (The door's white label is in the top of its grip pad, so only the
-slider itself shows it.)
+slider itself shows it.) On a multi-material unit, look at the flush volumes
+during this test too: white straight after black is the change that smears.
 
 One-colour printer? Print each part in its own filament with the default
 `text_style = "deboss"`. The name and the door label read well engraved.
@@ -253,7 +265,10 @@ The digits and the address are engraved into a white card and read by
 shadow only: rub a dark wax crayon or a little paint into them. Do the same
 to the small SLIDE / UP hint and to ADDRESS on the tab: they are the
 instructions a stranger needs, and on a muddy tag at dusk the big engraved
-name outlasts them.
+name outlasts them. The smallest strokes are thinner than two lines of a
+0.2 mm nozzle, so before you print, zoom the slicer preview on SLIDE / UP,
+the digits and ADDRESS at your line width and check that every groove is
+there, not filled in or skipped.
 
 ## Assembly & use
 
@@ -320,6 +335,8 @@ back down before you walk away.
   as an open door shows the number.
 - Dried mud can jam the door and the card. Rinse the tag under the tap and
   let it dry; don't pick at the slots with a fingernail, because a
-  fingernail is exactly what opens the door.
+  fingernail is exactly what opens the door. Water stays in the gaps, so
+  after a swim or a wet walk in a frost the door can ice shut: let it thaw,
+  don't force it.
 - TPU and a 0.2 mm nozzle do not get on; print the bumper with a bigger one,
   or leave it off.

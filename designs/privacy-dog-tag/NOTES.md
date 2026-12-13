@@ -545,7 +545,8 @@ before the colour plates.
   is lost; the number just shows until someone closes it. Making the closed
   door harder to knock or snag open is backlog item B2 in `PM.md`.
 - **Grit.** The door runs in 0.35 – 0.45 mm gaps and its bay has no drain.
-  Dried mud can jam it open or shut until it is rinsed out.
+  Dried mud can jam it open or shut until it is rinsed out, and water left
+  in the gaps can ice the door shut in a frost: let it thaw, don't force it.
 - **The open card is a lever.** About 14 N across the tab, with the card out,
   bends the 1 mm card at the mouth for good.
 - **One collar thickness.** The tunnel is `collar_t` + 0.4 mm. On a thinner
@@ -588,7 +589,9 @@ label (`WWWW`, `ROUND2`) would shrink below `min_cap_h`, and the file
 refuses it. (The fit check `fit-coupon-labels` proves
 every label leaves at least 0.55 mm of its piece behind it.)
 
-The first coupon is the long print: about 4 h 31 min in PrusaSlicer at the
+The first coupon is the long print, so budget the half-day: it carries all
+four fits at once, which is why it takes longer than any one part of the tag.
+It takes about 4 h 31 min in PrusaSlicer at the
 settings below (0.2 mm nozzle, 0.1 mm layers; about 1 to 1½ h on a 0.4 mm
 nozzle at 0.2 mm layers, depending on the first layer, which is too coarse
 for the arches). After that, reprint only the
@@ -609,9 +612,11 @@ label. Tune the three steps in one day, then leave the door open overnight
    Let go and look at the upper edge of the wide door bar (not of the raised
    grip pad on it): it must rest somewhere along the notches cut in the
    tray's two rims. The notches span where the door parks across the whole
-   pad-fit window. Look along the rim, as `previews/coupon-gauge.png`
-   does: the bar's edge should run into the notch, not stop short of it
-   or past it.
+   pad-fit window. Look down on it first, as
+   `previews/coupon-gauge-sight.png` does: the bar's edge, carried across
+   to each rim, should land inside both notches. Then look along the rim,
+   as `previews/coupon-gauge.png` does: the bar's edge should run into the
+   notch, not stop short of it or past it.
    - Springs back, or rests below the notches: +0.05, reprint the slider.
    - Hard to press in, stiff, or resting above the notches: −0.05, reprint
      the slider.
@@ -661,7 +666,8 @@ reprint it alone with `dt_fit` +0.05.
   wall line width is off: set it to about 0.22 mm (two lines = the 0.45 mm
   arch) or enable thin-wall detection, and look again.
 - PETG strings on a 0.2 mm nozzle, and the slider is a field of 0.45 mm
-  gaps: tune retraction and travel for clean PETG. A stiff or gritty first
+  gaps: dry the PETG first (4 to 6 h at 60 to 65 °C; a damp spool strings
+  however retraction is tuned), then tune retraction and travel. A stiff or gritty first
   flex that frees up after a few is strings breaking, which is what step 1
   of the assembly is for.
 - Seam: on the slider, painted onto the frame's straight inner walls (the
@@ -697,6 +703,10 @@ Closed, they carry nothing.
   card comes out of the bottom edge.
 - MY NUMBER is written on the door, the part that covers the number: it
   labels what is behind it, which is the promise the stranger needs.
+- After a reveal the door can stay open, the number showing, until the
+  owner closes it. That is the success state, not a leak: a found dog wants
+  to be readable, and the one person who needed the number has it (Drik,
+  review round 3). The card left hanging out is a snag lever, which is B2's.
 
 ## Field test log
 

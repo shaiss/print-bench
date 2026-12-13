@@ -2,9 +2,10 @@
 
 What each `cameras.conf` shot exists to show. A camera is frozen once a
 reviewer has seen its shot: add a line, never reframe one. Review round 1
-saw every shot above `coupon-underside` and review round 2 saw
-`coupon-underside`, so they are all frozen; `coupon-gauge` was added after
-round 2 and freezes once a reviewer has seen it.
+saw every shot above `coupon-underside`, review round 2 saw
+`coupon-underside` and review round 3 saw `coupon-gauge`, so they are all
+frozen; `coupon-gauge-sight` was added after round 3 and freezes once a
+reviewer has seen it.
 
 The assembled views are colour previews: every part in the colour it is meant
 to print in, with the lettering laid on in its ink colour. They are drawn
@@ -65,3 +66,18 @@ render of a multi-material print.
   somewhere along it. The far notch shows on the left rim. The orange band
   along the rim is the top of the slider frame's side wall: it sits just
   inside the rim, flush with the rim's top.
+- **coupon-gauge-sight** — the same park gauge from straight above (added in
+  round 3, Jane: seen along the rim, two orange edges compete and the bar
+  runs out of frame). Both rims and the whole door bar, orthographic and
+  untilted, so every edge sits in the picture where it sits in plan, whatever
+  its height. The notches are the two pale marks on the left and right rims.
+  The door bar's upper edge is the line where its orange meets the teal
+  above it: it runs straight across between the notches, and carried across
+  the frame's side rail to each rim it lands inside both, near their middle.
+  The raised grip pad on the bar is not the edge to read: its bright upper
+  edge sits at the notches' lower ends, a hair below them, as it does in the
+  part. The notches' cut faces are inked white in this picture only (a flat
+  preview shades a notch's floor the same teal as the rim's top), and the
+  preview's shading turns that pale grey; on the print they are the tray's
+  own colour and show by their shadow. The door is parked where the file says it parks (exactly, at the
+  default `pad_squeeze`).

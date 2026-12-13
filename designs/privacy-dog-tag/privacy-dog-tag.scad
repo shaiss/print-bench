@@ -1303,27 +1303,32 @@ module to_bed(name) {
 // The tray's floor is as thick as the shell's skin, and like the skin it is all
 // that ties the two walls together against the arches' thrust: the door then
 // parks in the tray about where it will in the tag.
-module coupon_tray(label = true) {
+// `ink` is for a picture only: left undefined (always, for a part) the tray takes its
+// colour from the caller; set, the tray colours itself and draws the park-gauge
+// notches' cut faces in `ink`, so they read in a flat-shaded preview from above.
+module coupon_tray(label = true, ink = undef) {
     top = face_t + plate_t;
     m0 = yd0 + door_h + door_park(pad_lo);   // the door bar's top edge, parked, at the loose end of the pad fit ...
     m1 = yd0 + door_h + door_park(pad_hi);   // ... and at the tight end
     difference() {
-        linear_extrude(top) outline_2d();
-        translate([0, 0, face_t]) linear_extrude(plate_t + 1) cavity_2d();
+        tint(ink, c_body) linear_extrude(top) outline_2d();
+        tint(ink, c_body) translate([0, 0, face_t]) linear_extrude(plate_t + 1) cavity_2d();
         // push-out holes under the gussets in the frame's two top corners: a pen through
         // them lifts the frame itself, never the door or its arches
-        translate([0, 0, -1]) linear_extrude(top + 2) tray_pushout_2d();
+        tint(ink, c_body) translate([0, 0, -1]) linear_extrude(top + 2) tray_pushout_2d();
         // park gauge: a notch in both rims. Clicked open and let go, the door bar's
         // top edge must come to rest somewhere along the notches
-        mirror_x() translate([cav_hw - 0.5, m0, top - 0.5]) cube([wall + 1.5, m1 - m0, 1]);
+        tint(ink, ink) mirror_x() translate([cav_hw - 0.5, m0, top - 0.5]) cube([wall + 1.5, m1 - m0, 1]);
         // the four fit values it was printed with and coupon_mark, engraved in the underside
         // (read from below), so coupons printed a tuning step apart can be told apart
-        if (label) translate([0, 0, -1]) linear_extrude(1 + inlay_t) coupon_tray_label_2d();
+        if (label) tint(ink, c_body) translate([0, 0, -1]) linear_extrude(1 + inlay_t) coupon_tray_label_2d();
     }
     // key: two pins in the gap the top arch never reaches, between it and the frame's top bar.
     // Turned end for end, the slider would sit on them with its door bar, so it only drops in one way
-    mirror_x() translate([key_x, key_y, face_t - eps]) cylinder(r = key_r, h = 1 + eps);
+    tint(ink, c_body) mirror_x() translate([key_x, key_y, face_t - eps]) cylinder(r = key_r, h = 1 + eps);
 }
+// colour only for the inked picture (`ink` set); otherwise the caller's colour stands
+module tint(ink, c) if (is_undef(ink)) children(); else color(c) children();
 module coupon_tray_label_2d() mirror([1, 0]) {
     fit_text(str("PAD ", pad_squeeze, "  CARD ", card_gap), 0, 2 * in_hw - 2, 6.2, 9.2, 2.4, "coupon label");
     fit_text(str("DET ", det_e, "  CLIP ", clip_fit, "  #", coupon_mark), 0, 2 * in_hw - 2, 2.4, 5.4, 2.4, "coupon label");
@@ -1567,6 +1572,12 @@ module main() {
     // says it parks, printed exactly (door_park at pad_squeeze), for the park-gauge camera
     else if (part == "coupon-gauge") {
         color(c_body) coupon_tray();
+        color(c_act) translate([0, 0, face_t + d_card0 + zx]) slider_solid(door_park(pad_squeeze));
+    }
+    // a picture only: the same, seen from above with the notches' cut faces drawn white,
+    // for the camera that sights the door bar's edge into both notches at once
+    else if (part == "coupon-gauge-sight") {
+        coupon_tray(ink = "white");
         color(c_act) translate([0, 0, face_t + d_card0 + zx]) slider_solid(door_park(pad_squeeze));
     }
     // colour bodies: import a part's bodies together as ONE multi-part object
