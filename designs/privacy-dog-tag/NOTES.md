@@ -655,6 +655,10 @@ reprint it alone with `dt_fit` +0.05.
   runs into the 0.45 mm gaps round the arches and welds the mechanism shut.
   If the first layer will not hold, add mouse ears on the frame's four
   outer corners only.
+- **Mouse ears on both cards from the start** (Jane, review round 4): a
+  thin, wide PETG card can curl at its corners a few layers up even after a
+  good first layer, lifting the lettering in its bed face. Four corners on
+  each card, snapped off and trimmed flush (both cards slide in a fit).
 - **Textured PEI** for the slider and the coupon, or glue stick on a smooth
   plate (Jane, review round 2): PETG bonds hard to smooth PEI, and prying
   the slider off pre-loads or tears the arches it just printed unloaded.

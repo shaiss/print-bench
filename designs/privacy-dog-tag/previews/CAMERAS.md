@@ -3,9 +3,9 @@
 What each `cameras.conf` shot exists to show. A camera is frozen once a
 reviewer has seen its shot: add a line, never reframe one. Review round 1
 saw every shot above `coupon-underside`, review round 2 saw
-`coupon-underside` and review round 3 saw `coupon-gauge`, so they are all
-frozen; `coupon-gauge-sight` was added after round 3 and freezes once a
-reviewer has seen it.
+`coupon-underside`, review round 3 saw `coupon-gauge` and review round 4 saw
+`coupon-gauge-sight`, so they are all frozen; `arch-root` was added after
+round 4 and freezes once a reviewer has seen it.
 
 The assembled views are colour previews: every part in the colour it is meant
 to print in, with the lettering laid on in its ink colour. They are drawn
@@ -81,3 +81,18 @@ render of a multi-material print.
   preview's shading turns that pale grey; on the print they are the tray's
   own colour and show by their shadow. The door is parked where the file says it parks (exactly, at the
   default `pad_squeeze`).
+- **arch-root** — the slider's arch roots up close (added in round 4, Jane:
+  in the other stills the 0.45 mm arches are easy to take for just another
+  rib). The printable slider as exported, a model render rather than a
+  slicer preview, seen straight down and orthographic at about 84 px per mm,
+  framed on the right-hand ends of all four snap arches. The four thin
+  curves dropping to the left, away from the wall, are the arches; the wide
+  band on the right is the frame's 1.0 mm side wall, so each arch reads at
+  under half its width. Level with the arches a 0.2 mm anchor pad stands
+  out of the wall's outer (right-hand) face, the thin step on its right
+  edge. Each arch meets the wall through two small root fillets, and the
+  straight wall between two roots is where the seam goes. Plan view on
+  purpose: the arch's 0.45 mm is its width in plan, the width the slicer
+  lays two perimeters across. Top right is the lower tip of the gusset that
+  fills the frame's top corner (the corner itself is just above the
+  picture).

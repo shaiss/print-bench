@@ -71,8 +71,10 @@ four):
 The read the coupon asks of you: click the door open in its tray, let go and
 look down on it. The upper edge of the wide door bar (not of the raised grip
 pad on it) must come to rest somewhere along the notch cut in each rim
-(here, where this file predicts it parks; the notches are drawn pale so they
-show in a flat render, and on the print they are tray-coloured):
+(here, where this file predicts it parks). The picture is in preview
+colours, with the notches drawn pale so they show in a flat render. Your
+coupon prints in one colour, tray and door alike, so on the print you read
+the bar's edge and the notches by their shadow:
 
 ![The coupon's park gauge from above: the door bar's upper edge runs between the two rim notches](previews/coupon-gauge-sight.png)
 
@@ -163,7 +165,11 @@ slice the assembled preview; it is one welded lump.
   hold, add mouse ears on the frame's four outer corners only. The no-brim
   rule is for the slider: the other parts can take a brim if your first
   layer is marginal, trimmed flush, because the cards, back plate and clip
-  all slide in a fit.
+  all slide in a fit. Give both cards mouse ears on their four corners from
+  the start, not only when the first layer is marginal: a thin, wide PETG
+  card can curl at its corners a few layers up even after a good first
+  layer, and that lifts the lettering printed in its bed face. Snap the ears
+  off and trim flush.
 - **Build plate:** textured PEI for the slider and the coupon (or a thin
   layer of glue stick on a smooth plate). PETG bonds hard to smooth PEI, and
   prying the slider off it can bend or tear the arches you just printed.
@@ -177,7 +183,12 @@ slice the assembled preview; it is one welded lump.
   perimeters from end to end, with no gap fill and no missing segment. If
   one shows gap fill or a single line, set the wall line width to about
   0.22 mm (two lines make the 0.45 mm arch) or enable thin-wall detection,
-  and look again.
+  and look again. The arches are the thin curves in this close-up of their
+  roots, a model render seen from straight above (not a slicer preview); the
+  wide band on the right is the frame's 1.0 mm side wall (the thin step on
+  its right edge is a 0.2 mm anchor pad), so each arch is under half the
+  wall's width:
+  ![Close-up from straight above of the slider's arch roots: four 0.45 mm arches meet the 1.0 mm frame wall through small root fillets](previews/arch-root.png)
 - **Stringing and seam:** PETG strings on a 0.2 mm nozzle, and the slider is
   a field of narrow gaps, so dry the PETG first (4 to 6 hours at 60 to 65 °C: a damp spool
   strings across the arch gaps however retraction is tuned), tune
