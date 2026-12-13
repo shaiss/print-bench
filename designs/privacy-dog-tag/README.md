@@ -94,7 +94,7 @@ Seven printed parts. Six are rigid and print together; the bumper is optional.
 | `address` | white + black text + orange tab | the captive pull-out card | 46.2 × 38.0 × 1.0 mm |
 | `back` | teal | slide-on back plate with two self-locking pawls and the two collar rails | 50.9 × 31.6 × 7.3 mm |
 | `clip` | teal | slides in behind the collar and latches | 45.0 × 28.6 × 1.8 mm |
-| `bumper` | TPU, any colour | soft band round the rim; comfort and quiet only, the tag is complete without it | 54.1 × 35.5 × 4.8 mm |
+| `bumper` | TPU, any colour | soft band round the rim, for comfort and quiet; its lip also stands 1.0 mm off the face, above the door's 0.8 mm grip pad, so a tag laid or dragged face down on a floor rides on TPU, not on the pad. The tag works without it | 54.1 × 35.5 × 4.8 mm |
 
 Assembled it is 52 × 33 mm and 7.2 mm thick (12.9 mm at the two rails, for a
 3 mm collar), and weighs about 15.5 g, 17 g with the bumper. Printed in one
@@ -371,5 +371,9 @@ back down before you walk away.
   fingernail is exactly what opens the door. Water stays in the gaps, so
   after a swim or a wet walk in a frost the door can ice shut: let it thaw,
   don't force it.
-- TPU and a 0.2 mm nozzle do not get on; print the bumper with a bigger one,
-  or leave it off.
+- The six rigid parts need a 0.2 mm nozzle, and most printers ship with a
+  0.4, so for most people this starts with a nozzle swap. PETG through a
+  0.2 mm nozzle is also prone to clogging: dry the spool first and expect a
+  slow print. TPU and a 0.2 mm nozzle do not get on; print the bumper with a
+  bigger one, or leave it off. The tag works without it, but its lip is what
+  keeps a tag lying face down off the grip pad.
