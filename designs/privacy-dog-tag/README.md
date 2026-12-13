@@ -245,7 +245,7 @@ slice the assembled preview; it is one welded lump.
   thick at the bed, so a curled corner there also spoils the card's fit.
   The clip and the rail piece need none. The clip is a 1.8 mm plate, about
   six times as stiff as a card, and the rail piece a 1.6 mm plate carrying
-  two rails 5.7 mm tall; their values sit on their centre lines, 12 mm or
+  two rails 5.7 mm tall; their values sit on their centre lines, 10 mm or
   more from any corner. Two of the clip's corners are also the ends of its
   V-shaped edges, so a stub left by trimming an ear there could drag in the
   grooves. The coupon's slider follows the slider's rule above.
@@ -279,6 +279,22 @@ slice the assembled preview; it is one welded lump.
   or first layer line width in Bambu Studio and Orca, where it often
   defaults wider, and the first layer extrusion width in PrusaSlicer. The
   arches' first layer is part of the spring, and a wider line strains more.
+- **Outer-wall speed on the slider:** 30 mm/s at most. Both lines of every
+  arch are outer walls, the edge of the slot on each side, and a fast,
+  jerky outer wall can leave a blob that the arch's next layers fold
+  round. A bent arch binds the door and dulls the click, which on the
+  coupon feels like a tight fit: slow the wall before you loosen
+  `pad_squeeze`. The field is "Outer wall" under Speed in Bambu Studio and
+  Orca (Advanced mode; Bambu's stock 0.2 mm profiles run it at 120 mm/s,
+  and a PETG flow cap of 1 mm³/s only brings that down to about 47) and
+  "External perimeters" under Speed in PrusaSlicer, whose default is
+  already 30. To set it for the slider alone, right-click it and choose
+  Edit Process Settings in Bambu Studio and Orca, or Add settings, Speed in
+  PrusaSlicer (not in Simple mode). The first layer runs at its own speed
+  instead ("Initial layer" in Bambu Studio, "First layer" in Orca, 40 mm/s
+  in Bambu's stock 0.2 mm profiles), so set that to 30 as well. If you still
+  hear the nozzle tick as it crosses the arches, halve the outer-wall
+  speed.
 - **Check in the slicer preview:** each snap arch must be two continuous
   perimeters from end to end, with no gap fill and no missing segment. The
   setting that decides it first is the wall generator ("Wall generator"
@@ -338,7 +354,7 @@ grouped in Customizer sections):
 | `pad_squeeze` | 0 mm | **Tuning knob 1**: how hard the slider frame bears on the shell beside the arches. Decides how firmly the door clicks and where it parks; the model echoes what your value does and refuses more than ± 0.15 mm |
 | `card_gap`, `det_e` | 0.25, 0.3 mm | **Tuning knobs 2 and 3**: how freely the address card slides, and how hard it clicks |
 | `clip_fit` | 0.2 mm | **Tuning knob 4**: clearance of the collar clip in its rail grooves |
-| `dt_fit` | 0.15 mm | Clearance per flank of the back plate in the shell's dovetail. Not on the coupon: if the back plate will not slide home on the real parts, reprint it alone with this 0.05 mm higher |
+| `dt_fit` | 0.15 mm | Clearance per flank of the back plate in the shell's dovetail. Not on the coupon: if the back plate will not slide home on the real parts, reprint it with this 0.05 mm higher. That also makes the clip 0.1 mm shorter, so check the old clip still latches and releases in the new plate, or reprint it too |
 | `coupon_mark` | "1" | A short mark engraved on every coupon piece beside its fit values. Change it for each coupon you print. 3 letters or digits with the fit values in 0.05 mm steps always fit; the limit is the label's printed width, and the file refuses one too wide |
 
 The model refuses combinations that cannot work and says what to change: a
@@ -393,12 +409,14 @@ to the small SLIDE / UP hint and to ADDRESS on the tab: they are the
 instructions a stranger needs, and on a muddy tag at dusk the big engraved
 name outlasts them. A rinse, mud or a thumb-wipe can take some of that
 fill out again, and nothing has been printed to say how long it lasts: once
-a rinsed tag is dry, look over the filled lettering and fill it again
-wherever it has gone pale. The smallest strokes are thinner than two lines
-of a 0.2 mm nozzle, so before you print, zoom the slicer preview on
-I LIVE AT, ADDRESS, SLIDE / UP and the digits at your line width and check
-that every groove is there, not filled in or skipped. Then judge the print,
-not the preview:
+a rinsed tag is dry, look over the filled lettering, and where it has gone
+pale, take that card out as for a new card (What you get) and fill it
+again there, not through the window: wet colour by the door can run into
+its gap and glue it. Let it dry before the card goes back in. The smallest
+strokes are thinner than two lines of a 0.2 mm nozzle, so before you
+print, zoom the slicer preview on I LIVE AT, ADDRESS, SLIDE / UP and the
+digits at your line width and check that every groove is there, not
+filled in or skipped. Then judge the print, not the preview:
 the preview draws every line at the width the slicer asked for, so it shows
 a groove open even where squashed or over-full plastic spreads into it.
 Look at the first card off the bed with a phone's macro mode or a loupe.
@@ -517,7 +535,11 @@ back down before you walk away.
   fingernail is exactly what opens the door. Water stays in the gaps, so
   after a swim or a wet walk in a frost the door can ice shut: let it thaw,
   don't force it. On a one-colour print, check the lettering's fill once
-  the tag is dry (Printing it in colour).
+  the tag is dry (Printing it in colour). Take the tag off before the
+  collar goes in a washing machine (pinch the clip's ears and slide it
+  out, step 7), and keep the tag out of the machine and the dryer: their
+  heat softens PETG as a hot car does, and the tumbling can knock the door
+  open while it is warm.
 - The six rigid parts need a 0.2 mm nozzle, and most printers ship with a
   0.4, so for most people this starts with a nozzle swap. PETG through a
   0.2 mm nozzle is also prone to clogging: dry the spool first and expect a

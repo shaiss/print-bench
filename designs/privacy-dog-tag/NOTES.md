@@ -560,8 +560,9 @@ before the colour plates.
 - **One collar thickness.** The tunnel is `collar_t` + 0.4 mm. On a thinner
   collar the tag slides along it; reprint the back plate. The clip does not
   change with `collar_t` (its STL is byte-identical at 2, 3 and 5 mm), but
-  it does with `clip_fit`, `collar_w`, `dt_fit` and the tag's size
-  (`tag_w`, `tag_h`), which set its width, its length and its ears.
+  it does with `clip_fit`, `collar_w`, `dt_fit` and the tag body's
+  `tag_w`, `tag_h`, `wall` and `corner_r`, which set its width, its length
+  and its ears.
 - **One-colour prints.** Engraved white-on-white digits read by shadow only.
   Without colour inlays, rub paint or wax crayon into the lettering. A
   rinse can take some of it out again, and how long it lasts is unmeasured:
@@ -702,7 +703,10 @@ label. Tune the three steps in one day, then leave the door open overnight
 The clip on the coupon is the production part; keep it if it fits. Not on the
 coupon: the back plate's dovetail (`dt_fit`) and the drop-in fit of the two
 plates (`fit_xy`). If the back plate will not slide home on the real parts,
-reprint it alone with `dt_fit` +0.05.
+reprint it with `dt_fit` +0.05. The clip follows `dt_fit` and comes out
+0.1 mm shorter at the new value (44.9 mm, not 45), which takes 0.10 of
+its 0.15 mm `clip_play`: check the old clip still latches and releases in
+the new plate, or reprint it too (review-round-11 verification).
 
 ## Print settings
 
@@ -710,6 +714,24 @@ reprint it alone with `dt_fit` +0.05.
 - Orientation as exported: shell, number card and address card face down;
   slider, back plate and clip the other way up; bumper lip down.
 - Elephant-foot compensation off (decision 15).
+- **Outer-wall speed on the slider, 30 mm/s at most** (Jane, review round
+  12). Measured, not assumed: in a PrusaSlicer 2.7.2 slice (Arachne at
+  0.22 mm and Classic at 0.24 mm) every line on all four arches, on all 18
+  arch layers, is an External perimeter, since each is the outermost line
+  of the slot on its side, so capping the outer wall alone slows both
+  lines; the only inner perimeters near an arch are a few tenths of a mm
+  inside the root fillets. No slicer already slows them: the slots'
+  outlines are 48 to 227 mm long, past every small-perimeter threshold
+  (PrusaSlicer's is a 40.8 mm loop; Bambu Studio and Orca ship theirs off),
+  and an arch layer takes about a minute, far past any minimum layer time.
+  Bambu's stock 0.2 mm process (0.10 mm Standard, X1C 0.2 nozzle, the same
+  in Orca's copy) runs the outer wall at 120 mm/s, and
+  its 1 mm³/s PETG cap allows about 47 mm/s on a 0.22 × 0.1 mm line
+  (30 mm/s would need about 0.6). Layer 1 runs at the first-layer speed
+  instead (40 in that process, 30 in
+  PrusaSlicer), so the README caps that too. Field names and per-object
+  menus are read from the three slicers' source at release tags (Bambu
+  Studio 02.09.02, Orca 2.5.3, PrusaSlicer 2.9.8), not clicked through.
 - **No brim** on the slider (Jane, review round 1): a brim, Auto included,
   runs into the 0.45 mm gaps round the arches and welds the mechanism shut.
   If the first layer will not hold, add mouse ears on the frame's outer
@@ -734,11 +756,12 @@ reprint it alone with `dt_fit` +0.05.
   flat 1.8 mm plate, about six times as stiff as a 1.0 mm card, like the
   production clip; the rail piece is a 1.6 mm plate stiffened by its rails;
   the slider keeps its no-brim rule. The clip's and rail piece's `CLIP`
-  labels are readings too, but they sit on the centre lines, 12.6 mm and
-  15.0 mm from the nearest corner, where the tray's runs 2.7 mm from its
-  bottom edge to within 7.8 mm of a corner and the pocket piece's 1.4 mm
-  from its cut edge to within 3.5 mm (measured on the rendered pieces,
-  review round 11). Two of the clip's corners are the ends of its V-nosed
+  labels are readings too, but they sit on the centre lines, about 10.5
+  mm and 13.4 mm from the nearest corner, where the tray's runs 2.7 mm
+  from its bottom edge to within 3.6 mm of a corner's rounding and the
+  pocket piece's 1.4 mm from its cut edge to within 3.1 mm of its square
+  corner (measured on the rendered pieces' outlines, review round 11 and
+  its verification). Two of the clip's corners are the ends of its V-nosed
   edges, whose lower flank rises from the bed (the first layer stops 0.75
   mm short of the tip), so an ear there fuses onto the face that rides in
   the groove at `clip_fit` per flank, and a stub left by trimming could
@@ -842,9 +865,9 @@ reprint it alone with `dt_fit` +0.05.
   colour with the same config that gives the coupon's 4 h 31 min:
   PrusaSlicer's own default speeds and no printer or filament profile, at a
   0.2 mm nozzle, 0.1 mm layers, 3 perimeters and 100 % infill (solid infill
-  runs at the default 20 mm/s, so a real printer's profile can come out
-  either side of these; Prusa's stock MK3 0.25 mm-nozzle speeds come out
-  about the same;
+  runs at the default 20 mm/s, which a real printer's profile usually
+  beats, though its other limits can put it either side of these; Prusa's
+  stock MK3 0.25 mm-nozzle speeds come out about the same;
   doubling only the solid-infill speeds takes the number card from 50 to
   37 min): shell 1 h 16 min, slider 37 min, number card 50 min, address
   card 51 min, back plate 1 h 34 min, clip 46 min, about 5 h 53 min for the
