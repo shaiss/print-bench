@@ -7,6 +7,10 @@ edge**. Both moves are written on the tag, take one finger, and click. It
 clips onto the collar with a printed latch: no split ring, nothing to thread,
 nothing meant to jingle. Made for a multi-colour printer and a 0.2 mm nozzle.
 
+Before you print anything, measure your collar (Honest limits) and read
+Print settings. Then start with the coupon under What you get: a test
+print that tunes the four fits to your printer.
+
 ![Product shot](previews/product-hero.png)
 
 ![Product shot, opened](previews/product-revealed.png)
@@ -85,15 +89,16 @@ The same read, seen along one rim:
 ![The coupon's park gauge along the rim: the door bar's edge lines up with the rim notch](previews/coupon-gauge.png)
 
 If the shadow is hard to judge in the light you tune in, colour the notches
-as the pictures do. Take the slider out first: close the door and push a
-pen through the two holes in the tray's floor. Then touch a little paint or
+in a colour that stands out from your filament, as the top picture draws
+them pale. Take the slider out first: close the door and push a pen
+through the two holes in the tray's floor. Then touch a little paint or
 nail polish onto each notch's floor with a toothpick, not the bottle's
-brush, or rub a dark wax crayon in and wipe the rim's top clean. Keep the
-colour inside the notch: its two ends, about 1 mm apart, are the whole
-window, so colour spread past them makes a door parked outside it look
-inside. Let it dry before the slider goes back in, or it can run into the
-gap beside the slider and glue it. It can stay on: you keep the tray for
-every round.
+brush, or rub in a wax crayon and wipe the rim's top clean. Keep the
+colour inside the notch: its two ends, about 1 mm apart, mark the whole
+range the door may park in, so colour spread past them makes a door
+parked outside that range look inside it. Let it dry before the slider
+goes back in, or it can run into the gap beside the slider and glue it.
+It can stay on: you keep the tray for every round.
 
 ## What you get
 
@@ -106,7 +111,7 @@ Seven printed parts. Six are rigid and print together; the bumper is optional.
 | `number` | white + black digits + orange hint | the phone number card; the address pocket is on its back | 48.5 × 29.6 × 2.2 mm |
 | `address` | white + black text + orange tab | the captive pull-out card | 46.2 × 38.0 × 1.0 mm |
 | `back` | teal | slide-on back plate with two self-locking pawls and the two collar rails | 50.9 × 31.6 × 7.3 mm |
-| `clip` | teal | slides in behind the collar and latches. Worth a spare: it is the one small loose part, out of the tag whenever the collar is washed or swapped, and easy to drop in the grass. Add a second copy to the teal plate in the slicer (about 46 minutes and 2.5 g more, on the basis below), or keep the coupon's clip if it passed its check at the `clip_fit` and `collar_w` you print with: it is the same part, in the coupon's colour, with its fit value engraved underneath | 45.0 × 28.6 × 1.8 mm |
+| `clip` | teal | slides in behind the collar and latches. Worth a spare: it is the one small loose part, out of the tag whenever the collar is washed or swapped, and easy to drop in the grass. Add a second copy to the teal plate in the slicer (about 46 minutes and 2.5 g more, on the basis below), or keep the coupon's clip if it passed its check and the coupon was exported with the values you print the tag with: it is the same part, in the coupon's colour, with its fit value engraved underneath | 45.0 × 28.6 × 1.8 mm |
 | `bumper` | TPU, any colour | soft band round the rim, for comfort and quiet; its lip also stands 1.0 mm off the face, above the door's 0.8 mm grip pad, so a tag laid or dragged face down on a floor rides on TPU, not on the pad. The tag works without it | 54.1 × 35.5 × 4.8 mm |
 
 Assembled it is 52 × 33 mm and 7.2 mm thick (12.9 mm at the two rails, for a
@@ -114,12 +119,13 @@ Assembled it is 52 × 33 mm and 7.2 mm thick (12.9 mm at the two rails, for a
 colour at the settings below, the six rigid parts take just under 6 hours.
 That is PrusaSlicer's estimate with its own default speeds and no printer
 profile, at a 0.2 mm nozzle and 0.1 mm layers, the same basis as the
-coupon's 4½ hours below; your printer's profile is likely quicker. The
-colour plates add their filament swaps, and the TPU bumper is its own job,
-on a nozzle larger than 0.2 mm (see Honest limits). The first coupon and
-the six rigid parts together come to about 10½ hours of printing in one
-colour, not counting the swaps, any tuning reprints or the night the
-coupon's door is left open before you print the tag.
+coupon's 4½ hours below. On your printer's own 0.2 mm nozzle profile it
+can come out quicker or slower. The colour plates add their filament
+swaps, and the TPU bumper is its own job, on a nozzle larger than 0.2 mm
+(see Honest limits). The first coupon and the six rigid parts together
+come to about 10½ hours of printing in one colour, not counting the
+swaps, any tuning reprints or the night the coupon's door is left open
+before you print the tag.
 
 A new phone number or a move is one card, not a new tag. Set `phone` (or
 `address_1` … `address_3`) and the fit values you tuned on the coupon, and
@@ -219,19 +225,42 @@ slice the assembled preview; it is one welded lump.
   first-layer relief (`foot`) instead.
 - **Brim:** none on the slider. A brim (Auto included) runs into the 0.45 mm
   gaps round the arches and welds the door shut. If the first layer will not
-  hold, add mouse ears on the frame's four outer corners only. The no-brim
-  rule is for the slider: the other parts can take a brim if your first
-  layer is marginal, trimmed flush, because the cards, back plate and clip
-  all slide in a fit. Give both cards mouse ears on their four corners from
-  the start, not only when the first layer is marginal: a thin, wide PETG
-  card can curl at its corners a few layers up even after a good first
-  layer, and that lifts the lettering printed in its bed face. Snap the ears
-  off and trim flush. On the coupon, give the tray, the pocket piece and
-  the card head the same ears from the start: the values you tune by are
-  engraved in the bed faces of the tray and the pocket piece, and the
-  pocket piece and card head are cut from the two cards, 1.0 mm thick at
-  the bed, so a curled corner there also spoils the card's fit. The
-  coupon's slider follows the slider's rule above.
+  hold, add mouse ears on the frame's outer corners, and let no ear reach a
+  gap inside it. The two corners with the gussets take a 3 mm ear in any
+  slicer. At the two corners beside the door bar, the door's gap is 0.6 mm
+  in from the edge at the bed: ear those only in OrcaSlicer 2.5 or later
+  with Brim ears outer only ticked, or with a cylinder part (below) that
+  overlaps the frame by 0.4 mm at most. The no-brim rule is for the
+  slider: the other parts can take a brim if your first layer is marginal,
+  trimmed flush, because the cards, back plate and clip all slide in a fit
+  (trim the clip's two V-shaped edges with care: they ride in the rail
+  grooves). Give both cards mouse ears on their four corners from the
+  start, not only when the first layer is marginal: a thin, wide PETG card
+  can curl at its corners a few layers up even after a good first layer,
+  and that lifts the lettering printed in its bed face. Snap the ears off
+  and trim flush. On the coupon, give the tray, the pocket piece and the
+  card head the same ears from the start: the values you tune by run along
+  one edge of the tray and of the pocket piece, within 8 mm of a corner,
+  and the pocket piece and card head are cut from the two cards, 1.0 mm
+  thick at the bed, so a curled corner there also spoils the card's fit.
+  The clip and the rail piece need none. The clip is a 1.8 mm plate, about
+  six times as stiff as a card, and the rail piece a 1.6 mm plate carrying
+  two rails 5.7 mm tall; their values sit on their centre lines, 12 mm or
+  more from any corner. Two of the clip's corners are also the ends of its
+  V-shaped edges, so a stub left by trimming an ear there could drag in the
+  grooves. The coupon's slider follows the slider's rule above.
+- **Making the ears:** in Bambu Studio 1.10 or later and OrcaSlicer 2.3 or
+  later, set Brim type to Painted (Process, Others), open Brim Ears on the
+  top toolbar and click each corner: 6 mm across on the two cards and the
+  card head, 3 mm everywhere else (Orca 2.5 and later asks for the radius,
+  half that). Keep them that small on the coupon: its pieces are as little
+  as 4 mm apart, and bigger ears can meet across a gap and look like the
+  weld the coupon is there to find. Don't use the tool's Auto-generate or
+  Orca's Mouse ear brim type: they also put ears round holes, so they fill
+  the slider's gaps and the lettering. PrusaSlicer has no ears: right-click
+  the part, Add part, Cylinder, size it 4 × 4 × 0.2 mm, Drop to bed, and
+  slide it out until it overlaps the corner by about 1 mm (0.4 mm at the
+  slider's door-bar corners).
 - **Build plate:** textured PEI for the slider and the coupon (or a thin
   layer of glue stick on a smooth plate). PETG bonds hard to smooth PEI, and
   prying the slider off it can bend or tear the arches you just printed.
@@ -362,10 +391,14 @@ The digits and the address are engraved into a white card and read by
 shadow only: rub a dark wax crayon or a little paint into them. Do the same
 to the small SLIDE / UP hint and to ADDRESS on the tab: they are the
 instructions a stranger needs, and on a muddy tag at dusk the big engraved
-name outlasts them. The smallest strokes are thinner than two lines of a
-0.2 mm nozzle, so before you print, zoom the slicer preview on SLIDE / UP,
-the digits and ADDRESS at your line width and check that every groove is
-there, not filled in or skipped. Then judge the print, not the preview:
+name outlasts them. A rinse, mud or a thumb-wipe can take some of that
+fill out again, and nothing has been printed to say how long it lasts: once
+a rinsed tag is dry, look over the filled lettering and fill it again
+wherever it has gone pale. The smallest strokes are thinner than two lines
+of a 0.2 mm nozzle, so before you print, zoom the slicer preview on
+I LIVE AT, ADDRESS, SLIDE / UP and the digits at your line width and check
+that every groove is there, not filled in or skipped. Then judge the print,
+not the preview:
 the preview draws every line at the width the slicer asked for, so it shows
 a groove open even where squashed or over-full plastic spreads into it.
 Look at the first card off the bed with a phone's macro mode or a loupe.
@@ -410,10 +443,11 @@ calibration. Never reach for elephant-foot compensation.
    back down; do not push on the plate first.
 6. Stretch the **bumper** over the front rim until its rib drops into the
    groove.
-7. Lay the collar between the two rails on the back and slide the **clip** in
-   from the side until it clicks. Put it on with the name the right way up
-   for someone facing the dog: it clips on upside down just as easily. To
-   take the tag off, pinch the two ears together and slide the clip out.
+7. Hold the tag with the name the right way up for someone facing the dog:
+   it clips on upside down just as easily. Lay the collar between the two
+   rails on the back and slide the **clip** in from the side until it
+   clicks. To take the tag off, pinch the two ears together and slide the
+   clip out.
 
 In use: push the orange bar up to read the number, push it back down to cover
 it. Pull the orange tab to read the address, push it home until it clicks.
@@ -445,7 +479,8 @@ back down before you walk away.
   The rails fit one thickness: on a thinner collar the tag works but slides
   along it, so reprint the back plate with your `collar_t` (the clip is the
   same at any thickness). Set the width too: left at 25 mm, a 19 mm collar
-  has 6.6 mm of play between the rails.
+  has 6.6 mm of play between the rails, and a new width changes the clip
+  as well as the back plate, so reprint both.
   The mount is for a flat strap. A rolled or rope collar has no flat face
   for it to hold, so the tag can tilt about it, and the file refuses a
   collar thicker than 6 mm.
@@ -453,7 +488,9 @@ back down before you walk away.
   child who finds the click fun can snap the door open. That loses neither
   the tag nor the number, but an open door shows the number until someone
   closes it, and a door left open for weeks slowly loses its snap. Check
-  the tag after every park or hedge, not just now and then.
+  the tag after every park or hedge, not just now and then, and when a
+  lost dog comes home: whoever found it read the tag, and may have left the
+  door open and the card out.
 - Shut, the snap arches sit in the shape they were printed in and carry
   next to no load. Parked open they are bent to about 1.3 % strain, and
   PETG slowly gives way under that, faster when warm and quickly near its
@@ -461,11 +498,16 @@ back down before you walk away.
   that has sat open comes back weaker: it opens more easily, holds open
   less firmly, and shut it may stop short of coming all the way down. So
   close it before the tag goes anywhere hot, and keep the tag out of a hot
-  car. Once a month, and whenever you find the door open, click it open and
-  let go (it must stay open), then push it shut (the orange bar must sit
-  right down, with no dark sliver of the window below it). If either
-  fails, print a new slider at the `pad_squeeze` you tuned, about 40
-  minutes.
+  car. Once a month, and after you find the door open, push it shut, click
+  it open and let go (it must stay open), then push it shut again (the
+  orange bar must sit right down, with no dark sliver of the window below
+  it). If either fails, the slider needs replacing: print a new one at the
+  `pad_squeeze` you tuned, about 40 minutes. Getting the old one out is
+  untested, since the shell has no push-out holes like the coupon's tray:
+  take the back plate and both cards off as for a new card, then press the
+  grip pad through the window to push the slider out the back. That may
+  break its arches and leave the frame in the shell; if it does, print a
+  new shell too, about 1¼ hours.
 - The ADDRESS tab is the one part that sticks out, so a blanket, a branch or
   a fence can catch it and pull the card out to its stop. The card cannot
   come off, but the address then shows until someone pushes it home, just
@@ -474,7 +516,8 @@ back down before you walk away.
   let it dry; don't pick at the slots with a fingernail, because a
   fingernail is exactly what opens the door. Water stays in the gaps, so
   after a swim or a wet walk in a frost the door can ice shut: let it thaw,
-  don't force it.
+  don't force it. On a one-colour print, check the lettering's fill once
+  the tag is dry (Printing it in colour).
 - The six rigid parts need a 0.2 mm nozzle, and most printers ship with a
   0.4, so for most people this starts with a nozzle swap. PETG through a
   0.2 mm nozzle is also prone to clogging: dry the spool first and expect a

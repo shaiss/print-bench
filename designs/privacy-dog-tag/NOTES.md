@@ -83,7 +83,9 @@ grew.)
    mid-snap (decision 8). At the defaults the arch sees 2.3 % for a moment
    mid-snap and 1.3 % while parked open; at the tight end of the pad fit
    (decision 6) 2.6 % and 1.4 %. Closed is the state the tag spends its life
-   in, and it is the as-printed shape. The door is not meant to be stored
+   in, and it is the as-printed shape (exactly so with the pads line to
+   line; at the tight end of the fit the shut door sits on its down-stop
+   at about 0.12 %, see "Use"). The door is not meant to be stored
    open: PETG creeps (see "Use"). The cap sets the width: with 2.9 mm digits the file
    takes down to 51.2 mm and refuses 51.1, and 52 mm is the round width above
    that.
@@ -549,12 +551,22 @@ before the colour plates.
   in the gaps can ice the door shut in a frost: let it thaw, don't force it.
 - **The open card is a lever.** About 14 N across the tab, with the card out,
   bends the 1 mm card at the mouth for good.
+- **No push-out for the slider in the shell.** The coupon's tray has two
+  holes under the frame's gussets to push the slider out; the shell has
+  none. The README's monthly door check ends in a new slider if it fails,
+  and the only way out it can offer is untested: press the grip pad
+  through the window, which may break the arches and leave the frame in
+  the shell, then a new shell (found by the review-round-10 verification).
 - **One collar thickness.** The tunnel is `collar_t` + 0.4 mm. On a thinner
   collar the tag slides along it; reprint the back plate. The clip does not
-  change with `collar_t`, only with `clip_fit` and `collar_w` (its STL is
-  byte-identical at 2, 3 and 5 mm).
+  change with `collar_t` (its STL is byte-identical at 2, 3 and 5 mm), but
+  it does with `clip_fit`, `collar_w`, `dt_fit` and the tag's size
+  (`tag_w`, `tag_h`), which set its width, its length and its ears.
 - **One-colour prints.** Engraved white-on-white digits read by shadow only.
-  Without colour inlays, rub paint or wax crayon into the lettering.
+  Without colour inlays, rub paint or wax crayon into the lettering. A
+  rinse can take some of it out again, and how long it lasts is unmeasured:
+  the README asks for a look and a re-fill after a rinse (Drik, review
+  round 11).
 - **Angle.** Read the number roughly square-on. From more than about 14°
   below, the window's edge starts to hide the feet of the digits; from more
   than about 30° above, the open door's grip pad starts to hide their tops.
@@ -611,7 +623,8 @@ an `e` filling to a `c`. That is how raised or inlaid letters fail. In the
 one-colour print a counter is a raised island and cannot fill; the letter
 fails by its grooves narrowing or closing, the smallest first, I LIVE AT
 at about 0.36 mm. A colour print's flush inks can bleed a counter shut:
-the 0.6 mm colour test of the shell and number card looks for that). The TPU
+the 0.6 mm colour test looks for that on SLIDE / UP, whose counters are
+close to the address card's smallest, which it does not print). The TPU
 bumper, on a nozzle larger than 0.2 mm, goes before the coupon or after the
 six parts, so the 0.2 mm nozzle stays in from the coupon to the last part.
 Every piece is engraved underneath with what it was printed with: the tray
@@ -663,6 +676,13 @@ label. Tune the three steps in one day, then leave the door open overnight
    To take the slider out again, close the door and push a pen through the
    two holes in the tray's floor. They sit under the gussets in the frame's
    top corners; never push on the door, its stem or the arches.
+   If the notches' shadow is hard to judge, colour them with the slider
+   out (README, under the gauge pictures). Each notch is about 1 mm long,
+   the whole park range, so colour past its ends misreads. Wet colour can
+   wick into the 0.2 mm gap beside the frame and glue it, so let it dry
+   first. Leave it on: polish remover is acetone, which can haze PETG
+   (Jane, review round 10, landed as a conditional paragraph rather than
+   the one removable drop ruled).
    Then cycle it 200 times, leave it open overnight, and check it still parks
    in the notches and still clicks shut.
 2. **The address card (`card_gap`, then `det_e`).** Lay the card head between
@@ -692,8 +712,14 @@ reprint it alone with `dt_fit` +0.05.
 - Elephant-foot compensation off (decision 15).
 - **No brim** on the slider (Jane, review round 1): a brim, Auto included,
   runs into the 0.45 mm gaps round the arches and welds the mechanism shut.
-  If the first layer will not hold, add mouse ears on the frame's four
-  outer corners only.
+  If the first layer will not hold, add mouse ears on the frame's outer
+  corners, none reaching a gap inside it. Measured on the slider's first
+  layer (review round 11): the two gusset corners are 2.03 mm from the bay
+  above the top arch and take a 3 mm ear; the two beside the door bar are
+  0.59 mm from the door's gap at the bed, so they take an ear only from
+  OrcaSlicer 2.5's outer-only mode or a cylinder part overlapping 0.4 mm at
+  most (a 4 mm disc stays clear at 0.5 mm overlap and reaches the gap at
+  1.0 mm).
 - **Mouse ears on both cards from the start** (Jane, review round 4): a
   thin, wide PETG card can curl at its corners a few layers up even after a
   good first layer, lifting the lettering in its bed face. Four corners on
@@ -707,7 +733,30 @@ reprint it alone with `dt_fit` +0.05.
   mm floor boxed by a 3.2 mm rim, but its label is a reading. The clip is a
   flat 1.8 mm plate, about six times as stiff as a 1.0 mm card, like the
   production clip; the rail piece is a 1.6 mm plate stiffened by its rails;
-  the slider keeps its no-brim rule.
+  the slider keeps its no-brim rule. The clip's and rail piece's `CLIP`
+  labels are readings too, but they sit on the centre lines, 12.6 mm and
+  15.0 mm from the nearest corner, where the tray's runs 2.7 mm from its
+  bottom edge to within 7.8 mm of a corner and the pocket piece's 1.4 mm
+  from its cut edge to within 3.5 mm (measured on the rendered pieces,
+  review round 11). Two of the clip's corners are the ends of its V-nosed
+  edges, whose lower flank rises from the bed (the first layer stops 0.75
+  mm short of the tip), so an ear there fuses onto the face that rides in
+  the groove at `clip_fit` per flank, and a stub left by trimming could
+  drag. Its other two are the pinch ears, which run clear of the rails.
+- **Making the ears** (Jane, review round 11, landed as measured: her line
+  said no slicer has an ear feature). Read from the slicers' source at
+  their release tags, not slice-tested: Bambu Studio has painted Brim Ears
+  from 1.10 and OrcaSlicer from 2.3, both with Brim type set to Painted;
+  Orca has also had a Mouse ear brim type since 1.6.4, and an outer-only
+  option since 2.5. PrusaSlicer has no ears, so a 4 × 4 × 0.2 mm cylinder
+  added as a part of the object does the job (a separate object would not
+  hold the corner down, and a support enforcer adds nothing under a flat
+  part). The automatic modes, the tool's Auto-generate and Orca's Mouse
+  ear type, also lay brim inside holes, so they would fill the slider's
+  gaps and the lettering: ears go on by hand. Sizes: 6 mm across on the
+  cards and card head (nearest hole 5.4 mm from a card corner), 3 mm
+  elsewhere. The coupon's pieces are as little as 4.2 mm apart (tray to
+  card head), and ears of 8 mm or more can meet across that gap.
 - **Textured PEI** for the slider and the coupon, or glue stick on a smooth
   plate (Jane, review round 2): PETG bonds hard to smooth PEI, and prying
   the slider off pre-loads or tears the arches it just printed unloaded.
@@ -793,14 +842,21 @@ reprint it alone with `dt_fit` +0.05.
   colour with the same config that gives the coupon's 4 h 31 min:
   PrusaSlicer's own default speeds and no printer or filament profile, at a
   0.2 mm nozzle, 0.1 mm layers, 3 perimeters and 100 % infill (solid infill
-  runs at the default 20 mm/s, so a real printer profile is usually quicker,
-  though Prusa's stock MK3 0.25 mm-nozzle speeds come out about the same;
+  runs at the default 20 mm/s, so a real printer's profile can come out
+  either side of these; Prusa's stock MK3 0.25 mm-nozzle speeds come out
+  about the same;
   doubling only the solid-infill speeds takes the number card from 50 to
   37 min): shell 1 h 16 min, slider 37 min, number card 50 min, address
   card 51 min, back plate 1 h 34 min, clip 46 min, about 5 h 53 min for the
   six. CI's sticky times come from its fixed 0.4 mm / 0.2 mm test slice and
   are not these: there the six sum to about 1 h 23 min and the coupon to
-  1 h 04 min.
+  1 h 04 min. A real 0.2 mm-nozzle profile can land on either side (Jane,
+  review round 11): the same PrusaSlicer set to Bambu Studio's stock P2S
+  0.2 mm nozzle, 0.10 mm process (its PETG flow cap of 1 mm³/s, against
+  about 0.4 mm³/s for the solid infill above, its speeds and accelerations,
+  3 walls) gives about 4 h 11 min for the six and 3 h 13 min for the
+  coupon. Jane's experience of that profile in Bambu Studio is slower,
+  toward 8 h for the six; Bambu Studio's own estimate is unmeasured here.
 - Fits a 180 × 180 mm bed.
 
 ## Use
@@ -810,8 +866,9 @@ to 1.40 % across the pad-fit window) and PETG relaxes over weeks, faster
 warm and fast near its glass transition, about 80 °C: the door would park
 lower and click weaker each time. Closed, they carry nothing with the pads
 line to line, and at most about 0.12 % at the tight end of the fit, where
-the shut door rests on its down-stop (`arch_fe.py`'s half arch, review
-round 10). A set also lifts the shut rest, because it moves the arches'
+the shut door rests on its down-stop (`arch_fe.py`'s HalfArch, driven by
+a one-off script in review round 10 that is not committed). A set also
+lifts the shut rest, because it moves the arches'
 unloaded shape toward open and nothing above the shut door pushes it back
 down. Indicative only (the half arch with its unloaded shape moved part of
 the way to the parked shape; elastic, no recovery, pads line to line): at
