@@ -792,9 +792,25 @@ reprint it alone with `dt_fit` +0.05.
 
 ## Use
 
-Leave the door closed. Parked open, the arches sit at 1.3 % strain and PETG
-relaxes over weeks: the door would park lower and click weaker each time.
-Closed, they carry nothing.
+Leave the door closed. Parked open, the arches sit at 1.3 % strain (1.21
+to 1.40 % across the pad-fit window) and PETG relaxes over weeks, faster
+warm and fast near its glass transition, about 80 °C: the door would park
+lower and click weaker each time. Closed, they carry nothing with the pads
+line to line, and at most about 0.12 % at the tight end of the fit, where
+the shut door rests on its down-stop (`arch_fe.py`'s half arch, review
+round 10). A set also lifts the shut rest, because it moves the arches'
+unloaded shape toward open and nothing above the shut door pushes it back
+down. Indicative only (the half arch with its unloaded shape moved part of
+the way to the parked shape; elastic, no recovery, pads line to line): at
+5 % the shut door rests 0.26 mm up, opens at 1.75 N and holds open with
+0.50 N; at 10 % it rests 0.52 mm up, where the window starts to show
+(0.5); at 25 % it is no longer bistable and rests 1.3 mm up, where the
+digits show (1.2). That is an N1 margin that erodes with time spent open,
+and no gate sees it: the fit checks prove the as-printed shape. So the
+owner's monthly check (README, Honest limits) looks at the shut door as
+well as the click (Jane, review round 10, landed as measured: her line
+said both rests carry stress, but the arches are printed stress-free with
+the door closed, decision 4).
 
 ## Things that look odd and are meant (so a later round does not "fix" them)
 

@@ -353,14 +353,22 @@ instructions a stranger needs, and on a muddy tag at dusk the big engraved
 name outlasts them. The smallest strokes are thinner than two lines of a
 0.2 mm nozzle, so before you print, zoom the slicer preview on SLIDE / UP,
 the digits and ADDRESS at your line width and check that every groove is
-there, not filled in or skipped. If they still print shallow, the first
-layer went down too wide. If its line width is wider than the walls', bring
+there, not filled in or skipped. Then judge the print, not the preview:
+the preview draws every line at the width the slicer asked for, so it shows
+a groove open even where squashed or over-full plastic spreads into it.
+Look at the first card off the bed with a phone's macro mode or a loupe.
+An engraved letter fails by its grooves narrowing or closing, the smallest
+words first: I LIVE AT and ADDRESS on the address card, whose strokes are
+about 0.36 mm. If they print shallow or part-closed, the first layer went
+down too wide. If its line width is wider than the walls', bring
 it down to theirs (the first-layer field under Print settings, the same
 field for every part). If that is not enough, raise the Z offset a touch or
 recalibrate the flow, as for the coupon's engraved values, and print the
 whole coupon again, tray included, after changing any of these, since its
-fits were tuned at the old settings. Never reach for elephant-foot
-compensation.
+fits were tuned at the old settings. Recalibrate the flow for every part
+rather than trimming it for the card plate alone: the cards carry two of
+the four tuned fits, and the coupon and the six rigid parts share one flow
+calibration. Never reach for elephant-foot compensation.
 
 ## Assembly & use
 
@@ -432,6 +440,18 @@ back down before you walk away.
   the tag nor the number, but an open door shows the number until someone
   closes it, and a door left open for weeks slowly loses its snap. Check
   the tag after every park or hedge, not just now and then.
+- Shut, the snap arches sit in the shape they were printed in and carry
+  next to no load. Parked open they are bent to about 1.3 % strain, and
+  PETG slowly gives way under that, faster when warm and quickly near its
+  softening point, about 80 °C, which a car in the sun can reach. A door
+  that has sat open comes back weaker: it opens more easily, holds open
+  less firmly, and shut it may stop short of coming all the way down. So
+  close it before the tag goes anywhere hot, and keep the tag out of a hot
+  car. Once a month, and whenever you find the door open, click it open and
+  let go (it must stay open), then push it shut (the orange bar must sit
+  right down, with no dark sliver of the window below it). If either
+  fails, print a new slider at the `pad_squeeze` you tuned, about 40
+  minutes.
 - The ADDRESS tab is the one part that sticks out, so a blanket, a branch or
   a fence can catch it and pull the card out to its stop. The card cannot
   come off, but the address then shows until someone pushes it home, just
