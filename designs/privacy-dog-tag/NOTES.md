@@ -576,12 +576,17 @@ Watch the coupon's first layer go down: each snap arch is a 0.45 mm strip,
 two lines wide, on the bed. If one skips, lifts or drags, stop, clean and re-level the bed
 before going on; a lifted arch is a spring that clicks wrong or cracks.
 The labels below are engraved `inlay_t` (0.4 mm, four layers) into the bed
-face, so they read the first layer too: shallow or fuzzy values mean it is
-over-squished, and that comes before any fit (Jane, review round 7).
-Print the coupon and the tag on the same printer, nozzle, flow calibration
-and spool: if any of them changes in between (a nozzle swap, a new flow
-calibration, another spool, or the same one left out damp), print the
-coupon again (Jane, review round 7).
+face, so they show the first layer too: shallow or fuzzy values mean it is
+squashed too flat. Raise the first layer's Z offset a touch or lower its
+flow before any fit (Jane, review round 7); never reach for elephant-foot
+compensation here, which would thin the arches (decision 15).
+Print the coupon and the six rigid parts on the same printer, nozzle and
+flow calibration, in the same brand of PETG, dried before the coupon and
+kept dry until the parts are done: if any of that changes in between,
+print the whole coupon again, tray included, since the tray stands in for
+a shell printed as things were (Jane, review round 7). The TPU bumper goes
+before the coupon or after the six parts, so the 0.2 mm nozzle stays in
+throughout.
 Every piece is engraved underneath with what it was printed with: the tray
 with all four fit values (`PAD`, `CARD`, `DET`, `CLIP`), the slider with
 `PAD` (on the back of its door bar, clear of the arches and of the fuse
@@ -695,7 +700,8 @@ reprint it alone with `dt_fit` +0.05.
   it so; Classic at 0.22 mm is the gap-fill case measured above, and the
   merging is untested in either slicer here, so the page puts Arachne
   first, Classic at 0.24 or 0.25 mm as the fallback, and leaves the preview
-  as the judge, for the next triage to confirm.
+  as the judge. The round-7 triage (on b692787) confirmed this and withdrew
+  the Classic-first half of its round-6 ruling.
 - PETG strings on a 0.2 mm nozzle, and the slider is a field of 0.45 mm
   gaps: dry the PETG first (4 to 6 h at 60 to 65 °C; a damp spool strings
   however retraction is tuned), then tune retraction and travel. A stiff or gritty first
