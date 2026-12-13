@@ -17,9 +17,12 @@ empty-control kin-door-jam
 sweep card_out
 empty kin-card
 empty-control kin-card-detent
-# The collar clip from latched to slid right out, with its latch hooks left
-# out (= both fingers pinched). Control: the clip with its hooks, pulled up to
-# 3.5 mm without pinching: the hooks hit the walls they lock against.
+# The collar clip from latched to 7/8 of its slide out, with its latch hooks
+# left out (= both fingers pinched). At 7/8 its leading end is 2.6 mm short of
+# where the grooves end; the last eighth only draws the same straight nose
+# further out of the same straight grooves, so 7/8 is its worst pose there.
+# Control: the clip with its hooks, pulled up to 3.5 mm without pinching: the
+# hooks hit the walls they lock against.
 sweep clip_out
 empty kin-clip
 empty-control kin-clip-latch

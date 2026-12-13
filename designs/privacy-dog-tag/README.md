@@ -13,13 +13,15 @@ Before you print anything, measure your collar (Honest limits) and read
 Print settings. Then start with the coupon under What you get: a test
 print that tunes the four fits to your printer.
 
-![Product shot](previews/product-hero.png)
+![Product shot, front, door shut: the whole tag in one satin teal (PETG parts, TPU rim bumper), lettering engraved; the collar clip is on the back](previews/product-hero.png)
 
-![Product shot, opened](previews/product-revealed.png)
+![Product shot, opened, from above: the same satin teal, the door clicked open on the phone number and the address card pulled out to its stop](previews/product-revealed.png)
 
 The studio shots above are one colour because they are path-traced from the
-exported one-colour mesh. This is the tag in the four colours it is designed
-to print in, closed (all a stranger sees) and with both things opened:
+one-colour mesh of the assembled tag (`part = "posed"`). They and the two
+below show the front; the collar clip is on the back, shown on a collar
+further down. This is the tag in the four colours it is designed to print
+in, closed (all a stranger sees) and with both things opened:
 
 ![The tag closed, in colour](previews/hero.png)
 
@@ -59,8 +61,15 @@ is a picture of the assembly, not something to slice:
 
 What actually goes on the bed: seven flat parts, each lying the way it prints.
 The shell and the two cards print face down, so their lettering is underneath.
+The TPU bumper is its own print job.
 
 ![Every part as it prints](previews/plate.png)
+
+What the file exports by default, the print plate: the six rigid parts flat
+and 10 mm apart in one STL, for the slicer to split into six objects (how:
+the last paragraph of What you get):
+
+![The print plate the file exports: six parts in two columns of three](previews/print-plate.png)
 
 The snap door as it comes off the bed (one piece, printed in place, arches
 free), and the "print this first" coupon:
@@ -149,6 +158,10 @@ values it was printed with (the card head's are on the pocket it pairs with),
 so the pieces of two coupons cannot be mixed up once they are off the bed.
 Watch its first layer go down: each snap arch is a strip just two lines
 wide, and if one skips, lifts or drags, stop and re-level before going on.
+Hold a light low across the bed as you watch: a strip laid right looks
+glossy and continuous, one squashed too flat goes matte with wavy edges,
+and that shows by the second layer, long before the values come out
+shallow.
 The values are engraved 0.4 mm into the bed face, so if they come out
 shallow or fuzzy, the first layer is squashed too flat: raise the nozzle a
 touch for the first layer (its Z offset, or Live Adjust Z on a Prusa), or
@@ -194,21 +207,52 @@ nozzle, before the coupon or after the six parts, so the 0.2 mm nozzle stays
 in from the coupon to the last part. `NOTES.md` has the procedure under
 "Print this first".
 
-The printable deliverable is a plate of the six rigid parts as six separate
-objects. Set your name, number, address and fit values in
-`privacy-dog-tag.scad`, delete any old `build/privacy-dog-tag-*.stl` (the
-plate reuses STLs it finds there, and an old one could carry an old phone
-number), then run `./scripts/plate.sh privacy-dog-tag` to get
-`build/privacy-dog-tag-plate.3mf` (run it from the repo's root). Without
-the repo's scripts, set `OPENSCADPATH` to the repo's `lib` folder first (the
-slider's arches and the address card's shoulder fillets come from
-`lib/compliant.scad`, and without it OpenSCAD only warns and leaves them
-out), then export each part with `-D 'part="shell"'`
-and so on (`shell`, `slider`, `number`, `address`, `back`, `clip`) and load
-the six STLs as separate objects. Never
-slice the assembled preview; it is one welded lump.
+The printable deliverable is the six rigid parts as six separate objects,
+and the file exports them as one STL of six separate bodies. Set your
+name, number, address and fit values in `privacy-dog-tag.scad` (or in the
+Customizer). Without the repo's scripts, set `OPENSCADPATH` to the repo's
+`lib` folder first (the slider's arches and the address card's shoulder
+fillets come from `lib/compliant.scad`, and without it OpenSCAD only warns
+and leaves them out). Then export it as it is: the default export is the
+print plate, the six parts flat on the bed and 10 mm apart in one STL,
+about 112 × 127 mm (pictured near the top of this page). In the slicer,
+split it to objects (right-click it, Split, To objects, in Bambu Studio,
+Orca and PrusaSlicer) and you have the six parts to place and give their
+ears.
+The TPU bumper is not on it: export it on its own with
+`-D 'part="bumper"'` (Customizer: part `bumper`). With the repo's
+scripts, `./scripts/plate.sh privacy-dog-tag` builds the same six
+as a 3MF of six objects, `build/privacy-dog-tag-plate.3mf` (run it from
+the repo's root, and delete any old `build/privacy-dog-tag-*.stl` first:
+the plate reuses STLs it finds there, and an old one could carry an old
+phone number). For colour, export each part's colour bodies instead
+(Printing it in colour). Never slice `part = "posed"`, the assembled tag:
+its parts touch, so five of them load as one welded lump (only the
+address card and the clip split off).
 
 ## Print settings
+
+> [!IMPORTANT]
+> **Before you slice.** Stock profiles get several of these wrong for this
+> tag. Each line names the bullet below that says why and where the setting
+> is:
+>
+> - 0.2 mm nozzle, 0.1 mm layers, PETG dried first (**Nozzle**,
+>   **Layer height**, **Stringing and seam**).
+> - Elephant-foot compensation 0 (**Elephant-foot compensation**).
+> - Supports off (**Supports**).
+> - Brim type Painted, then mouse ears from the table; no outer brim on the
+>   address card, back plate, clip, slider or coupon (**Brim**,
+>   **Mouse ears**).
+> - On the slider: Arachne walls at about 0.22 mm and the first layer at the
+>   same width, outer wall and first layer at 30 mm/s at most, the seam
+>   painted onto the frame's straight inner walls (**Check in the slicer
+>   preview**, **First layer of the slider**, **Outer-wall speed on the
+>   slider**, **Stringing and seam**).
+> - The same printer, nozzle, flow calibration and brand of PETG as the
+>   coupon you tuned on (the coupon's section under What you get).
+> - The TPU bumper as its own job, on a larger nozzle, from the external
+>   spool (**Material**).
 
 - **Nozzle:** 0.2 mm. The snap arches are 0.45 mm wide (two perimeters) and
   the smallest lettering has strokes of about 0.36 mm; a 0.4 mm nozzle
@@ -217,7 +261,12 @@ slice the assembled preview; it is one welded lump.
   0.1 mm layers.
 - **Material:** PETG for the six rigid parts. The arches, the card's detent
   fingers and the latches are working springs: PLA creeps and cracks there.
-  TPU 95A for the bumper, as its own print job, on a nozzle larger than 0.2 mm.
+  TPU 95A for the bumper, as its own print job, on a nozzle larger than 0.2 mm,
+  fed from the printer's external spool holder, not through an AMS or
+  other filament changer: a changer pushes the filament down a long path,
+  and soft TPU buckles and jams there, where from the external spool the
+  extruder pulls it (Bambu Studio flags TPU 95A as not supported by the
+  AMS).
 - **Infill / walls:** 3 perimeters, 100 % infill. The parts are thin enough
   that this is what a slicer does anyway.
 - **Supports:** none. Every overhang is a 45° chamfer or a V groove.
@@ -384,7 +433,8 @@ slice the assembled preview; it is one welded lump.
   Studio and Orca) on the slider: it puts every bay's seam on an arch root,
   and with painting it slides the seam to the painted strip's end, which is
   where the root begins. Rear is fine for the other parts.
-- **Bed:** all six rigid parts fit a 180 × 180 mm bed with room to spare.
+- **Bed:** all six rigid parts fit a 180 × 180 mm bed with room to spare;
+  the print plate, as exported, is about 112 × 127 mm.
 
 ## Parameters
 
@@ -394,7 +444,7 @@ grouped in Customizer sections):
 | Parameter | Default | What it does |
 |---|---|---|
 | `pet_name` | `MAX` | The name on the front. Auto-fitted to the space |
-| `phone` | `555-123-4567` | The number behind the door. Auto-fitted |
+| `phone` | `555-123-4567` | The number behind the door. Auto-fitted; it must hold at least one digit (the file refuses a blank one) |
 | `address_1` … `address_3` | two lines | The address on the pull-out card; leave a line empty to drop it |
 | `door_label`, `hint_left`, `hint_right`, `tab_label`, `card_heading` | `MY NUMBER`, `SLIDE`, `UP`, `ADDRESS`, `I LIVE AT` | The instructions on the tag, in case you want another language |
 | `text_style` | `deboss` | `deboss` cuts the lettering 0.4 mm deep for one-colour parts; the colour bodies (below) are always flush |
@@ -405,7 +455,7 @@ grouped in Customizer sections):
 | `arch_n` | 4 | Number of snap arches: more arches, firmer click. Five need a tag about 35 mm tall (34.85 mm at the default digits, 35.1 at 3.0 mm, 35.3 at 3.1); the file refuses one too short |
 | `plate_t` | 2.2 mm | Thickness of the slider. The other way to a firmer click: each 0.2 mm makes the arches deeper, adds a ninth to the click and 0.2 mm to the tag |
 | `pad_squeeze` | 0 mm | **Tuning knob 1**: how hard the slider frame bears on the shell beside the arches. Decides how firmly the door clicks and where it parks; the model echoes what your value does and refuses more than ± 0.15 mm |
-| `card_gap`, `det_e` | 0.25, 0.3 mm | **Tuning knobs 2 and 3**: how freely the address card slides, and how hard it clicks |
+| `card_gap`, `det_e` | 0.25, 0.3 mm | **Tuning knobs 2 and 3**: how freely the address card slides, and how hard it clicks (the file refuses a `det_e` whose modelled pull-out is under 1 N or over 5 N: on the coupon's 0.05 mm steps, 0.1 to 0.45 mm) |
 | `clip_fit` | 0.2 mm | **Tuning knob 4**: clearance of the collar clip in its rail grooves |
 | `dt_fit` | 0.15 mm | Clearance per flank of the back plate in the shell's dovetail. Not on the coupon: if the back plate will not slide home on the real parts, reprint it with this 0.05 mm higher. That also makes the clip 0.1 mm shorter, so check the old clip still latches and releases in the new plate, or reprint it too |
 | `coupon_mark` | "1" | A short mark engraved on every coupon piece beside its fit values. Change it for each coupon you print. 3 letters or digits with the fit values in 0.05 mm steps always fit; the limit is the label's printed width, and the file refuses one too wide |

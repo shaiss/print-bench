@@ -240,10 +240,26 @@ grew.)
     engraved (`deboss`) versions, because pockets are the harder geometry to
     print and a glyph-only body is all thin wall to printcheck by design.
 
-17. **The default export is a picture, and says so.** `part = "assembly"`
-    previews in colour and exports as one engraved one-colour mesh (for the
-    product shots and the site's 3D viewer). The deliverable for printing is
-    the 3MF plate built from `ci.plate`.
+17. **The default export is the print plate.** `part = "assembly"`
+    previews the tag assembled, in colour, and exports `print_plate()`
+    (also `part = "print-plate"`): the six rigid parts, engraved and one
+    colour, flat on the bed and 10 mm apart in two columns of three, so one
+    STL splits in a slicer into six objects. It used to export the posed
+    tag, and the owner's import of that split into three bodies only: the
+    address card, the clip, and one lump of shell, bumper, number card,
+    slider and back plate, which touch in the assembled pose (owner,
+    2026-12-13). Whatever exports the file with no settings now gets parts
+    that print: OpenSCAD itself (F6 and export, or the command line), the
+    Customizer, and the product site's configurator and 3D viewer, which
+    render the default (so the viewer shows the plate). The assembled tag is `part = "posed"`, which the
+    product shots name. 10 mm leaves room for a 6 mm ear on each of two
+    facing corners, or a 5 mm brim and the 2 mm the README adds. The TPU
+    bumper is its own print job and is not on the plate. The slider sits at
+    the origin, where it is on the coupon, so `ci.fusecheck`'s flexure boxes
+    split it on the plate too. `ci.parts` gates the plate as well as each
+    part (printcheck, test slice, fuse check), and the 3MF built from
+    `ci.plate` is the same six parts as six objects. Colour still means each
+    part's colour bodies (decision 16).
 
 18. **Built to survive two geometry kernels.** CI renders with Manifold, the
     release build with CGAL. Every part is a handful of convex bodies or
@@ -468,7 +484,9 @@ sliding the clip out without pinching as the most it could be, not a margin.
 ## What is checked, and by what
 
 - `ci.parts`: the seven printable parts, engraved style. printcheck 100/100
-  on each, watertight, one body; test slice.
+  on each, watertight, one body; test slice. Then the print plate, the
+  default export (decision 17): the six rigid parts in one STL, 100/100,
+  six bodies, test-sliced.
 - `printcheck.args` is `--nozzle 0.2 --layer-height 0.1`, the first in the
   repo. printcheck's thin-wall floor is twice the nozzle it is told about, so
   on the default 0.4 mm the arches and every letter pocket read as thin
@@ -488,7 +506,8 @@ sliding the clip out without pinching as the most it could be, not a margin.
 - `ci.kinematics`: three sweeps (door, address card, clip), eight steps each,
   each with a control that must jam.
 - `ci.fusecheck`: with the middle of the arch fans dropped, the slider must
-  fall into exactly two bodies (frame, door), the coupon into seven, and a
+  fall into exactly two bodies (frame, door), the coupon into seven, the
+  print plate into seven (the slider's two and five loose parts), and a
   deliberately welded slider must stay one. Its boxes are fixed numbers for
   the default geometry (they reach any height the slider can have, so a
   thicker `plate_t` stays covered); a tag of another size has to re-derive
@@ -590,6 +609,10 @@ tall) (Drik, review round 2).
 Watch the coupon's first layer go down: each snap arch is a 0.45 mm strip,
 two lines wide, on the bed. If one skips, lifts or drags, stop, clean and re-level the bed
 before going on; a lifted arch is a spring that clicks wrong or cracks.
+Watch it with a light held low across the bed: a strip laid right looks
+glossy and continuous, one squashed too flat goes matte with wavy edges,
+and that shows by the second layer, hours before the values below come
+out shallow (Jane, review round 15).
 The labels below are engraved `inlay_t` (0.4 mm, four layers) into the bed
 face, so they show the first layer too: shallow or fuzzy values mean it is
 squashed too flat. Raise the first layer's Z offset a touch (Live Adjust Z
@@ -659,10 +682,16 @@ Its label then shows the first round's values, so go by each new piece's own
 label. Tune the three steps in one day, then leave the door open overnight
 (step 1) before committing to the colour print.
 
-1. **The door (`pad_squeeze`).** Press the slider into the tray, grip pad up,
-   until it sits flat. It only goes in one way: the two pins in the tray's
-   floor sit above the top arch. Push the bar up: it must click and stay.
-   Let go and look at the upper edge of the wide door bar (not of the raised
+1. **The door (`pad_squeeze`).** First, over the edge of a bin, flex the
+   door up and down a few times: a stiff or gritty first flex is strings
+   breaking. Then puff or soft-brush across the arches. Press the slider
+   into the tray, grip pad up, until it sits flat. It only goes in one way:
+   the two pins in the tray's floor sit above the top arch. Push the bar up:
+   it must click and stay. Click it shut and open a few times, then puff or
+   brush across the arches and the tray again before you judge where the
+   bar parks: a hair left lying across a gap moves the park, the one reading
+   this step is for (Jane, review round 15). Push it up once more, let go
+   and look at the upper edge of the wide door bar (not of the raised
    grip pad on it): it must rest somewhere along the notches cut in the
    tray's two rims. The notches span where the door parks across the whole
    pad-fit window. Look down on it first, as
@@ -691,9 +720,11 @@ label. Tune the three steps in one day, then leave the door open overnight
    slide freely (tight: `card_gap` +0.05). Then hold the card flat with a
    finger (on the coupon nothing holds it down but you) and tap the piece
    end-on: it must not slide (no click: `det_e` +0.05; a fight to move:
-   −0.05). Either change: reprint the pocket piece and the card head
-   together. `card_gap` reshapes only the card head and `det_e` both, but
-   the pocket piece carries the `CARD` and `DET` label the head pairs with.
+   −0.05; on these steps the file takes 0.1 to 0.45, refusing a `det_e`
+   whose modelled pull-out is under 1 N or over 5 N). Either change:
+   reprint the pocket piece and the card head together. `card_gap`
+   reshapes only the card head and `det_e` both, but the pocket piece
+   carries the `CARD` and `DET` label the head pairs with.
 3. **The clip (`clip_fit`).** Slide the clip into the rail piece until both
    fingers click. It must go in without force (tight: +0.05) and not rattle
    (loose: −0.05). Pull without pinching: it must not come out. Pinch both
@@ -988,7 +1019,8 @@ the new plate, or reprint it too (review-round-11 verification).
   3 walls) gives about 4 h 11 min for the six and 3 h 13 min for the
   coupon. Jane's experience of that profile in Bambu Studio is slower,
   toward 8 h for the six; Bambu Studio's own estimate is unmeasured here.
-- Fits a 180 × 180 mm bed.
+- Fits a 180 × 180 mm bed. The print plate, as exported, is about
+  112 × 127 mm.
 
 ## Use
 

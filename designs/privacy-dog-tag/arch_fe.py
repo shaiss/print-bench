@@ -80,12 +80,12 @@ How to run
     python3 designs/privacy-dog-tag/arch_fe.py --echo build/tag.echo
     Without --echo it checks the numbers in DESIGN below (the design's echo when
     this file was last updated). With --echo it reads every input (arch count,
-    span, rise, thickness, depth, stem width, modulus, the limits) and every
+    span, rise, thickness, depth, stem width, pitch, modulus, the limits) and every
     claimed number from the echo, which this writes in under a second without
     rendering geometry:
         OPENSCADPATH="$PWD/lib:$PWD" xvfb-run -a openscad -o build/tag.echo \\
             -D 'part="shell"' designs/privacy-dog-tag/privacy-dog-tag.scad
-    The arch pitch (2.6 mm) is not echoed; the ladder uses PITCH below.
+    The ladder stacks the arches at the echoed pitch (PITCH below without --echo).
     The solves are small, so the script asks for single-threaded BLAS unless
     OMP_NUM_THREADS / OPENBLAS_NUM_THREADS / MKL_NUM_THREADS are already set.
 
@@ -93,7 +93,8 @@ Exit codes
     0  every check passed: the design file's door numbers agree with the finite elements
     1  at least one check failed, an unconverged run included
     2  bad input: the echo is missing a door line, a line changed its wording,
-       a value is not a number, or OpenSCAD reported an error
+       a value is not a number, the file cannot be read or decoded as UTF-8,
+       or OpenSCAD reported an error
 
 Needs Python 3 with numpy and scipy. Not run by CI.
 """
@@ -116,14 +117,14 @@ N_EL = 60            # elements per half arch (the design file's coefficients we
 STEP = 0.02          # mm of stem travel per step
 WALL_K = 110.0       # N/mm per pad: the shell wall behind each pad (NOTES.md, "The snap door in numbers": about
                      # 0.02 mm of lean per side at the snap)
-PITCH = 2.6          # mm between arches (arch_pitch in the design file; not echoed)
+PITCH = 2.6          # mm between arches (arch_pitch in the design file): the default for runs without --echo
 LADDER_EL = 30       # elements per half arch in the ladder
 LADDER_STEP = 0.03   # mm per ladder step
 PUSH_OFF = 0.02      # mm the ladder's stem is pushed off its axis (picks the way it tips)
 
 # The design's echo when this file was last updated (span 46, depth 1.8). --echo replaces all of it.
 DESIGN = dict(
-    n=4, l=46.0, h=2.77444, t=0.45, depth=1.8, c=2.75, E=2000.0,
+    n=4, l=46.0, h=2.77444, t=0.45, depth=1.8, c=2.75, pitch=PITCH, E=2000.0,
     f_open=2.00974, flip=3.66031, park=5.16236, s_see=4.3, s_max=5.9, f_close=0.633408,
     pad_lo=-0.0562661, pad_hi=0.0772128, hold_min=0.35, strain_max=2.6, rest_max=2.0,
     lo_by="the hold-open force", hi_by="the mid-snap strain",
@@ -555,9 +556,9 @@ def point_pushed(n, l, h, t, depth, E):
 NUM = r"(-?(?:nan|inf|\d+(?:\.\d+)?(?:e[-+]?\d+)?))"
 ECHO_LINES = (
     ("door", r"\[privacy-dog-tag\] door: ",
-     r"\[privacy-dog-tag\] door: {N} arches, span {N}, rise {N}, t {N}, depth {N}, stem {N}, E {N} \(rise/t {N}\)\. "
+     r"\[privacy-dog-tag\] door: {N} arches, span {N}, rise {N}, t {N}, depth {N}, stem {N}, pitch {N}, E {N} \(rise/t {N}\)\. "
      r"Push to open {N} N; takes over at {N} mm; parks at {N} mm \(digits clear from {N}, hard stop at {N}\); push to close {N} N",
-     ("n", "l", "h", "t", "depth", "c", "E", "Q", "f_open", "flip", "park", "s_see", "s_max", "f_close")),
+     ("n", "l", "h", "t", "depth", "c", "pitch", "E", "Q", "f_open", "flip", "park", "s_see", "s_max", "f_close")),
     ("pad fit", r"\[privacy-dog-tag\] pad fit: ",
      r"\[privacy-dog-tag\] pad fit: works from {N} to {N} mm per side \(limits: hold-open {N} N, strain {N} % mid-snap / {N} % parked; "
      r"loose end set by (the hold-open force|where it parks|the end of the model's fitted range), tight end by (the mid-snap strain|the parked strain|the stop|the end of the model's fitted range)\)\. "
@@ -575,8 +576,8 @@ ECHO_LINES = (
 def read_echo(path):
     """Every FE input and every claimed number from an OpenSCAD .echo file; exits 2 if any is missing."""
     try:
-        text = open(path).read()
-    except OSError as err:
+        text = open(path, encoding="utf-8").read()
+    except (OSError, UnicodeDecodeError) as err:
         sys.stderr.write("arch_fe.py: cannot read %s: %s\n" % (path, err))
         sys.exit(2)
     if re.search(r"^ERROR", text, re.M):
@@ -634,9 +635,9 @@ def fe_half(tag, l, h, t, depth, E, n, c, e=0.0, k=None, bias=0.0):
     return r
 
 
-def fe_ladder(tag, l, h, t, depth, E, n, c, tilt):
+def fe_ladder(tag, l, h, t, depth, E, n, c, tilt, pitch=PITCH):
     t0 = time.time()
-    L = Ladder(l, h, t, depth, E, c, n, tilt=tilt)
+    L = Ladder(l, h, t, depth, E, c, n, pitch=pitch, tilt=tilt)
     rows = L.sweep(-0.1 * h, h * 2.25)
     d, f, kap, th, ok = rows.T
     r = digest(d, f, kap, ok > 0.5, t, h)
@@ -848,13 +849,15 @@ def main():
         print("## The stem tipping (arch_twist)\n")
         print("All %d arches, both halves, on one rigid stem pushed %.2f mm off its axis (pitch %g, %d elements per half, "
               "%.2f mm steps): peak strain up to the park with the stem free to tip and with the tip blocked.\n"
-              % (D['n'], PUSH_OFF, PITCH, LADDER_EL, LADDER_STEP))
+              % (D['n'], PUSH_OFF, D['pitch'], LADDER_EL, LADDER_STEP))
         print("| case | rise | strain mid-snap, free to tip, % | tip blocked, % | ratio | largest tip | arch_twist |")
         print("|---|---|---|---|---|---|---|")
         t_lad = time.time()
         for tag, h in (("line-to-line fit", D['h']), ("tight end (pad_hi %+.4f)" % D['pad_hi'], D['h'] * M.hp(D['pad_hi']))):
-            fr = fe_ladder("ladder, %s, free to tip" % tag, D['l'], h, D['t'], D['depth'], D['E'], D['n'], D['c'], tilt=True)
-            bl = fe_ladder("ladder, %s, tip blocked" % tag, D['l'], h, D['t'], D['depth'], D['E'], D['n'], D['c'], tilt=False)
+            fr = fe_ladder("ladder, %s, free to tip" % tag, D['l'], h, D['t'], D['depth'], D['E'], D['n'], D['c'], tilt=True,
+                           pitch=D['pitch'])
+            bl = fe_ladder("ladder, %s, tip blocked" % tag, D['l'], h, D['t'], D['depth'], D['E'], D['n'], D['c'], tilt=False,
+                           pitch=D['pitch'])
             if usable(fr) and usable(bl) and fr.get('bistable') and bl.get('bistable'):
                 ratio = fr['peak'] / bl['peak']
                 print("| %s | %.4f | %.3f | %.3f | %.3f | %.2f deg | %g |" % (tag, h, fr['peak'], bl['peak'], ratio, math.degrees(fr['tilt']), tw))

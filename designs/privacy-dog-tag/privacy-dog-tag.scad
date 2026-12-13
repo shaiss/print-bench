@@ -51,8 +51,8 @@ tab_label = "ADDRESS";
 card_heading = "I LIVE AT";
 
 /* [What to render] */
-// The assembled preview, one printable part, or one colour body of a part (import a part's colour bodies together as ONE object)
-part = "assembly"; // [assembly, exploded, cutaway, plate, posed, shell, slider, number, address, back, clip, bumper, coupon, shell-teal, shell-white, slider-orange, slider-white, number-white, number-black, number-orange, address-white, address-black, address-orange]
+// assembly: previews the tag assembled, and EXPORTS the print plate (the six rigid parts, flat and apart: split it to objects in the slicer; print-plate is the same). Or one printable part, or one colour body of a part (import a part's colour bodies together as ONE object). plate is a picture of all seven parts, bumper included, not the print plate
+part = "assembly"; // [assembly, print-plate, exploded, cutaway, plate, posed, shell, slider, number, address, back, clip, bumper, coupon, shell-teal, shell-white, slider-orange, slider-white, number-white, number-black, number-orange, address-white, address-black, address-orange]
 // Assembly pose: the door, 0 = closed ... 1 = clicked open
 door_open = 0; // [0:0.05:1]
 // Assembly pose: the address card, 0 = in ... 1 = pulled out
@@ -509,11 +509,13 @@ assert(door_f_open(pad_lo) >= 1,
        str("The snap door would be too soft to click shut (under 1 N to open by the model, at the loose end of the pad fit): raise arch_n or arch_t", "; got ", door_f_open(pad_lo), " N"));
 assert(f_card_out <= 5,
        str("The address card must pull out between two fingers (5 N or less by the model): lower det_e", "; got ", f_card_out, " N"));
+assert(f_card_out >= 1,
+       str("The address card must click into its notches (1 N or more to pull out by the model, the door's own floor): raise det_e", "; got ", f_card_out, " N"));
 assert(100 * 1.5 * finger_t * det_e / pow(finger_l, 2) <= 2.0,
        "The address card's detent fingers would be overstrained: lengthen finger_l or lower det_e");
 
 echo(str("[privacy-dog-tag] door: ", arch_n, " arches, span ", arch_span, ", rise ", arch_rise, ", t ", arch_t, ", depth ", plate_t - mover_gap,
-         ", stem ", stem_c, ", E ", petg_E, " (rise/t ", arch_Q, "). Push to open ", f_open, " N; takes over at ", d_flip, " mm; parks at ",
+         ", stem ", stem_c, ", pitch ", arch_pitch, ", E ", petg_E, " (rise/t ", arch_Q, "). Push to open ", f_open, " N; takes over at ", d_flip, " mm; parks at ",
          door_park(0), " mm (digits clear from ", s_see, ", hard stop at ", s_max, "); push to close ", f_close, " N"));
 echo(str("[privacy-dog-tag] pad fit: works from ", pad_lo, " to ", pad_hi, " mm per side (limits: hold-open ", door_hold_min,
          " N, strain ", 100 * door_strain_max, " % mid-snap / ", 100 * door_rest_max, " % parked; loose end set by ",
@@ -896,6 +898,7 @@ module fused_slider() {
 // ---------------------------------------------------------------------------
 // the digits sit in the band the open door uncovers
 module phone_2d()
+    assert(_has(phone, "0123456789"), "phone must have at least one digit: the door would open on a blank card")
     fit_text(phone, 0, 2 * win_hw - 2.4, yw0 + sill_m, yw0 + sill_m + digit_h, 2 * digit_h, "phone");
 module chevron_2d(w, h, t) polygon([[-w / 2, 0], [0, h], [w / 2, 0], [w / 2 - t * 1.2, 0], [0, h - t * 1.45], [-w / 2 + t * 1.2, 0]]);
 // one half of the hint: a word beside the door's stem and a chevron outside it
@@ -1454,8 +1457,9 @@ module assembly(explode = 0, cut_x = undef) {
     color(c_body) render(convexity = 8) keep() translate([c, 0, -6 * e]) solid("clip");
     translate([0, 0, 1 * e]) color(c_tpu) render(convexity = 8) keep() bumper_solid(on = true);
 }
-// the assembled tag as one-colour geometry with engraved lettering: what an
-// STL export of the assembly gives (product shots, the site's 3D viewer)
+// the assembled tag as one-colour geometry with engraved lettering, part = "posed": a
+// picture the product shots name, never a print (its parts touch, so most of it exports
+// as one welded body; the default export is print_plate())
 module posed() {
     s = rest_open * door_open;
     p = pull * card_out;
@@ -1469,8 +1473,9 @@ module posed() {
     bumper_solid(on = true);
 }
 
-// every printed part lying on the bed the way it prints, side by side. A picture only:
-// the sliceable plate is the 3MF that gate.sh builds from the separate parts (ci.plate)
+// every printed part lying on the bed the way it prints, side by side, bumper included.
+// A picture only: the sliceable plate is print_plate() below (the default export), or the
+// 3MF that gate.sh builds from the separate parts (ci.plate)
 module plate_view() {
     names = ["shell", "slider", "number", "address", "back", "clip", "bumper"];
     cols = [c_body, c_act, c_ink, c_ink, c_body, c_body, c_tpu];
@@ -1479,6 +1484,26 @@ module plate_view() {
     // four in the back row, three centred in front of them
     for (i = [0 : len(names) - 1]) translate([i < 4 ? i * dx : (i - 3.5) * dx, i < 4 ? 0 : -dy, 0])
         color(cols[i]) render(convexity = 8) to_bed(names[i]) printable(names[i]);
+}
+
+// The print plate, and what the file exports by default: the six rigid parts flat on the
+// bed, exactly the gated parts (engraved, one colour), 10 mm apart in two columns of three,
+// so one STL splits in the slicer into six objects (the owner's import of the old default,
+// the posed tag, split into only three, its touching parts welded into one). 10 mm clears
+// a 6 mm mouse ear on each of two facing corners, or a 5 mm brim plus the README's 2 mm.
+// The TPU bumper is its own print job and is not on it. The slider sits at the origin, in
+// the same place as on the coupon, so ci.fusecheck's flexure zones split it here too.
+pp_gap = 10;
+module print_plate() {
+    dx = tag_w + pp_gap;
+    dy = tag_h + pp_gap;
+    cells = [["number", 0, dy], ["slider", 0, 0], ["address", 0, -dy],
+             ["shell", dx, dy], ["back", dx, 0], ["clip", dx, -dy]];
+    // previewed in the body colour, rendered so the engraving reads (the print-plate camera);
+    // exported, the parts exactly as gated
+    for (c = cells) translate([c[1], c[2], 0])
+        if ($preview) color(c_body) render(convexity = 8) to_bed(c[0]) printable(c[0]);
+        else to_bed(c[0]) printable(c[0]);
 }
 
 // ---------------------------------------------------------------------------
@@ -1553,8 +1578,10 @@ module address_in(p) linear_extrude(1) intersection() { translate([0, -p]) addre
 // Dispatcher
 // ---------------------------------------------------------------------------
 module main() {
-    // the assembly previews in colour; exported, it is the engraved one-colour tag
-    if (part == "assembly") { if ($preview) assembly(); else posed(); }
+    // the assembly previews in colour; exported, it is the print plate (the engraved,
+    // one-colour posed tag, a picture, is part = "posed")
+    if (part == "assembly") { if ($preview) assembly(); else print_plate(); }
+    else if (part == "print-plate") print_plate();
     else if (part == "exploded") assembly(9);
     else if (part == "cutaway") assembly(0, cut_x = -4);
     else if (part == "plate") plate_view();

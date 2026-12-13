@@ -13,7 +13,7 @@ from the same solids that are exported, but the colours are a preview, not a
 render of a multi-material print.
 
 - **contact-sheet** — the toolchain's fixed 2×2 (iso / top / front /
-  bottom-iso) of the default render: the assembled tag, door closed, card
+  bottom-iso) of the default preview: the assembled tag, door closed, card
   home. The top view is the tag as a stranger reads it. The bottom-iso
   quadrant shows the back plate, the two collar rails and the latched clip.
   The parts print separately, so this is not the bed-contact check; `plate`,
@@ -44,9 +44,11 @@ render of a multi-material print.
 - **cutaway** — everything left of x = −4 mm removed, on the collar: the
   skin, the slider layer with three arches in section, the two cards, the
   back plate, the collar in its tunnel and the clip behind it.
-- **plate** — all seven parts lying the way they print. Shell, number card
-  and address card are face down, so their lettering is underneath; the
-  slider shows its four arches, the back plate its rails.
+- **plate** — all seven parts lying the way they print (the file's
+  default export is the six rigid ones, 10 mm apart, without the bumper:
+  `print-plate`). Shell, number card and address card are face down, so
+  their lettering is underneath; the slider shows its four arches, the back
+  plate its rails.
 - **slider** — the print-in-place snap door as it comes off the bed: frame,
   four arches drawn in their as-printed (closed, stress-free) shape, the
   stem that ties them, the door bar and its grip pad. This is the part the
@@ -98,3 +100,13 @@ render of a multi-material print.
   lays two perimeters across. Top right is the lower tip of the gusset that
   fills the frame's top corner (the corner itself is just above the
   picture).
+- **print-plate** — the print plate, what the file exports by default
+  (added with the default-export change, after the owner's import split
+  into three bodies only): the six rigid parts flat on the bed and 10 mm
+  apart, in two columns of three. Left, top to bottom: number card, slider,
+  address card; right: shell, back plate, clip. One colour, as the STL
+  carries it. The shell and both cards lie face down, so their lettering is
+  underneath; the engraving that shows is MY NUMBER on the slider's grip
+  pad. The light rectangle in the shell is its number window, open through
+  the part. Each part sits apart from the others; a slicer's Split, To
+  objects gives these six. The TPU bumper is not on it.

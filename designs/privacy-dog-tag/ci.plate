@@ -2,7 +2,9 @@
 # build/privacy-dog-tag-plate.3mf (scripts/plate.sh, gate.sh --check). The six
 # rigid parts print SEPARATELY, flat, and assemble by hand, so the deliverable
 # is the plate (six distinct objects), never the assembled render, which would
-# import as one welded body.
+# import as one welded body. The .scad's default export is the same six, 10 mm
+# apart in one STL (`print-plate` in ci.parts), for a slicer to split; this
+# 3MF carries them already split.
 #
 # Not on the plate: `bumper` (TPU, its own print job) and the coupon. The plate
 # is the one-colour version with engraved lettering; for colour, each part's

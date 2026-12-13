@@ -22,6 +22,11 @@ assert privacy-dog-tag-slider.stl =2
 # The coupon carries the same slider in the same place, plus five loose
 # pieces: tray, pocket slice, card head, rail slice, clip. 6 raw, 7 split.
 assert privacy-dog-tag-coupon.stl =7
+# The print plate (the default export) carries the same slider at the origin,
+# where the flexure zones are, and the five other rigid parts 10 mm or more
+# outside them: 6 raw, 7 split. Five raw (six split) would mean two parts
+# touching, which "Split to objects" in a slicer could not take apart.
+assert privacy-dog-tag-print-plate.stl =7
 # Known-fused control: the same slider with a 6 mm weld across the gap under
 # the door bar. It must stay one body with the zones dropped.
 control fused 1
