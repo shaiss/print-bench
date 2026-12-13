@@ -53,7 +53,7 @@ grew.)
    Each part is a flat print with no supports. The name and both cards'
    lettering lie in the face on the bed, which is the crispest face a printer
    makes and confines the colour changes to the first four layers. The
-   mechanism is its own part, so a door that does not click is a 20-minute
+   mechanism is its own part, so a door that does not click is a 40-minute
    reprint, not a new tag.
 
 2. **The door is a print-in-place bistable slider.** Four pre-curved arches
@@ -84,8 +84,9 @@ grew.)
    mid-snap and 1.3 % while parked open; at the tight end of the pad fit
    (decision 6) 2.6 % and 1.4 %. Closed is the state the tag spends its life
    in, and it is the as-printed shape. The door is not meant to be stored
-   open: PETG creeps (see "Use"). The cap sets the width: 52 mm is as narrow
-   as a tag with 2.9 mm digits can be.
+   open: PETG creeps (see "Use"). The cap sets the width: with 2.9 mm digits the file
+   takes down to 51.2 mm and refuses 51.1, and 52 mm is the round width above
+   that.
 
 5. **The door parks on the arches' own second rest, not on a stop.** The
    digits are clear from 4.3 mm of travel, the arches are sized to park at
@@ -102,10 +103,11 @@ grew.)
    its abutments apart: about 2.1 N per arch at the moment it snaps, so
    roughly 8.5 N on each side wall for an instant and about half that while
    parked open. If the abutments give, the arch behaves as if it had less
-   rise: it parks short, clicks weaker, and past about 0.18 mm per side it
-   stops being bistable at all. So the slider's frame carries a pad on each
+   rise: it parks short, clicks weaker, and past about 0.11 mm per side it
+   stops holding open at all (the model's push to close reaches zero there;
+   the file's guards keep the fit inside −0.056). So the slider's frame carries a pad on each
    side, level with the arches, that bears on the shell wall, and the shell's
-   skin ties the two walls together. The thrust acts 1.7 mm behind the middle
+   skin ties the two walls together. The thrust acts 1.8 mm behind the middle
    of that 1 mm skin, so the walls lean out a little: by hand calculation
    about 0.02 mm per side at the snap and half that parked. That is inside
    the fit's tolerance, and it is counted in the forces to expect ("The snap
@@ -144,12 +146,13 @@ grew.)
    door bar's ends run in the frame with 0.35 mm a side. The first version
    said the stem could not rotate. It can: nothing holds it square but the
    arches, and mid-snap, when they are double-bowed and soft to a twist, it
-   tips about 1.4°, which swings the door bar sideways until its ends touch
-   the frame (0.35 mm over the 19 mm from the bar to the arches, about 1°).
-   That costs strain, not function: the peak strain rises by a factor of
-   1.25 with the stem free to tip, 1.24 with the bar's ends stopping it
-   (a model of all four arches on one rigid stem, in `arch_fe.py`). The file
-   carries the 1.25 (`arch_twist`). The forces and the parking position do
+   would tip about 1.4° if nothing stopped it (about 2° at the tight end of
+   the fit). The door bar's ends stop it first: 0.35 mm over the 19 mm from
+   the bar to the arches is about 1°. That costs strain, not function: with
+   the stem free to tip the peak strain rises by a factor of 1.25 (a model of
+   all four arches on one rigid stem, in `arch_fe.py`, which does not model
+   the bar's ends, so the real factor, with the tip stopped near 1°, is
+   lower). The file carries the 1.25 (`arch_twist`), which errs high. The forces and the parking position do
    not change, and a push off centre cannot wedge the bar. Nothing was added
    to stop the tip: a guide close enough to matter would need a print-in-
    place clearance under 0.1 mm.
@@ -158,7 +161,7 @@ grew.)
    collar lies between two grooved rails on the back plate; a flat clip
    slides in from the side behind the collar, its V-nosed edges in the
    grooves, until two fingers latch. Pulling the tag off the collar loads
-   those edges along 20 mm each, not the latch; pinch both ears to release
+   those edges along about 24 mm each, not the latch; pinch both ears to release
    (one alone does nothing). Chosen because it is two rigid flat prints, has
    no free end to chew, does not jingle, and can be checked by the same
    boolean gates as the rest. What it costs: it fits one collar thickness, it
@@ -212,10 +215,10 @@ grew.)
     so do the address lines.
 
 14. **The digits stand 0.7 mm clear of the window's lower edge (`sill_m`).**
-    They lie 3 mm down a well (1 mm of skin, 2 mm of slider). Seen from
+    They lie 3.2 mm down a well (1 mm of skin, 2.2 mm of slider). Seen from
     below, the window's edge hides their feet; with the first margin of
-    0.4 mm that started 9° off square, which is how a tag lying on a palm is
-    normally looked at. 0.7 mm makes it 15°. It was paid for in digit height
+    0.4 mm that started 8° off square, which is how a tag lying on a palm is
+    normally looked at. 0.7 mm makes it 14°. It was paid for in digit height
     (2.8 mm caps, was 3.1), not in travel: the door's travel sets the arch
     strain and has no slack. From above, the corner of the parked door's grip
     pad is what limits the view, at about 30°.
@@ -275,9 +278,12 @@ grew.)
     or its arches. The tray is keyed: two 1 mm pins in its floor stand in the
     gap above the top arch, so the slider only drops in the right way round.
     No arch reaches them, even mid-snap at the tight end of the fit: the file
-    takes the arch's swing as the finite elements give it, 1.06 times the
-    two-mode estimate, keeps the pins 0.3 mm clear of it, and refuses a tag
-    with less than 1.05 mm there (five arches need a tag 34.9 mm tall). Turned
+    takes the arch's swing as the finite elements give it at the pins (1.06
+    times the two-mode estimate; measured to the round pin's surface, the
+    finite elements leave 0.31 mm or more where 0.3 is designed), keeps the
+    pins 0.3 mm clear of it, and refuses a tag with less than 1.05 mm there
+    (five arches need a tag about 35 mm tall: 34.85 mm at the default digits,
+    more with bigger ones). Turned
     end for end, its door bar lands on them (`fit-tray`, `fit-tray-ctrl`).
     The notches in its rims span where the door parks across the pad-fit
     window (4.70 to 5.69 mm), not the whole 4.3 to 5.9.
@@ -295,7 +301,7 @@ grew.)
     The model was refitted on the printed frame (275 finite-element runs) and
     the window is now derived, not assumed. The arches then needed more span
     for the strain and a little more depth for the hold-open force: 51 mm
-    leaves only +0.046 mm on the tight side once the stem's tip is counted;
+    leaves only +0.045 mm on the tight side once the stem's tip is counted;
     52 mm with a 2.2 mm slider gives −0.056 to +0.077. The cost is 4 mm of
     width, 0.2 mm of thickness and 1.5 g. The same review moved the clip's
     latch slit (it bottomed before the hooks were free), made the clip's
@@ -390,7 +396,7 @@ The last column folds in what neither model has:
 |---|---|---|---|---|---|
 | −0.056 mm (loose end) | 1.73 N | 0.35 N | 4.70 mm | 0.39 mm open | 2.06 % / 1.21 % |
 | 0 | 2.01 N | 0.63 N | 5.16 mm | 0 | 2.31 % / 1.30 % |
-| +0.077 mm (tight end) | 2.33 N | 0.96 N | 5.69 mm | 0.46 mm down, on its stop | 2.60 % / 1.40 % |
+| +0.077 mm (tight end) | 2.33 N | 0.96 N | 5.69 mm | 0.45 mm down, on its stop | 2.60 % / 1.40 % |
 
 The loose end is set by the hold-open force, the tight end by the mid-snap
 strain. With the walls leaning, the loose end holds with 0.25 N and parks at
@@ -400,7 +406,8 @@ strain. With the walls leaning, the loose end holds with 0.25 N and parks at
 The closing force is the soft spot: it is the hold-open force, it is the
 number that falls first when the abutments give, and at the loose end the
 click on the way down will be faint. Two parameters buy a firmer click
-without more strain: a fifth arch (`arch_n`; needs a tag 34.9 mm tall or more), or
+without more strain: a fifth arch (`arch_n`; needs a tag about 35 mm tall, 34.85 mm at the
+default digits), or
 deeper arches (`plate_t`: each 0.2 mm adds a ninth to both forces and 0.2 mm
 to the tag's thickness).
 
@@ -433,14 +440,14 @@ width.
 constant, `f_s = 1486.57·E·I·h/l³`, is about twice the per-arch figure used
 here (about 735 at this Q, with the arch centre held against rotation; an
 arch whose centre is free to rotate switches at a little over half of that).
-It equals twice the single-arch value at rise / t = 10, so one reading is
-that it is the force of a pair. The library takes it from Srivastava et al.
+It equals twice the single-arch value at a rise / t of about 6.7, close to
+this design's 6.2, so one reading is that it is the force of a pair. The library takes it from Srivastava et al.
 (arXiv:2511.06039), who quote it from Palathingal and Ananthasuresh (2017),
 which I have not read, so I cannot say where the factor comes from. What I
 can say: on the arch that paper designs for 17 N (span 70, rise 8.08, t 1,
 width 2.5, E 2400) the library formula gives 17.5 N, the Qiu model just
 under 9 N and a finite-element run 8.0 N. If the constant is per pair,
-`bistable_arch_span_for()` returns a span about 1.28 times too long for a
+`bistable_arch_span_for()` returns a span about 1.26 times too long for a
 single arch. This design does not use the constant and I have not touched
 the library, but the designs that size a switch force from it may be
 clicking at half what they echo.
@@ -448,7 +455,7 @@ clicking at half what they echo.
 Other springs: the address card's detent fingers (1.0 × 1.0 × 6 mm) need
 3.2 N to pull the card and 2.1 N to push it home at 1.25 % strain, and only
 while a bump is climbing out of a notch. The clip's latch fingers are
-cantilevers pinched at their ears, 6 mm past the hooks: about 0.8 N on each
+cantilevers pinched at their ears, about 4 mm past the hooks: about 0.8 N on each
 ear frees a hook, at 1.0 % strain, and meanwhile the finger's tip swings
 1.5 mm, inside a 1.8 mm slit (the file checks both). Each hook locks against
 two lips of 0.25 mm², 0.49 mm² in all, because the V groove runs through the
@@ -487,29 +494,53 @@ sliding the clip out without pinching as the most it could be, not a margin.
 - `ci.plate`: the six rigid parts as six objects in one 3MF.
 - All of the above pass on OpenSCAD 2021.01 (CGAL) and on the Manifold
   kernel CI uses, the latter run locally through `openscad-wasm`.
-- «SWEEP»
+- A parameter sweep of 88 variations, run on the Manifold kernel: size,
+  collar, arch count and depth, walls, corner radius, material stiffness,
+  digit height, every fit value, text, the coupon mark and the curve quality
+  (`$fa` / `$fs`). 61 build all eight parts with no warning, at printcheck
+  100/100 and watertight, and pass the 29 fit checks and the three motion
+  sweeps with their controls. The test slice, the fuse check (its boxes fit
+  only the default size) and the plate were not re-run for each variation.
+  The other 27 are refused by an assert that says what to change: 25 when
+  the first part is built (tag too narrow or too wide for its arches, five
+  arches in a tag too short for them, other digit
+  heights at 52 mm, a softer filament, a fit value past ± 0.15 mm, a detent
+  with no room to flex, and so on), plus an address line that would print
+  under 1.8 mm and a six-character coupon mark, each at its own part.
+  None fails any other way.
 
 What no check here can see: whether the door clicks, where it parks, how the
-card and clip feel, whether the lettering is legible in your filaments. That
-is what the coupon is for.
+card and clip feel. That is what the coupon is for. Nor whether the lettering
+is legible in your filaments and the inks swap cleanly, which the one-colour
+coupon cannot show (Jane, review round 2): the README's colour section asks
+for the first 0.6 mm of the shell and the number card in the real filaments
+before the colour plates.
 
 ## Limits worth knowing
 
-- **Size.** At the default digit height the tag cannot be narrower than
-  52 mm (the arches would be overstrained at the tight end of the fit; the
-  file refuses 51) or much shorter than 33 mm (the collar rails would not
-  fit). The tag must be about 8 mm taller than the collar is wide. Smaller
-  dogs need smaller digits (`digit_h`) first. A wider tag has longer, softer
+- **Size.** At the default digit height the tag cannot be much narrower
+  than 52 mm (the arches would be overstrained at the tight end of the fit;
+  the file takes 51.2 and refuses 51.1) or shorter than about 32.7 mm (the
+  collar rails would not fit). The tag must be about 8 mm taller than the collar is wide. Smaller
+  dogs need smaller digits (`digit_h`) first: 50 mm works with 2.6 mm
+  digits, and 48 mm was refused even at 2.4 mm (the strain limit, which a
+  thicker slider does not move). At 52 mm the file takes 2.8 to 3.1 mm digits
+  as they are; 2.6 to 2.7 need a 2.4 mm slider or a fifth arch to hold open,
+  and 3.2 overstrains the arches. A wider tag has longer, softer
   arches, and the file asks for more of them to keep the door holding open
   at the loose end of the fit: 53 mm works as it is, 54 mm needs
   `plate_t = 2.4`, 56 mm 2.6 and 58 mm 3.0; with a fifth arch (which needs
-  a tag 34.9 mm tall or more: the file says so) 54 mm works at 2.0,
-  58 mm at 2.4 and 62 mm at 3.0. Past
-  that, thicker arches (`arch_t`).
+  a tag about 35 mm tall: 34.85 mm at the default digits, more with bigger
+  ones; the file refuses one too short) 54 mm works at 2.0, 58 mm at 2.4
+  and 62 mm at 3.0. Past that, keep thickening the slider (64 mm takes 3.4
+  with five arches), add a sixth arch on a taller tag (64 mm at 3.0 with
+  six arches and a 40 mm tag), or thicken the arches (`arch_t`: 64 mm at
+  3.0 with five 0.5 mm arches).
 - **A hard knock can open the door, and so can a snag.** The door weighs
   about 0.3 g and the barrier is a few millijoules: a tag dropped on concrete
   top edge first can do it. So can anything that catches the grip pad's
-  lower edge and pulls up with about 2 N (a twig, fence wire). Nothing
+  lower edge and pulls up with about 1.7 N, 1.5 at the loose end of the fit
+  (a twig, fence wire). Nothing
   is lost; the number just shows until someone closes it. Making the closed
   door harder to knock or snag open is backlog item B2 in `PM.md`.
 - **Grit.** The door runs in 0.35 – 0.45 mm gaps and its bay has no drain.
@@ -520,30 +551,56 @@ is what the coupon is for.
   collar the tag slides along it; reprint the back plate and clip.
 - **One-colour prints.** Engraved white-on-white digits read by shadow only.
   Without colour inlays, rub paint or wax crayon into the lettering.
-- **Angle.** Read the number roughly square-on. From more than about 15°
+- **Angle.** Read the number roughly square-on. From more than about 14°
   below, the window's edge starts to hide the feet of the digits; from more
   than about 30° above, the open door's grip pad starts to hide their tops.
 
 ## Print this first
 
-`privacy-dog-tag-coupon.scad` (about 108 × 89 mm, 12 g, one colour, PETG,
+`privacy-dog-tag-coupon.scad` (about 107 × 89 mm, 12 g, one colour, PETG,
 0.2 mm nozzle, 0.1 mm layers). It carries the real snap door, a tray that
 stands in for the shell, the top of the address pocket with the head of the
 address card, and the entry end of the collar rails with the whole clip.
 Everything is cut from the production modules. Tune in this order, one change
-at a time, 0.05 mm per step:
+at a time, 0.05 mm per step.
+
+Before printing anything, measure the real collar's width and thickness and
+set `collar_w` and `collar_t` (the defaults are 25 × 3 mm, assumed, not
+given): the rails and the clip follow them, and a wider collar needs a
+taller tag (`tag_h`; the file refuses one too short and says how tall)
+(Drik, review round 2).
 
 Watch the coupon's first layer go down: each snap arch is a 0.45 mm line on
 the bed. If one skips, lifts or drags, stop, clean and re-level the bed
 before going on; a lifted arch is a spring that clicks wrong or cracks.
 Every piece is engraved underneath with what it was printed with: the tray
-with all four fit values (`PAD`, `CARD`, `DET`, `CLIP`), the pocket piece
-with `CARD` and `DET`, the rail piece and the clip with `CLIP`, and all of
-them, the card head included, with `#` and `coupon_mark`. Set `coupon_mark`
-to 1, 2, 3 ... for each coupon you print, so the pieces of two coupons still
-pair up once they are off the bed. (The fit check `fit-coupon-labels` proves
+with all four fit values (`PAD`, `CARD`, `DET`, `CLIP`), the slider with
+`PAD` (on the back of its door bar, clear of the arches and of the fuse
+check's flexure boxes; the production slider carries no label), the pocket
+piece with `CARD` and `DET`, the rail piece and the clip with `CLIP`, and all
+of them, the card head included, with `#` and `coupon_mark`. The card head
+has room for the mark only; its two values are on the pocket it is printed
+with. Set `coupon_mark` to 1, 2, 3 ... for each coupon you print, so the
+pieces of two coupons still pair up once they are off the bed. Keep it to 3
+characters and the fit values to 0.05 mm steps; that always fits. A wider
+label (`WWWW`, `ROUND2`) would shrink below `min_cap_h`, and the file
+refuses it. (The fit check `fit-coupon-labels` proves
 every label leaves at least 0.55 mm of its piece behind it.)
-Each round is a reprint, so two or three rounds take an evening.
+
+The first coupon is the long print: about 4 h 31 min in PrusaSlicer at the
+settings below (0.2 mm nozzle, 0.1 mm layers; about 1 to 1½ h on a 0.4 mm
+nozzle at 0.2 mm layers, depending on the first layer, which is too coarse
+for the arches). After that, reprint only the
+piece under test: set the new value at the top of `privacy-dog-tag.scad` (or
+in the Customizer, or with `-D` on the coupon wrapper), change `coupon_mark`,
+export `privacy-dog-tag-coupon.scad` again, split it to objects in the slicer
+and delete all but the pieces the step names. At the same settings the
+slider takes about 38 min, the pocket piece and card head 51 min together,
+and the rail piece and clip 1 h 50 min together (the rail piece alone is
+1 h 02 min). The tray is shaped by none of the four knobs: keep the first one.
+Its label then shows the first round's values, so go by each new piece's own
+label. Tune the three steps in one day, then leave the door open overnight
+(step 1) before committing to the colour print.
 
 1. **The door (`pad_squeeze`).** Press the slider into the tray, grip pad up,
    until it sits flat. It only goes in one way: the two pins in the tray's
@@ -551,9 +608,12 @@ Each round is a reprint, so two or three rounds take an evening.
    Let go and look at the upper edge of the wide door bar (not of the raised
    grip pad on it): it must rest somewhere along the notches cut in the
    tray's two rims. The notches span where the door parks across the whole
-   pad-fit window.
+   pad-fit window. Look along the rim, as `previews/coupon-gauge.png`
+   does: the bar's edge should run into the notch, not stop short of it
+   or past it.
    - Springs back, or rests below the notches: +0.05, reprint the slider.
-   - Hard to press in, stiff, or resting above the notches: −0.05.
+   - Hard to press in, stiff, or resting above the notches: −0.05, reprint
+     the slider.
 
    To take the slider out again, close the door and push a pen through the
    two holes in the tray's floor. They sit under the gussets in the frame's
@@ -565,11 +625,14 @@ Each round is a reprint, so two or three rounds take an evening.
    slide freely (tight: `card_gap` +0.05). Then hold the card flat with a
    finger (on the coupon nothing holds it down but you) and tap the piece
    end-on: it must not slide (no click: `det_e` +0.05; a fight to move:
-   −0.05).
+   −0.05). Either change: reprint the pocket piece and the card head
+   together. `card_gap` reshapes only the card head and `det_e` both, but
+   the pocket piece carries the `CARD` and `DET` label the head pairs with.
 3. **The clip (`clip_fit`).** Slide the clip into the rail piece until both
    fingers click. It must go in without force (tight: +0.05) and not rattle
    (loose: −0.05). Pull without pinching: it must not come out. Pinch both
-   ears: it must.
+   ears: it must. Either change: reprint the rail piece and the clip
+   together.
 
 The clip on the coupon is the production part; keep it if it fits. Not on the
 coupon: the back plate's dovetail (`dt_fit`) and the drop-in fit of the two
@@ -586,6 +649,9 @@ reprint it alone with `dt_fit` +0.05.
   runs into the 0.45 mm gaps round the arches and welds the mechanism shut.
   If the first layer will not hold, add mouse ears on the frame's four
   outer corners only.
+- **Textured PEI** for the slider and the coupon, or glue stick on a smooth
+  plate (Jane, review round 2): PETG bonds hard to smooth PEI, and prying
+  the slider off pre-loads or tears the arches it just printed unloaded.
 - **First layer of the slider at the normal line width** (about 0.22 mm),
   not the wider first-layer default ("The snap door in numbers", first
   layer).
@@ -594,11 +660,23 @@ reprint it alone with `dt_fit` +0.05.
   wall line width is off: set it to about 0.22 mm (two lines = the 0.45 mm
   arch) or enable thin-wall detection, and look again.
 - PETG strings on a 0.2 mm nozzle, and the slider is a field of 0.45 mm
-  gaps: tune retraction and travel for clean PETG. A stiff first click that
-  frees up after a few flexes is strings breaking, which is what step 1 of
-  the assembly is for.
-- Seam: Back (or painted away from the grip pad), so it does not stack a
-  ridge on the face a reader touches or a blob on an arch.
+  gaps: tune retraction and travel for clean PETG. A stiff or gritty first
+  flex that frees up after a few is strings breaking, which is what step 1
+  of the assembly is for.
+- Seam: on the slider, painted onto the frame's straight inner walls (the
+  1.55 mm straight run inside each arch bay, between two arch roots, and the
+  side walls below the lowest arch, for the loop round the door bar), with
+  the seam position Aligned or Nearest; never on an arch, whose root and
+  peak are where it bends most, and a seam there is where it would crack.
+  Check in the preview. Sliced in PrusaSlicer 2.7 (review round 2): Rear
+  ("Back" in Bambu Studio and Orca) starts all 108 bay loops on the upper
+  arch's root fillet; Aligned unpainted still puts 59 of 108 there; painted
+  + Aligned puts 99 of 108 on the straight wall, at least 0.32 mm from
+  either end; painted + Rear slides them to the painted strip's top end,
+  where the fillet begins; and the loop round the door bar starts on the
+  lowest arch's root under every setting unless the side walls below it
+  are painted too. Rear is fine for the other parts, where it keeps the
+  ridge off the face a reader touches.
 - Bumper: TPU 95A, its own job, any nozzle.
 - Colour: one plate per base colour (teal: shell, back plate, clip; white:
   both cards; orange: slider), so each plate only changes filament during the

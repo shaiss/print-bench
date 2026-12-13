@@ -22,7 +22,7 @@ to print in, closed (all a stranger sees) and with both things opened:
 Push the bar up, it snaps open and stays; pull the tab, the card comes out to
 a stop and cannot come off:
 
-![The door snapping open, then the address card pulled out](previews/reveal.gif)
+![The door snapping open (slowed down for the eye; the real door snaps), then the address card pulled out](previews/reveal.gif)
 
 It is a flat plate about 52 mm across and 13 mm deep at the back, which on
 a 25 mm collar reads more like a small tracker than a hanging disc: check it
@@ -61,10 +61,19 @@ free), and the "print this first" coupon:
 
 ![Coupon](previews/coupon.png)
 
-The coupon from underneath, where each piece carries its fit values and the
-coupon's mark:
+The coupon from underneath: every piece carries the coupon's mark, and every
+piece but the card head carries its fit values too (the slider `PAD`, the
+pocket `CARD` and `DET`, the rail piece and the clip `CLIP`, the tray all
+four):
 
 ![The coupon's engraved fit values](previews/coupon-underside.png)
+
+The read the coupon asks of you: click the door open in its tray, let go and
+look along the rim. The upper edge of the wide door bar must come to rest
+somewhere along the notch cut in each rim (here, where this file predicts it
+parks):
+
+![The coupon's park gauge: the door bar's edge lines up with the rim notch](previews/coupon-gauge.png)
 
 ## What you get
 
@@ -84,20 +93,42 @@ Assembled it is 52 × 33 mm and 7.2 mm thick (12.9 mm at the two rails, for a
 3 mm collar), and weighs about 15.5 g, 17 g with the bumper.
 
 `privacy-dog-tag-coupon.scad` is the **print-this-first coupon** (about
-108 × 89 mm, 12 g): the real snap door with a tray that stands in for the
+107 × 89 mm, 12 g): the real snap door with a tray that stands in for the
 shell, the click of the address card, and the collar clip with the end of its
 rails. Notches in the tray's rims show where the open door should come to
-rest. Every piece is engraved underneath with the fit values that shape it
-and a mark you set (`coupon_mark`: 1, 2, 3 ...), so the pieces of two coupons
-cannot be mixed up once they are off the bed. Each round takes about half an
-hour, so allow an evening for two or three; it
-tells you whether your printer needs one of the four fit parameters nudged
-before you commit to the colour print. `NOTES.md` has the procedure under
+rest. Every piece is engraved underneath with a mark you set
+(`coupon_mark`: 1, 2, 3 ...), and every piece but the card head with the fit
+values it was printed with (the card head's are on the pocket it pairs with),
+so the pieces of two coupons cannot be mixed up once they are off the bed.
+Watch its first layer go down: each snap arch is one thin line, and if one
+skips, lifts or drags, stop and re-level before going on. It tells you
+whether your printer needs one of the four fit parameters nudged before you
+commit to the colour print.
+
+The whole coupon takes about 4½ hours on the 0.2 mm nozzle at 0.1 mm layers.
+A second round is quicker, because you reprint only the piece you are tuning:
+set the new value at the top of `privacy-dog-tag.scad` (or in the
+Customizer), change `coupon_mark`, export the coupon again, and in the slicer
+split it to objects and delete all but the piece or pair that step tests
+(about 40 minutes for the slider, 50 for the pocket piece and card head, and
+nearly 2 hours for the rail piece and clip). The tray is the same whatever the four tuned values, so keep
+the one you have; its label then shows the first round's values, so read each new
+piece's own label instead. Tune all three steps in a day, then leave the door
+open overnight before you print the tag. `NOTES.md` has the procedure under
 "Print this first".
 
-The printable deliverable is `build/privacy-dog-tag-plate.3mf`: the six rigid
-parts as six separate objects. Never slice the assembled preview; it is one
-welded lump.
+The printable deliverable is a plate of the six rigid parts as six separate
+objects. Set your name, number, address and fit values in
+`privacy-dog-tag.scad`, delete any old `build/privacy-dog-tag-*.stl` (the
+plate reuses STLs it finds there, and an old one could carry an old phone
+number), then run `./scripts/plate.sh privacy-dog-tag` to get
+`build/privacy-dog-tag-plate.3mf` (run it from the repo's root). Without
+the repo's scripts, set `OPENSCADPATH` to the repo's `lib` folder first (the
+slider's arches come from `lib/compliant.scad`, and without it OpenSCAD only
+warns and leaves them out), then export each part with `-D 'part="shell"'`
+and so on (`shell`, `slider`, `number`, `address`, `back`, `clip`) and load
+the six STLs as separate objects. Never
+slice the assembled preview; it is one welded lump.
 
 ## Print settings
 
@@ -115,11 +146,22 @@ welded lump.
 - **Orientation:** as exported. Every part comes out lying the way it prints:
   shell and both cards face down (the lettering is in the bed face, where it
   prints crispest), slider, back plate and clip the other way up.
-- **Elephant-foot compensation:** off. The fitted parts carry their own
-  first-layer relief (`foot`), and compensation would thin the arches.
+- **Elephant-foot compensation:** set it to 0. Many stock profiles ship it
+  on (often 0.1 to 0.2 mm), and on the slider it would shave the 0.45 mm
+  arches where they meet the bed. The fitted parts carry their own
+  first-layer relief (`foot`) instead.
 - **Brim:** none on the slider. A brim (Auto included) runs into the 0.45 mm
   gaps round the arches and welds the door shut. If the first layer will not
-  hold, add mouse ears on the frame's four outer corners only.
+  hold, add mouse ears on the frame's four outer corners only. The no-brim
+  rule is for the slider: the other parts can take a brim if your first
+  layer is marginal, trimmed flush, because the cards, back plate and clip
+  all slide in a fit.
+- **Build plate:** textured PEI for the slider and the coupon (or a thin
+  layer of glue stick on a smooth plate). PETG bonds hard to smooth PEI, and
+  prying the slider off it can bend or tear the arches you just printed.
+  Textured PEI is the safe plate for the other parts too; the lettering
+  printed into the bed face takes its texture and still reads. Smooth PEI
+  prints it crisper, but with PETG it needs the glue.
 - **First layer of the slider:** at the normal line width (about 0.22 mm),
   not a wider first-layer default. The arches' first layer is part of the
   spring, and a wider line strains more.
@@ -129,8 +171,19 @@ welded lump.
   0.22 mm (two lines make the 0.45 mm arch) or enable thin-wall detection,
   and look again.
 - **Stringing and seam:** PETG strings on a 0.2 mm nozzle, and the slider is
-  a field of narrow gaps, so tune retraction for clean PETG. Put the seam at
-  the back (or paint it away from the grip pad).
+  a field of narrow gaps, so tune retraction for clean PETG, and check in
+  the preview that travel moves do not cross the gaps round the arches
+  ("Avoid crossing perimeters" in PrusaSlicer, "Avoid crossing walls" in
+  Bambu Studio and Orca). On the slider,
+  paint the seam onto the frame's straight inner walls: the short straight
+  run inside each arch bay, between two arch roots, and the side walls below
+  the lowest arch (the loop round the door bar). Set the seam position to
+  Aligned or Nearest, then check in the preview that no seam sits on an
+  arch, least of all at its root or its peak: those are where it bends most,
+  and a seam there is where it would crack. Don't use Rear ("Back" in Bambu
+  Studio and Orca) on the slider: it puts every bay's seam on an arch root,
+  and with painting it slides the seam to the painted strip's end, which is
+  where the root begins. Rear is fine for the other parts.
 - **Bed:** all six rigid parts fit a 180 × 180 mm bed with room to spare.
 
 ## Parameters
@@ -145,16 +198,16 @@ grouped in Customizer sections):
 | `address_1` … `address_3` | two lines | The address on the pull-out card; leave a line empty to drop it |
 | `door_label`, `hint_left`, `hint_right`, `tab_label`, `card_heading` | `MY NUMBER`, `SLIDE`, `UP`, `ADDRESS`, `I LIVE AT` | The instructions on the tag, in case you want another language |
 | `text_style` | `deboss` | `deboss` cuts the lettering 0.4 mm deep for one-colour parts; the colour bodies (below) are always flush |
-| `tag_w`, `tag_h` | 52, 33 mm | Size of the rigid body. This is as small as it goes at the default digit size and collar: narrower overstrains the arches, shorter leaves no room for the collar rails. Wider needs a thicker slider (`plate_t`) or a fifth arch; the model says which |
+| `tag_w`, `tag_h` | 52, 33 mm | Size of the rigid body. About as small as it goes at the default digit size and collar (the file takes down to about 51.2 × 32.7 mm): narrower overstrains the arches, shorter leaves no room for the collar rails. Up to 53 mm works as it is; wider needs a thicker slider (`plate_t`: 2.4 at 54 mm, 2.6 at 56, 3.0 at 58) or a fifth arch. The file refuses a width that will not hold open and names both remedies, not how much |
 | `collar_w` | 25 mm | Collar width. The rails sit this far apart; the tag must be about 8 mm taller than the collar is wide |
 | `collar_t` | 3.0 mm | Collar thickness. Sets how far the clip rides behind the tag |
-| `digit_h` | 2.9 mm | Height of the phone digits, and with it how far the door travels. Bigger digits need a bigger tag; the model says how big |
-| `arch_n` | 4 | Number of snap arches: more arches, firmer click. A tag 34.9 mm tall or more has room for five |
+| `digit_h` | 2.9 mm | Height of the phone digits, and with it how far the door travels. At 52 mm the file takes 2.8 to 3.1 as it is. Smaller digits shorten the travel and weaken the door's hold open, so they need a narrower tag (50 mm takes 2.6), a thicker slider or a fifth arch; bigger digits need a bigger tag. The file refuses what will not work and names what to raise |
+| `arch_n` | 4 | Number of snap arches: more arches, firmer click. Five need a tag about 35 mm tall (34.85 mm at the default digits, 35.1 at 3.0 mm, 35.3 at 3.1); the file refuses one too short |
 | `plate_t` | 2.2 mm | Thickness of the slider. The other way to a firmer click: each 0.2 mm makes the arches deeper, adds a ninth to the click and 0.2 mm to the tag |
 | `pad_squeeze` | 0 mm | **Tuning knob 1**: how hard the slider frame bears on the shell beside the arches. Decides how firmly the door clicks and where it parks; the model echoes what your value does and refuses more than ± 0.15 mm |
 | `card_gap`, `det_e` | 0.25, 0.3 mm | **Tuning knobs 2 and 3**: how freely the address card slides, and how hard it clicks |
 | `clip_fit` | 0.2 mm | **Tuning knob 4**: clearance of the collar clip in its rail grooves |
-| `coupon_mark` | "1" | A short mark engraved on every coupon piece beside its fit values. Change it for each coupon you print |
+| `coupon_mark` | "1" | A short mark engraved on every coupon piece beside its fit values. Change it for each coupon you print; up to 3 characters, with the fit values in 0.05 mm steps |
 
 The model refuses combinations that cannot work and says what to change: a
 tag too short for the door or for the collar, lettering that would have to
@@ -186,12 +239,21 @@ cards; orange: slider) and each plate changes filament only during the four
 layers its lettering occupies. One mixed plate would change on almost every
 layer.
 
+The coupon proves the fit, not your colours: it prints in one. Before you
+commit to the four colour plates, print the shell and the number card with
+their colour bodies and stop each after about 0.6 mm (the four lettering
+layers and two more), to see that your inks swap cleanly and read: the
+white name on your teal, the black digits and the orange hint on your
+white. (The door's white label is in the top of its grip pad, so only the
+slider itself shows it.)
+
 One-colour printer? Print each part in its own filament with the default
-`text_style = "deboss"`. The name, the door label and the tab read well
-engraved. The digits and the address are engraved into a white card and read
-by shadow only: rub a dark wax crayon or a little paint into them. Do the
-same to the small SLIDE / UP hint: it is the instruction a stranger needs,
-and on a muddy tag at dusk the big engraved name outlasts it.
+`text_style = "deboss"`. The name and the door label read well engraved.
+The digits and the address are engraved into a white card and read by
+shadow only: rub a dark wax crayon or a little paint into them. Do the same
+to the small SLIDE / UP hint and to ADDRESS on the tab: they are the
+instructions a stranger needs, and on a muddy tag at dusk the big engraved
+name outlasts them.
 
 ## Assembly & use
 
@@ -221,7 +283,8 @@ and on a muddy tag at dusk the big engraved name outlasts it.
 In use: push the orange bar up to read the number, push it back down to cover
 it. Pull the orange tab to read the address, push it home until it clicks.
 Leave the door closed when nobody is reading it: a spring parked in its
-second position for weeks slowly relaxes.
+second position for weeks slowly relaxes. Showed it off to someone? Push it
+back down before you walk away.
 
 ## Honest limits
 
@@ -235,17 +298,28 @@ second position for weeks slowly relaxes.
   pull the address card and 2 N to push it home; about 0.8 N on each ear to
   release the clip. That is a light switch, not a child lock, and the click
   on the way down is the faint one.
-- Read the number roughly square-on. The digits lie 3 mm down a well: from
-  more than about 15° below, the window's edge starts to hide their feet, and
+- Read the number roughly square-on. The digits lie 3.2 mm down a well: from
+  more than about 14° below, the window's edge starts to hide their feet, and
   from more than about 30° above, the open door's grip pad hides their tops.
 - It is an ID tag, **not a leash point**. The clip is sized to survive a
   snagged tag (roughly 100 N by hand calculation, untested) and to let go
   before a collar would.
-- The clip fits one collar thickness. On a thinner collar it works but
-  slides along it; reprint the back plate and clip with your `collar_t`.
-- A hard knock, a scratching paw or a twig that catches the grip pad can
-  snap the door open, and dried mud can jam it until it is rinsed out.
-  Neither loses the tag or the number, but an open door shows the number
-  until someone closes it: look at the tag now and then.
+- It is sized for a 25 × 3 mm collar. Measure your collar's width and
+  thickness before you print anything, and set `collar_w` and `collar_t`
+  (a wider collar needs a taller tag, `tag_h`; the file says how tall).
+  The clip fits one thickness: on a thinner collar it works but slides along
+  it, so reprint the back plate and clip with your `collar_t`.
+- A hard knock, a scratching paw, a twig that catches the grip pad, or a
+  child who finds the click fun can snap the door open. That loses neither
+  the tag nor the number, but an open door shows the number until someone
+  closes it, and a door left open for weeks slowly loses its snap. Check
+  the tag after every park or hedge, not just now and then.
+- The ADDRESS tab is the one part that sticks out, so a blanket, a branch or
+  a fence can catch it and pull the card out to its stop. The card cannot
+  come off, but the address then shows until someone pushes it home, just
+  as an open door shows the number.
+- Dried mud can jam the door and the card. Rinse the tag under the tap and
+  let it dry; don't pick at the slots with a fingernail, because a
+  fingernail is exactly what opens the door.
 - TPU and a 0.2 mm nozzle do not get on; print the bumper with a bigger one,
   or leave it off.

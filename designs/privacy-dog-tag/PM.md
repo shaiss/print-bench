@@ -40,15 +40,20 @@ or address committed to the repo (the defaults are placeholders, and stay so).
 ## v1 — definition of done
 
 - [x] Gate green on both geometry kernels: eight parts 100/100 and
-      test-sliced, 29 fit checks and 6 motion sweeps (their negative controls
+      test-sliced, 29 fit checks and 3 motion sweeps (each with its negative control
       included), the fuse check with its fused control.
 - [ ] Coupon printed; `pad_squeeze`, `card_gap`, `det_e`, `clip_fit` tuned
-      and the values logged in NOTES.md.
+      and logged in NOTES.md with the real collar's width × thickness, the
+      mud-and-dry check and the dusk torch check.
 - [ ] Someone who has never seen the tag reveals the number in under five
       seconds with no hint (N2, N3).
 - [ ] 200 door cycles with no crack, and the door still parks open after a
       night left open.
-- [ ] A week on a real collar: the clip has not walked, nothing has come off.
+- [ ] A week on a real collar: the clip has not walked, nothing has come
+      off, and every time the door was found open or snagged is logged,
+      with roughly how often the dog scratched at the tag (Drik, review
+      round 2: a scratching dog loads the grip pad thousands of times a
+      year).
 - [ ] The owner approves the shape.
 
 ## Product page & shots (art direction)
@@ -77,13 +82,13 @@ and shows the four-colour previews next to them. No AI imagery.
 
 | # | Item | Why this rank | Cost |
 |---|---|---|---|
-| B1 | Print the coupon, tune the four knobs, log a FIELD-TEST: the real collar's width and thickness, the forces felt, where the door parks; then smear the tag with mud, let it dry and check the door and card still work; and rake a phone torch across the closed face at dusk to see whether any digit glints through the door's gaps | nothing has been printed; every force on the page is a prediction, the collar size is assumed, and dirt and glancing light are the two leaks no gate can see (Drik, review round 1) | ~12 g a round, an evening for two or three rounds |
-| B2 | Hold-closed robustness: make the closed door harder to knock or snag open | the closed state is what the tag spends its life in, and a door knocked open shows the number to everyone until someone notices; it needs about 2 N (1.6 at the loose end of the fit) on the grip pad's edge (Drik, review round 1, promoted from B7) | options: shield the pad's lower edge, a detent at closed, or a stiffer door (`plate_t`, a fifth arch); decide after B1's numbers |
+| B1 | Print the coupon, tune the four knobs, log a FIELD-TEST: the real collar's width and thickness, the forces felt, where the door parks; then smear the tag with mud, let it dry and check the door and card still work and whether SLIDE / UP and ADDRESS still read on a one-colour print (if not, file a deeper cut, or a raised hint as Jane suggested in review round 2, as a backlog item); and rake a phone torch across the closed face at dusk to see whether any digit glints through the door's gaps; then put it on a real dog and have a tall person read the number standing, not crouching, and give it to a curious ten-year-old for two minutes to see where the door ends up | nothing has been printed; every force on the page is a prediction, the collar size is assumed, and dirt and glancing light are the two leaks no gate can see (Drik, review round 1); a standing reader looks down past the 30° the grip pad allows, and a click that is fun to press gets played with (Drik, review round 2) | ~12 g and about 4½ h for the first coupon on the 0.2 mm nozzle, then about 40 min to reprint the slider, 50 min for the pocket and card head and nearly 2 h for the rail piece and clip; tune all three steps in a day, then leave the door open overnight |
+| B2 | Hold-closed robustness: make the closed door harder to knock or snag open, and go through the other snag levers: the grip pad, the slider's ends standing proud of the face, and the ADDRESS tab at the bottom edge | the closed state is what the tag spends its life in, and a door knocked open shows the number to everyone until someone notices; it needs about 1.7 N on a print (about 1.5 at the loose end of the fit) on the grip pad's edge (Drik, review round 1, promoted from B7) | options: shield the pad's lower edge, a detent at closed, or a stiffer door (`plate_t`, a fifth arch); decide after B1's numbers; a firmer closed door must stay inside the asserted open-force window (≥ 1 N, ≤ 4 N at the tight end of the pad fit): harder to knock open must not become harder to open (PM triage, review round 2) |
 | B3 | Cycle and creep test of the door (200 cycles, overnight open) | the one failure that would make the tag useless | the coupon from B1 |
 | B4 | Multi-colour 3MF with filaments assigned | saves the per-part import step, which is the fiddliest part of the print | tooling: `plate.sh` has no notion of bodies within an object |
 | B5 | Multi-colour studio shot | the hero would show the product as printed | tooling: `product-shot.sh` renders one mesh, one colour |
 | B6 | Strap-mount variant | the mount the owner liked in the concept round; fits any collar thickness. Demoted (Drik): the clip only moves when the collar is washed or swapped | a derivative: new back plate and a TPU strap |
-| B7 | Small-dog size (tag under 52 mm wide) | the arches need 46 mm of span at this strain | a different arch layout |
+| B7 | Small-dog size (tag under 50 mm wide) | at the default 2.9 mm digits the arches need about 45 mm of span at this strain (51.2 mm passes, 51.1 is refused); 50 mm already works with 2.6 mm digits, and 48 mm is refused even at 2.4 mm | a different arch layout |
 
 ## Open decisions
 
@@ -100,12 +105,15 @@ and shows the four-colour previews next to them. No AI imagery.
 |---|---|---|
 | 2026-12-13 | Concept A chosen: sliding privacy door on a snap arch | owner |
 | 2026-12-13 | Address moved to a pull-tab card in the bottom edge; no flip-up, no phone number on the card | owner's redirect |
-| 2026-12-13 | Mount built as a printed click-on clip, not the ratchet strap | all-rigid, one material, no threading; strap deferred to B3 and flagged to the owner |
+| 2026-12-13 | Mount built as a printed click-on clip, not the ratchet strap | all-rigid, one material, no threading; strap deferred to B3 (now B6) and flagged to the owner |
 | 2026-12-13 | Door parks on the arches' own second rest, no stop | an arch held against a stop stays loaded and creeps |
-| 2026-12-13 | Digits 2.9 mm instead of 3.2 mm, 0.7 mm sill below them | reading angle from below went from about 9° to about 15° |
+| 2026-12-13 | Digits 2.9 mm instead of 3.2 mm, 0.7 mm sill below them | reading angle from below went from about 8° to about 14° (at the 2.2 mm slider) |
 | 2026-12-13 | Colour bodies kept out of `ci.parts`, proven by `fit-ink` instead | a glyph-only body is all thin wall to printcheck |
 | 2026-12-13 | Force limits asserted (door 1 to 4 N, card ≤ 5 N) and hidden / shown checks added to the fit gate (N1, N3, N4) | a non-negotiable should fail the render, not wait for a reviewer |
 | 2026-12-13 | Arch lean (`arch_bias`) set to 0; door model corrected for the stem against a finite-element run (`arch_fe.py`) | the lean cost two thirds of the hold-open force, and the stem alone already makes every arch snap the same way |
 | 2026-12-13 | Coupon tray floor made as thick as the shell's skin; gussets in the frame's top corners with push-out holes under them | the tray should lean like the shell does, and the old push-out hole pushed on the springs |
 | 2026-12-13 | Review round 1: door model refitted in the printed frame, the pad-fit window derived and asserted (± 0.05 mm at least), the stem's tip counted (× 1.25 strain); tag 48 → 52 mm wide, slider 2.0 → 2.2 mm | an independent finite-element check showed the old window's loose end held open with 0.34 N, not 0.5, and the peak strain was 2.7 % at nominal; 52 mm is the narrowest width that meets the strain caps with the window (NOTES, decision 21) |
 | 2026-12-13 | Hold-closed robustness promoted to B2, strap mount demoted to B6 | Drik: the closed door is the daily state; the clip moves a few times a year |
+| 2026-12-13 | Review round 1 triaged: 16 findings landed, 2 queued (address-tab snag → B2, hint depth → B1) | PM triage on f258e68 |
+| 2026-12-13 | Review round 2: two landed items changed on evidence. Coupon times now come from the slicer (4 h 31 min for the first coupon, then only the piece under test), not "half an hour a round". The slider's seam is painted onto the frame's straight walls with Aligned or Nearest, not Back | a slice gave 4 h 31 min, and showed Rear/Back starting all 108 arch-bay loops on an arch root (Jane, round 2) |
+| 2026-12-13 | The coupon is scoped to the fit; a 0.6 mm colour test of the shell and number card comes before the colour plates | the coupon prints in one colour and cannot show the inks (Jane, round 2) |

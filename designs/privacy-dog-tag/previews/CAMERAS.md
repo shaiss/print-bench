@@ -2,7 +2,9 @@
 
 What each `cameras.conf` shot exists to show. A camera is frozen once a
 reviewer has seen its shot: add a line, never reframe one. Review round 1
-saw all eleven below `coupon-underside`, so they are frozen.
+saw every shot above `coupon-underside` and review round 2 saw
+`coupon-underside`, so they are all frozen; `coupon-gauge` was added after
+round 2 and freezes once a reviewer has seen it.
 
 The assembled views are colour previews: every part in the colour it is meant
 to print in, with the lettering laid on in its ink colour. They are drawn
@@ -18,11 +20,17 @@ render of a multi-material print.
 - **hero** — the front, door closed, from slightly below and to the right:
   the name, SLIDE / UP above the orange door, MY NUMBER on it, and the
   ADDRESS tab hanging out of the bottom edge. Everything a passer-by sees.
+  The camera's tilt makes SLIDE and UP look offset, and makes the bar's
+  left end look as if it rides over the frame. Square-on, the two words
+  share one baseline. The bar runs 1.6 mm past each side of the window
+  (`win_lap`) on purpose, so no gap at the ends can show a digit.
 - **on-collar** — the same tag on a 25 mm collar, from the other side: where
   the strap runs behind the tag and how much of the tag hangs below it.
 - **revealed** — door parked open (the digits where SLIDE / UP was covered)
   and the address card pulled to its stop. The camera is close to square-on
-  on purpose: the digits lie 3 mm down a well.
+  on purpose: the digits lie 3.2 mm down a well. The orange step above the
+  bar, between MY and NUMBER, is the foot of the stem that carries the push
+  into the arches, not a flaw in the bar.
 - **collar-mount** — the back, on the collar: the two rails, the clip
   latched behind the strap, its two pinch ears at the right-hand end.
 - **clip-out** — the same view with the clip 60 % of the way out: the
@@ -46,5 +54,14 @@ render of a multi-material print.
   the rails and the whole clip.
 - **coupon-underside** — the coupon from below (added in round 1): the fit
   values and `coupon_mark` engraved in the bed face of every piece, read the
-  right way round. The tray carries all four values, the pocket piece `CARD`
-  and `DET`, the rail piece and the clip `CLIP`, the card head the mark.
+  right way round. The tray carries all four values, the slider `PAD` (on
+  its door bar), the pocket piece `CARD` and `DET`, the rail piece and the
+  clip `CLIP`, the card head the mark alone.
+- **coupon-gauge** — the coupon's park gauge (added in round 2, Jane): the
+  slider dropped into its tray, door parked where the file says it parks
+  (printed exactly, at the default `pad_squeeze`), seen along the right-hand
+  rim. The door bar's top edge (where the orange bar meets the teal gap)
+  runs into the middle of the rim's notch; on a coupon, it must land
+  somewhere along it. The far notch shows on the left rim. The orange band
+  just above the notch is the slider frame's side wall: it sits behind the
+  rim and stands 1 mm taller than it.
