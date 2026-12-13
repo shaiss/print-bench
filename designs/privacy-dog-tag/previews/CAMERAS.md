@@ -63,5 +63,5 @@ render of a multi-material print.
   rim. The door bar's top edge (where the orange bar meets the teal gap)
   runs into the middle of the rim's notch; on a coupon, it must land
   somewhere along it. The far notch shows on the left rim. The orange band
-  just above the notch is the slider frame's side wall: it sits behind the
-  rim and stands 1 mm taller than it.
+  along the rim is the top of the slider frame's side wall: it sits just
+  inside the rim, flush with the rim's top.

@@ -525,7 +525,8 @@ before the colour plates.
   dogs need smaller digits (`digit_h`) first: 50 mm works with 2.6 mm
   digits, and 48 mm was refused even at 2.4 mm (the strain limit, which a
   thicker slider does not move). At 52 mm the file takes 2.8 to 3.1 mm digits
-  as they are; 2.6 needs a 2.4 mm slider (2.7, 2.3) or a fifth arch to hold open,
+  as they are; 2.6 needs a 2.4 mm slider (2.7, 2.3), or a fifth arch on a tag about
+  34.5 mm tall, to hold open,
   and 3.2 overstrains the arches. A wider tag has longer, softer
   arches, and the file asks for more of them to keep the door holding open
   at the loose end of the fit: 53 mm works as it is, 54 mm needs
@@ -582,7 +583,7 @@ of them, the card head included, with `#` and `coupon_mark`. The card head
 has room for the mark only; its two values are on the pocket it is printed
 with. Set `coupon_mark` to 1, 2, 3 ... for each coupon you print, so the
 pieces of two coupons still pair up once they are off the bed. Keep it to 3
-characters and the fit values to 0.05 mm steps; that always fits. A wider
+letters or digits and the fit values to 0.05 mm steps; that always fits. A wider
 label (`WWWW`, `ROUND2`) would shrink below `min_cap_h`, and the file
 refuses it. (The fit check `fit-coupon-labels` proves
 every label leaves at least 0.55 mm of its piece behind it.)
@@ -664,7 +665,7 @@ reprint it alone with `dt_fit` +0.05.
   flex that frees up after a few is strings breaking, which is what step 1
   of the assembly is for.
 - Seam: on the slider, painted onto the frame's straight inner walls (the
-  1.55 mm straight run inside each arch bay, between two arch roots, and the
+  1.35 mm of straight wall inside each arch bay, between two arch roots, and the
   side walls below the lowest arch, for the loop round the door bar), with
   the seam position Aligned or Nearest; never on an arch, whose root and
   peak are where it bends most, and a seam there is where it would crack.

@@ -125,7 +125,7 @@ clip_fit = 0.2;
 z_fit = 0.2;
 // mm - first-layer relief: bed-face edges of every fitted part step in by this (0 = off)
 foot = 0.2;
-// text - a short mark engraved on every piece of the coupon beside the fit values it was printed with: change it for each coupon you print (1, 2, 3 ...) so two printed with the same values can still be told apart. Up to 3 characters, with fit values in 0.05 mm steps; longer labels are refused
+// text - a short mark engraved on every piece of the coupon beside the fit values it was printed with: change it for each coupon you print (1, 2, 3 ...) so two printed with the same values can still be told apart. Up to 3 letters or digits always fits with the fit values in 0.05 mm steps; a label too wide to engrave at min_cap_h is refused
 coupon_mark = "1";
 
 /* [Stack] */
@@ -619,7 +619,7 @@ function fit_cap(s, w, h, cap_max) = let (fz = fit_or_x(s, w, h, cap_max)) fz[0]
 module cap_check(cap, what, s)
     assert(cap >= min_cap_h - eps,
            str(what == "coupon label"
-                   ? "A coupon label would be auto-shrunk below min_cap_h: keep coupon_mark to 3 characters and the fit values to two decimals (0.05 mm steps)"
+                   ? "A coupon label would be auto-shrunk below min_cap_h: keep coupon_mark to 3 letters or digits and the fit values to two decimals (0.05 mm steps)"
                    : "Lettering may not be auto-shrunk below min_cap_h: shorten the text or make the tag bigger",
                " (", what, " \"", s, "\" would be ", cap, " mm tall)"));
 
