@@ -133,12 +133,15 @@ The values are engraved 0.4 mm into the bed face, so if they come out
 shallow or fuzzy, the first layer is squashed too flat: raise the nozzle a
 touch for the first layer (its Z offset, or Live Adjust Z on a Prusa), or
 recalibrate the flow if every layer looks over-full, then print the whole
-coupon again before you trust any fit. Filled-in values are the same squash,
-not gap fill: in a PrusaSlicer 2.7.2 slice no line, gap fill included, runs
-into these grooves, and its gap fill goes into the plastic between them, so
-leave gap fill on (turned off, it thins the walls between the letters
-instead). In another slicer, zoom its preview on a value and check that
-every groove is open before you print. Do not reach for elephant-foot
+coupon again before you trust any fit. In PrusaSlicer 2.7.2, filled-in
+values are the same squash, not gap fill: in a slice no line's path, gap
+fill included, runs into these grooves. Under Arachne it lays no gap fill
+at all, and under Classic its gap fill goes into the plastic around and
+between them, where turning it off only thins the walls between the
+letters, so leave it on. In another slicer, zoom its preview on a value
+first: if a line runs into a groove, that is the slicer, not your first
+layer, so turn its gap fill off for the coupon and the cards and look
+again. Do not reach for elephant-foot
 compensation: set it to 0, as Print settings says (many profiles ship it
 on), since it would shave the arches. The coupon tells you whether your
 printer needs one of the four fit parameters nudged before you commit to
@@ -211,10 +214,12 @@ slice the assembled preview; it is one welded lump.
   the start, not only when the first layer is marginal: a thin, wide PETG
   card can curl at its corners a few layers up even after a good first
   layer, and that lifts the lettering printed in its bed face. Snap the ears
-  off and trim flush. On the coupon, give the pocket piece and the card
-  head the same ears from the start: they are cut from the two cards, 1.0
-  mm thick at the bed, and the values engraved in that face are the
-  measurement. The coupon's slider follows the slider's rule above.
+  off and trim flush. On the coupon, give the tray, the pocket piece and
+  the card head the same ears from the start: the values you tune by are
+  engraved in the bed faces of the tray and the pocket piece, and the
+  pocket piece and card head are cut from the two cards, 1.0 mm thick at
+  the bed, so a curled corner there also spoils the card's fit. The
+  coupon's slider follows the slider's rule above.
 - **Build plate:** textured PEI for the slider and the coupon (or a thin
   layer of glue stick on a smooth plate). PETG bonds hard to smooth PEI, and
   prying the slider off it can bend or tear the arches you just printed.
@@ -371,12 +376,13 @@ compensation.
    pocket's open end at the tag's bottom edge. It fits the shell any way
    round, but only that way puts the digits behind the window; if the
    address card will not lie flat in the next step, take the number card
-   out and turn it.
+   out (open the door and press it out through the window with a toothpick)
+   and turn it.
 4. Lay the **address card** into the pocket on the number card's back,
    lettering down (toward the number card, the way it came off the bed), tab
    pointing out of the bottom edge. Nothing stops it going in lettering up,
-   so before you close the back, check from the front that the tab shows
-   orange (ADDRESS on a one-colour print).
+   so before you close the back, check that its blank face is the one
+   looking at you.
 5. Slide the **back plate** (the teal part with the two rails on it; the
    shell is the one with the name) up into the shell from the bottom edge
    until both pawls click. To open the tag again, press both latch teeth in

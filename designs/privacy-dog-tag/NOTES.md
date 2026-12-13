@@ -582,15 +582,17 @@ on a Prusa), or recalibrate the flow if every layer looks over-full, then
 print the whole coupon again before trusting any fit (Jane, review round
 7); never reach for elephant-foot compensation here, which would thin the
 arches (decision 15). Gap fill is not a second cause (Jane, review round 9,
-landed as measured): in a PrusaSlicer 2.7.2 slice at the page's settings,
-Arachne and Classic both, gap fill on and off, no line of any type enters
-an engraved groove on layers 1 to 4 of the coupon, the number card or the
-address card. The grooves stay 97 to 99.6 % open in the line model, the
-deepest line edge reaching 0.012 mm in under Classic and about 0.05 mm
-under Arachne. Arachne lays no gap fill at all; Classic's goes into the
-plastic between strokes, so turning it off leaves the grooves as they were
-and roughly doubles the unfilled area in the walls between them. Bambu
-Studio and Orca are unmeasured.
+landed as measured): in a PrusaSlicer 2.7.2 slice (Arachne at 0.22 mm;
+Classic at 0.22 mm walls over its 0.20 mm default first layer, and on the
+two cards again at the page's 0.24 mm fallback), gap fill on and off, no
+line's path of any type enters an engraved groove on layers 1 to 4 of the
+coupon, the number card or the address card. The grooves stay 97 to 99.7 %
+open in the line model, the deepest line edge reaching 0.012 mm in under
+Classic and about 0.05 mm under Arachne. Arachne lays no gap fill at all;
+Classic's goes into the plastic around and between the strokes (a quarter
+to a third of it between them), never into a groove, so turning it off
+leaves the grooves as they were and roughly doubles the unfilled area in
+the walls between them. Bambu Studio and Orca are unmeasured.
 Print the coupon and the six rigid parts on the same printer, nozzle and
 flow calibration (flow ratio, or extrusion multiplier in PrusaSlicer), in
 the same brand of PETG for every colour, dried before the coupon and kept
@@ -682,23 +684,28 @@ reprint it alone with `dt_fit` +0.05.
 - **Mouse ears on both cards from the start** (Jane, review round 4): a
   thin, wide PETG card can curl at its corners a few layers up even after a
   good first layer, lifting the lettering in its bed face. Four corners on
-  each card, snapped off and trimmed flush (both cards slide in a fit). The
-  coupon's pocket piece (48.5 × 17 mm) and card head (46.2 × 15.5 mm) get
-  them too, from the start: they are cut from the two cards, 1.0 mm thick
-  at the bed over almost all their plan, with their values engraved in that
-  face (Jane, review round 9). The coupon's other pieces are not sheets:
-  the tray is a 1.0 mm floor boxed by a 3.2 mm rim, the clip a 1.8 mm plate
-  like the production clip, and the slider keeps its no-brim rule.
+  each card, snapped off and trimmed flush (both cards slide in a fit). On
+  the coupon the tray, the pocket piece (48.5 × 17 mm) and the card head
+  (46.2 × 15.5 mm) get them too, from the start (Jane, review round 9): the
+  tray carries all four values in its bed face and the pocket piece `CARD`
+  and `DET`, and the pocket piece and card head are cut from the two cards,
+  1.0 mm thick at the bed over almost all their plan, so a curled corner
+  there also spoils the card's fit. The tray is less prone to curl, a 1.0
+  mm floor boxed by a 3.2 mm rim, but its label is a reading. The clip is a
+  flat 1.8 mm plate, about six times as stiff as a 1.0 mm card, like the
+  production clip; the rail piece is a 1.6 mm plate stiffened by its rails;
+  the slider keeps its no-brim rule.
 - **Textured PEI** for the slider and the coupon, or glue stick on a smooth
   plate (Jane, review round 2): PETG bonds hard to smooth PEI, and prying
   the slider off pre-loads or tears the arches it just printed unloaded.
   To take it off: cool the plate to room temperature and flex the sheet;
   if a blade is needed, go in flat from the grip-pad end (Jane, review
   round 9, landed as measured). The whole slider is on the bed: its first
-  layer is about 441 mm² in 9 islands, of which the door bar and stem hold
-  about 257 mm² and the frame ring about 104 mm², joined only through the
-  four arches (about 86 mm²). So a blade under the frame alone, as the
-  review suggested for the side wall, pulls the door through the arches.
+  layer is about 441 mm², one piece with eight openings, of which the door
+  bar and stem hold about 257 mm² and the frame ring about 104 mm², joined
+  only through the four arches (about 86 mm²). So a blade under the frame
+  alone, as the review suggested for the side wall, pulls the door through
+  the arches.
   At the grip-pad end the frame's end wall and the door bar lie side by
   side, 0.45 mm apart, and the nearest arch apex is about 13 mm in, so a
   flat blade there lifts both before it reaches a spring. The sides are
