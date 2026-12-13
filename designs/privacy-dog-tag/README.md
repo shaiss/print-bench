@@ -193,26 +193,29 @@ slice the assembled preview; it is one welded lump.
   Textured PEI is the safe plate for the other parts too; the lettering
   printed into the bed face takes its texture and still reads. Smooth PEI
   prints it crisper, but with PETG it needs the glue.
-- **First layer of the slider:** at the normal line width (about 0.22 mm),
-  not a wider first-layer default. The arches' first layer is part of the
-  spring, and a wider line strains more.
+- **First layer of the slider:** at the same line width as its walls (about
+  0.22 mm, or 0.24 mm on the Classic fallback below), not a wider
+  first-layer default. The arches' first layer is part of the spring, and a
+  wider line strains more.
 - **Check in the slicer preview:** each snap arch must be two continuous
   perimeters from end to end, with no gap fill and no missing segment. The
-  setting that decides it is the wall generator ("Wall generator" under
-  Quality in Bambu Studio and Orca, in Advanced mode; "Perimeter generator"
-  under Layers and perimeters in PrusaSlicer). Use Arachne, with the wall
-  line width at about 0.22 mm (two lines make the 0.45 mm arch): in
-  PrusaSlicer 2.7 that lays every arch as two clean lines. Classic at that
-  width runs a thin line of gap fill down the middle of every arch, and
-  thin-wall detection does not change either result. If your slicer's
-  Arachne still shows gap fill or a single line, switch to Classic with the
-  wall and first-layer line widths both at about 0.24 mm, which in
-  PrusaSlicer also gives two clean lines, and look again. The arches are
-  the thin curves in this close-up of their
-  roots, a model render seen from straight above (not a slicer preview); the
-  wide band on the right is the frame's 1.0 mm side wall (the thin step on
-  its right edge is a 0.2 mm anchor pad), so each arch is under half the
-  wall's width:
+  setting that decides it first is the wall generator ("Wall generator"
+  under Quality in Bambu Studio and Orca, "Perimeter generator" under
+  Layers and perimeters in PrusaSlicer; if it is not listed, switch the
+  slicer to its Advanced or Expert mode). Use Arachne, with the wall line
+  widths at about 0.22 mm (two lines make the 0.45 mm arch), and leave
+  thin-wall detection off. In PrusaSlicer 2.7 that lays every arch as two
+  clean lines, where Classic at 0.22 mm runs a thin line of gap fill down
+  the middle of every arch. If your slicer's Arachne still shows gap fill or
+  a single line, switch to Classic and set the outer wall, inner wall and
+  first-layer line widths all to 0.24 or 0.25 mm, not 0.23 (in PrusaSlicer:
+  the external perimeters, perimeters and first layer extrusion widths),
+  which in PrusaSlicer also gives two clean lines; raising only one of the
+  two wall widths leaves the gap fill. Then look again. The arches are the
+  thin curves in this close-up of their roots, a model render seen from
+  straight above (not a slicer preview); the wide band on the right is the
+  frame's 1.0 mm side wall (the thin step on its right edge is a 0.2 mm
+  anchor pad), so each arch is under half the wall's width:
   ![Close-up from straight above of the slider's arch roots: four 0.45 mm arches meet the 1.0 mm frame wall through small root fillets](previews/arch-root.png)
 - **Stringing and seam:** PETG strings on a 0.2 mm nozzle, and the slider is
   a field of narrow gaps, so dry the PETG first (4 to 6 hours at 60 to 65 °C: a damp spool
@@ -384,4 +387,5 @@ back down before you walk away.
   0.2 mm nozzle is also prone to clogging: dry the spool first and expect a
   slow print. TPU and a 0.2 mm nozzle do not get on; print the bumper with a
   bigger one, or leave it off. The tag works without it, but its lip is what
-  keeps a tag lying face down off the grip pad.
+  keeps a tag lying face down off the grip pad (a paw or a twig still
+  reaches it).

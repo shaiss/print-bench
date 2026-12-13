@@ -572,8 +572,8 @@ given): the rails and the clip follow them, and a wider collar needs a
 taller tag (`tag_h`; the file refuses one too short and says how tall)
 (Drik, review round 2).
 
-Watch the coupon's first layer go down: each snap arch is a 0.45 mm line on
-the bed. If one skips, lifts or drags, stop, clean and re-level the bed
+Watch the coupon's first layer go down: each snap arch is a 0.45 mm strip,
+two lines wide, on the bed. If one skips, lifts or drags, stop, clean and re-level the bed
 before going on; a lifted arch is a spring that clicks wrong or cracks.
 Every piece is engraved underneath with what it was printed with: the tray
 with all four fit values (`PAD`, `CARD`, `DET`, `CLIP`), the slider with
@@ -662,26 +662,33 @@ reprint it alone with `dt_fit` +0.05.
 - **Textured PEI** for the slider and the coupon, or glue stick on a smooth
   plate (Jane, review round 2): PETG bonds hard to smooth PEI, and prying
   the slider off pre-loads or tears the arches it just printed unloaded.
-- **First layer of the slider at the normal line width** (about 0.22 mm),
-  not the wider first-layer default ("The snap door in numbers", first
-  layer).
+- **First layer of the slider at the same line width as its walls** (about
+  0.22 mm; 0.24 mm on the Classic fallback below), not a wider first-layer
+  default ("The snap door in numbers", first layer).
 - In the slicer preview each snap arch must be two unbroken perimeters end to
-  end, with no gap fill. The wall generator decides it (review round 6).
-  Measured on a PrusaSlicer 2.7.2 slice of the slider (its default
-  settings, 0.2 mm nozzle, 0.1 mm layers, 0.22 mm walls, 18 arch layers):
-  Arachne lays two continuous outer perimeters along every arch on every
-  layer, about 0.24 mm wide, with no gap fill; Classic lays the same two
-  lines at 0.22 mm plus a 0.05 to 0.11 mm gap-fill line down the middle of
-  every arch on every layer (about 145 mm a layer in some 35 short paths, so
-  roughly 1,300 starts and stops on the springs over the wall's 18 layers).
-  Classic comes out clean only with the wall and first-layer line widths both
-  raised to 0.24 mm (at 0.24 mm walls with the default 0.20 mm first layer,
-  the first layer keeps its gap fill). Thin-wall detection changes nothing:
-  Classic gives the same gap fill with it on or off, and Arachne ignores it.
-  Jane's round-6 review suggested Classic first, since Bambu Studio and Orca
-  can merge two lines into one under Arachne; that is untested in either
-  slicer here, so the page puts Arachne first, Classic at 0.24 mm as the
-  fallback, and leaves the preview as the judge.
+  end, with no gap fill. The wall generator decides it first, and under
+  Classic the line widths (review round 6). Measured on a PrusaSlicer 2.7.2
+  slice of the slider (its default settings, 0.2 mm nozzle, 0.1 mm layers,
+  0.22 mm walls, 18 arch layers): Arachne lays two continuous outer
+  perimeters along every arch on every layer, about 0.24 mm wide, with no
+  gap fill. Classic lays the same two lines at 0.22 mm (0.20 mm on the
+  first layer) plus a 0.05 to 0.11 mm gap-fill line down the middle of
+  every arch on every layer: about 145 mm a layer in some 35 short paths,
+  so roughly 1,300 starts and stops on the springs over the wall's 18
+  layers. Classic comes out clean only with both wall widths (external
+  perimeters and perimeters) and the first layer at 0.24 or 0.25 mm: at
+  0.23 mm the gap fill stays on every layer, raising only one of the two
+  wall widths leaves it on 17 of 18 layers, and 0.24 mm walls over a 0.20
+  or 0.22 mm first layer leave it on the first layer. Thin-wall detection
+  does not help: Classic gives the same gap fill along the arches with it
+  on or off (on, it also adds about 16 short dabs a layer at the arch roots,
+  just inside the frame and stem), and Arachne ignores it. Jane's round-6
+  review suggested Classic first, with 0.22 mm walls, since Bambu Studio and
+  Orca can merge two lines into one under Arachne, and the PM triage ruled
+  it so; Classic at 0.22 mm is the gap-fill case measured above, and the
+  merging is untested in either slicer here, so the page puts Arachne
+  first, Classic at 0.24 or 0.25 mm as the fallback, and leaves the preview
+  as the judge, for the next triage to confirm.
 - PETG strings on a 0.2 mm nozzle, and the slider is a field of 0.45 mm
   gaps: dry the PETG first (4 to 6 h at 60 to 65 °C; a damp spool strings
   however retraction is tuned), then tune retraction and travel. A stiff or gritty first
