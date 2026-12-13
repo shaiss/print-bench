@@ -586,10 +586,10 @@ Print the coupon and the six rigid parts on the same printer, nozzle and
 flow calibration (flow ratio, or extrusion multiplier in PrusaSlicer), in
 the same brand of PETG for every colour, dried before the coupon and kept
 dry until the parts are done: if any of that changes in between, print the
-whole coupon again, tray included, since the tray stands in for a shell
-printed as things were (Jane, review round 7). The TPU bumper, on its
-larger nozzle, goes before the coupon or after the six parts, so the
-0.2 mm nozzle stays in from the coupon to the last part.
+whole coupon again, tray included, since the tray stands in for the shell
+and has to be printed as the shell will be (Jane, review round 7). The TPU
+bumper, on a nozzle larger than 0.2 mm, goes before the coupon or after the
+six parts, so the 0.2 mm nozzle stays in from the coupon to the last part.
 Every piece is engraved underneath with what it was printed with: the tray
 with all four fit values (`PAD`, `CARD`, `DET`, `CLIP`), the slider with
 `PAD` (on the back of its door bar, clear of the arches and of the fuse

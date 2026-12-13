@@ -306,7 +306,7 @@ layers its lettering occupies. One mixed plate would change on almost every
 layer.
 
 The coupon proves the fit, not your colours: it prints in one. Before you
-commit to the four colour plates, print the shell and the number card with
+commit to the colour plates, print the shell and the number card with
 their colour bodies and stop each after about 0.6 mm (the four lettering
 layers and two more), to see that your inks swap cleanly and read: the
 white name on your teal, the black digits and the orange hint on your
