@@ -198,7 +198,7 @@ grouped in Customizer sections):
 | `address_1` … `address_3` | two lines | The address on the pull-out card; leave a line empty to drop it |
 | `door_label`, `hint_left`, `hint_right`, `tab_label`, `card_heading` | `MY NUMBER`, `SLIDE`, `UP`, `ADDRESS`, `I LIVE AT` | The instructions on the tag, in case you want another language |
 | `text_style` | `deboss` | `deboss` cuts the lettering 0.4 mm deep for one-colour parts; the colour bodies (below) are always flush |
-| `tag_w`, `tag_h` | 52, 33 mm | Size of the rigid body. About as small as it goes at the default digit size and collar (the file takes down to about 51.2 × 32.7 mm): narrower overstrains the arches, shorter leaves no room for the collar rails. Up to 53 mm works as it is; wider needs a thicker slider (`plate_t`: 2.4 at 54 mm, 2.6 at 56, 3.0 at 58) or a fifth arch. The file refuses a width that will not hold open and names both remedies, not how much |
+| `tag_w`, `tag_h` | 52, 33 mm | Size of the rigid body. At the default digit size and collar the file takes down to about 51.2 × 32.7 mm: narrower overstrains the arches, shorter leaves no room for the collar rails. Up to 53 mm works as it is; wider needs a thicker slider (`plate_t`: 2.3 at 54 mm, 2.6 at 56, 2.9 at 58) or a fifth arch. The file refuses a width that will not hold open and names both remedies, not how much |
 | `collar_w` | 25 mm | Collar width. The rails sit this far apart; the tag must be about 8 mm taller than the collar is wide |
 | `collar_t` | 3.0 mm | Collar thickness. Sets how far the clip rides behind the tag |
 | `digit_h` | 2.9 mm | Height of the phone digits, and with it how far the door travels. At 52 mm the file takes 2.8 to 3.1 as it is. Smaller digits shorten the travel and weaken the door's hold open, so they need a narrower tag (50 mm takes 2.6), a thicker slider or a fifth arch; bigger digits need a bigger tag. The file refuses what will not work and names what to raise |
@@ -207,7 +207,7 @@ grouped in Customizer sections):
 | `pad_squeeze` | 0 mm | **Tuning knob 1**: how hard the slider frame bears on the shell beside the arches. Decides how firmly the door clicks and where it parks; the model echoes what your value does and refuses more than ± 0.15 mm |
 | `card_gap`, `det_e` | 0.25, 0.3 mm | **Tuning knobs 2 and 3**: how freely the address card slides, and how hard it clicks |
 | `clip_fit` | 0.2 mm | **Tuning knob 4**: clearance of the collar clip in its rail grooves |
-| `coupon_mark` | "1" | A short mark engraved on every coupon piece beside its fit values. Change it for each coupon you print; up to 3 characters, with the fit values in 0.05 mm steps |
+| `coupon_mark` | "1" | A short mark engraved on every coupon piece beside its fit values. Change it for each coupon you print. 3 characters with the fit values in 0.05 mm steps always fit; the limit is the label's printed width, and the file refuses one too wide |
 
 The model refuses combinations that cannot work and says what to change: a
 tag too short for the door or for the collar, lettering that would have to

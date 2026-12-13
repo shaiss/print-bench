@@ -525,13 +525,13 @@ before the colour plates.
   dogs need smaller digits (`digit_h`) first: 50 mm works with 2.6 mm
   digits, and 48 mm was refused even at 2.4 mm (the strain limit, which a
   thicker slider does not move). At 52 mm the file takes 2.8 to 3.1 mm digits
-  as they are; 2.6 to 2.7 need a 2.4 mm slider or a fifth arch to hold open,
+  as they are; 2.6 needs a 2.4 mm slider (2.7, 2.3) or a fifth arch to hold open,
   and 3.2 overstrains the arches. A wider tag has longer, softer
   arches, and the file asks for more of them to keep the door holding open
   at the loose end of the fit: 53 mm works as it is, 54 mm needs
-  `plate_t = 2.4`, 56 mm 2.6 and 58 mm 3.0; with a fifth arch (which needs
-  a tag about 35 mm tall: 34.85 mm at the default digits, more with bigger
-  ones; the file refuses one too short) 54 mm works at 2.0, 58 mm at 2.4
+  `plate_t = 2.3`, 56 mm 2.6 and 58 mm 2.9; with a fifth arch (which needs
+  a tag about 35 mm tall: 34.85 mm at the default size, a little more with
+  bigger digits or a wider tag; the file refuses one too short) 54 mm works at 2.0, 58 mm at 2.4
   and 62 mm at 3.0. Past that, keep thickening the slider (64 mm takes 3.4
   with five arches), add a sixth arch on a taller tag (64 mm at 3.0 with
   six arches and a 40 mm tag), or thicken the arches (`arch_t`: 64 mm at
