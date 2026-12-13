@@ -23,6 +23,10 @@ fit-door-over   interferes
 # end, its door bar lands on the pins.
 fit-tray        empty
 fit-tray-ctrl   interferes
+# every coupon label leaves 0.55 mm or more of its piece behind it; run right
+# through the piece, the control must come out the other side
+fit-coupon-labels       empty
+fit-coupon-labels-ctrl  interferes
 # What must NOT come apart (each of these is a retention feature, so the
 # "interference" is the design working):
 #   fit-captive     the address card pulled 1 mm past its stops (rendered

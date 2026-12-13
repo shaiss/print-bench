@@ -16,7 +16,7 @@ number at a glance, does it with one finger, and feels it click.**
 | N1 | Closed, the tag shows the name and nothing else | no part of a digit shows in the window, also where the door settles shut at the loose end of the fit; no part of an address line is outside the body (`fit-number-hidden`, `fit-number-hidden-loose`, `fit-address-hidden`) | owner: "I like the privacy idea" | never |
 | N2 | How to open it is written on the tag | every instruction ≥ 1.8 mm cap height (`min_cap_h`, asserted per line) | owner: "it also needs to be obvious should someone need to open it" | owner accepts a symbol instead of words |
 | N3 | Opening is not hard, and opening shows all of it | door ≤ 4 N at the tight end of the pad fit, card ≤ 5 N by the model (asserted; defaults 2.0 N and 3.2 N); every digit and every address line fully uncovered (`fit-number-shown`, `fit-address-shown`) | owner: "It should also not be hard" | a field test shows the model is off by more than 2× |
-| N4 | The reveal is mechanical and it clicks | across a pad-fit window of at least ± 0.05 mm the door is bistable, needs ≥ 1 N to open, holds open with ≥ 0.35 N and parks on its own second rest with the digits clear (all asserted); card has a detent at each end | owner: "something mechanical that reveals it" | never |
+| N4 | The reveal is mechanical and it clicks | across a pad-fit window of at least ± 0.05 mm the door is bistable, needs ≥ 1 N to open, holds open with ≥ 0.35 N (rigid-wall model) and parks on its own second rest with the digits clear (all asserted); card has a detent at each end | owner: "something mechanical that reveals it" | never |
 | N5 | Phone number behind the door at the top; address on a pull-tab card that slides into the bottom edge; no phone number on the card | — | owner's redirect ("forget the latch … pull tab … slide into the bottom of the tag") | owner |
 | N6 | Nothing comes off in use | card captive (`fit-captive`), door printed in place (`ci.fusecheck`), clip latched (`fit-clip-latch`) | a tag that sheds parts on a dog is litter and a choking hazard | never |
 | N7 | Multi-colour, multi-material, 0.2 mm nozzle | lettering as flush colour bodies; TPU bumper; 0.45 mm arches | owner: "take advantage of multi color and multi material … a .2 nozzle" | owner |
@@ -40,7 +40,7 @@ or address committed to the repo (the defaults are placeholders, and stay so).
 ## v1 — definition of done
 
 - [x] Gate green on both geometry kernels: eight parts 100/100 and
-      test-sliced, 27 fit checks and 6 motion sweeps (their negative controls
+      test-sliced, 29 fit checks and 6 motion sweeps (their negative controls
       included), the fuse check with its fused control.
 - [ ] Coupon printed; `pad_squeeze`, `card_gap`, `det_e`, `clip_fit` tuned
       and the values logged in NOTES.md.

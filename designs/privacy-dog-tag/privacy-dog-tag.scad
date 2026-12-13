@@ -125,6 +125,8 @@ clip_fit = 0.2;
 z_fit = 0.2;
 // mm - first-layer relief: bed-face edges of every fitted part step in by this (0 = off)
 foot = 0.2;
+// text - a short mark engraved on every piece of the coupon beside the fit values it was printed with: change it for each coupon you print (1, 2, 3 ...) so two printed with the same values can still be told apart
+coupon_mark = "1";
 
 /* [Stack] */
 // mm - number card thickness
@@ -400,7 +402,7 @@ function arch_A() = 0.90837 + 1.24349 * arch_x();
 function door_f_open(e) = arch_n * arch_K() * arch_rise * (arch_A() * 6 * arch_rho(e, arch_rise) + 2 * (0.80118 - 4.39197 * arch_x()));    // N, peak push to open
 function door_f_close(e) = arch_n * arch_K() * arch_rise * (arch_A() * 6 * arch_rho(e, arch_rise) - 2 * (1.10994 + 10.33796 * arch_x())); // N, peak push to close = how firmly it holds open
 function door_park(e) = arch_park(e, arch_rise);                                                     // mm, where it parks
-function door_flip(e) = let (hp = arch_hp(e, arch_rise)) arch_rise * (1 + hp / 3 + arch_x() * (7.459 - 7.694 * hp));   // mm, where it takes over
+function door_flip(e) = let (hp = arch_hp(e, arch_rise)) arch_rise * (1 + hp / 3 + arch_x() * (7.45932 - 7.69408 * hp));   // mm, where it takes over
 function door_rest(e) = let (u = 1 - arch_hp(e, arch_rise))                                          // mm, where it sits closed (- = on its down-stop)
     arch_rise * (-0.00903 * arch_x() + 0.96833 * u - 0.26938 * arch_x() * u);
 function arch_s0() = pow(2 * PI / arch_span, 2) * arch_rise * arch_t / 2;
@@ -409,8 +411,12 @@ function door_strain(e) = let (hp = arch_hp(e, arch_rise), C = hp * hp / 4 - 4 /
 function door_rest_strain(e) = let (hp = arch_hp(e, arch_rise), pk = door_park(e) / arch_rise)       // parked open
     arch_s0() * (0.97695 * pk / 2 + 1.83416 * arch_x() * pk + 0.13871 * (1 - hp));
 function arch_C(h) = h * h / 4 - 4 / 3 * arch_t * arch_t;
-// the pad error at which f (rising with e) reaches v, searched from -0.4 to +0.4 mm: an end of that range if it never does
-function pad_solve(f, v, lo = -0.4, hi = 0.4, i = 0) =
+// the pad error that makes the arches act as if their rise were hp times what was drawn (arch_hp inverted)
+function arch_e(hp) = PI * PI * arch_rise * arch_rise * (hp * hp - 1) / (8 * arch_span);
+pad_e_lo = arch_e(0.61);   // the model was fitted for hp 0.61 to 1.28: pad errors outside that
+pad_e_hi = arch_e(1.28);   // are not searched, and a limit not reached inside it is that end
+// the pad error at which f (rising with e) reaches v, searched over pad_e_lo .. pad_e_hi: an end of that range if it never does
+function pad_solve(f, v, lo = pad_e_lo, hi = pad_e_hi, i = 0) =
     f(lo) >= v ? lo : f(hi) <= v ? hi : i >= 40 ? (lo + hi) / 2 :
     let (m = (lo + hi) / 2) f(m) >= v ? pad_solve(f, v, lo, m, i + 1) : pad_solve(f, v, m, hi, i + 1);
 arch_Q = arch_rise / arch_t;
@@ -422,6 +428,10 @@ pad_hi_stop = pad_solve(function (e) door_park(e), s_max - 0.1);
 pad_lo = max(pad_lo_hold, pad_lo_see);       // mm per side: the loosest pad fit the door works with ...
 pad_hi = min(pad_hi_strain, pad_hi_rest, pad_hi_stop);   // ... and the tightest
 rise_hi = arch_rise * arch_hp(pad_hi, arch_rise);        // the rise the arches act as if they had at the tight end
+// how far an arch swings past its line mid-snap at the tight end of the fit: sqrt(2C) is the
+// two-mode estimate, which the finite elements exceed by up to 5 % near the quarter points
+// (where the coupon's key pins are), so 1.06 times it
+arch_swing = 1.06 * sqrt(2 * max(arch_C(rise_hi), 0));
 f_open = door_f_open(0);
 f_close = door_f_close(0);
 d_flip = door_flip(0);
@@ -438,7 +448,7 @@ f_card_in = 2 * fing_F * det_gain(det_in);
 // ---------------------------------------------------------------------------
 assert(arch_t > 0.4, "arch_t must be over 0.4 mm: two perimeters of a 0.2 mm nozzle");
 assert(arch_Q >= 3.5 && arch_Q <= 7.3,
-       str("The snap arches' rise must be 3.5 to 7.3 times arch_t, where the door's spring model was fitted: lower arch_t (or digit_h) if it is under, raise arch_t if it is over", "; got ", arch_Q));
+       str("The snap arches' rise must be 3.5 to 7.3 times arch_t, where the door's spring model was fitted: if it is under, lower arch_t or raise digit_h; if it is over, raise arch_t or lower digit_h", "; got ", arch_Q));
 assert(arch_x() >= 0.03 && arch_x() <= 0.08,
        str("The door's stem must be 3 to 8 % of the arch span, where the door's spring model was fitted: change tag_w", "; got ", 100 * arch_x(), " %"));
 assert(arch_span / arch_rise >= 10,
@@ -450,20 +460,23 @@ assert(arch_pitch >= arch_t + 2 * pip_gap, "arch_pitch must leave a print-in-pla
 assert(yc_top - arch_rise + arch_t / 2 <= y_stub + eps,
        str("The snap door does not fit the tag height: raise tag_h, or lower digit_h, arch_n or arch_pitch", "; short by ",
            yc_top - arch_rise + arch_t / 2 - y_stub, " mm"));
-assert(yc_top + sqrt(2 * arch_C(rise_hi)) + arch_t / 2 + pip_gap <= in_y1 + eps,
+assert(arch_C(rise_hi) >= 0, "The snap arches are too thick for their rise to snap through at the tight end of the pad fit: lower arch_t or raise digit_h");
+assert(yc_top + arch_swing + arch_t / 2 + pip_gap <= in_y1 + eps,
        "The top snap arch would touch the frame mid-snap: raise tag_h, or lower arch_n or arch_pitch");
 assert(yc_top + 1.0 <= ins_y1 - ins_r + eps && yc_top + arch_t / 2 + root_r <= in_y1 - in_r + eps,
        "The top snap arch must root below the frame's corner radius: raise tag_h, or lower arch_n, arch_pitch or corner_r");
 assert(win_hw >= 10, "tag_w is too narrow for the door window");
 assert(mover_gap >= 2 * layer_h && plate_t - mover_gap >= 1.2, "plate_t must leave 1.2 mm of slider behind a mover_gap of at least two layers");
 assert(pad_lo <= -pad_tol + 1e-6,
-       str("The snap door must still hold open firmly with its pads printed 0.05 mm loose (and park with the digits clear): raise plate_t or arch_n", "; it works down to ",
+       str("The snap door must still hold open firmly (door_hold_min, by the rigid-wall model) with its pads printed 0.05 mm loose (and park with the digits clear): raise plate_t or arch_n", "; it works down to ",
            pad_lo, " mm per side"));
 assert(pad_hi >= pad_tol - 1e-6,
        str("The snap door's arches must stay under their strain limits with the pads printed 0.05 mm tight (and park short of the stop): widen the tag (tag_w) or lower arch_t", "; it works up to ",
            pad_hi, " mm per side"));
-assert(arch_hp(pad_lo, arch_rise) >= 0.61 && arch_hp(pad_hi, arch_rise) <= 1.28,
-       "The door's pad-fit window reaches past where its spring model was fitted: lower pad_tol");
+// (pad_solve searches only pad_e_lo .. pad_e_hi, so the window can never reach past the fitted hp range)
+assert(door_rest(pad_lo) <= door_lap + sill_m - 0.3,
+       str("Shut, the snap door would settle open far enough at the loose end of the pad fit to come within 0.3 mm of baring the digits' feet: raise sill_m or door_lap", "; it settles ",
+           door_rest(pad_lo), " mm, the digits show from ", door_lap + sill_m));
 assert(abs(pad_squeeze) <= 0.15 + 1e-6 && pad_h > 0, "pad_squeeze must be between -0.15 and +0.15 mm and leave the anchor pads standing (fit_xy + pad_squeeze over 0)");
 assert(pull >= 10, str("The address card needs 10 mm of travel: raise tag_h", "; got ", pull, " mm"));
 assert(inlay_t <= min(face_t, card_t, drawer_t) - 0.6 + eps, "inlay_t must leave 0.6 mm of material behind the lettering");
@@ -500,14 +513,19 @@ echo(str("[privacy-dog-tag] door: ", arch_n, " arches, span ", arch_span, ", ris
          door_park(0), " mm (digits clear from ", s_see, ", hard stop at ", s_max, "); push to close ", f_close, " N"));
 echo(str("[privacy-dog-tag] pad fit: works from ", pad_lo, " to ", pad_hi, " mm per side (limits: hold-open ", door_hold_min,
          " N, strain ", 100 * door_strain_max, " % mid-snap / ", 100 * door_rest_max, " % parked; loose end set by ",
-         pad_lo_hold >= pad_lo_see ? "the hold-open force" : "where it parks", ", tight end by ",
-         pad_hi == pad_hi_strain ? "the mid-snap strain" : pad_hi == pad_hi_rest ? "the parked strain" : "the stop",
+         pad_lo <= pad_e_lo ? "the end of the model's fitted range" : pad_lo_hold >= pad_lo_see ? "the hold-open force" : "where it parks", ", tight end by ",
+         pad_hi >= pad_e_hi ? "the end of the model's fitted range" : pad_hi == pad_hi_strain ? "the mid-snap strain" : pad_hi == pad_hi_rest ? "the parked strain" : "the stop",
          "). Loose end: open ", door_f_open(pad_lo), " N, close ", door_f_close(pad_lo), " N, parks at ", door_park(pad_lo),
          "; shut, it settles ", door_rest(pad_lo), " mm from where it was printed. Tight end: open ", door_f_open(pad_hi), " N, close ", door_f_close(pad_hi),
-         " N, parks at ", door_park(pad_hi), "; shut, it settles ", door_rest(pad_hi), " mm (its down-stop is at ", -pip_gap, ")"));
+         " N, parks at ", door_park(pad_hi), "; shut, it settles ", door_rest(pad_hi), " mm (its down-stop is at ", -pip_gap, "). Shut, the window shows from ",
+         door_lap, " open and the digits from ", door_lap + sill_m, ". Forces are for rigid walls: the shell's walls give a little, which takes about 0.1 N off the hold-open force"));
 echo(str("[privacy-dog-tag] pad_squeeze ", pad_squeeze, ": printed exactly, the door opens at ", door_f_open(pad_squeeze), " N, closes at ",
          door_f_close(pad_squeeze), " N, parks at ", door_park(pad_squeeze), " mm, strain ", 100 * door_strain(pad_squeeze),
-         " %; it tolerates the printer making the pads ", pad_lo - pad_squeeze, " to ", pad_hi - pad_squeeze, " mm per side off"));
+         " %; it tolerates the printer making the pads ", pad_lo - pad_squeeze, " to ", pad_hi - pad_squeeze, " mm per side off",
+         pad_squeeze < pad_lo || pad_squeeze > pad_hi
+             ? str(". That is outside the pad fit the door works with printed exactly (", pad_lo, " to ", pad_hi,
+                   "), so the numbers above are past where the model was fitted: it is right only for a printer that makes the pads that far off the other way, as the coupon shows")
+             : ""));
 echo(str("[privacy-dog-tag] arch bending strain: ", 100 * door_strain(0), " % peak mid-snap, ", 100 * door_rest_strain(0),
          " % parked open, 0 closed; at the tight end of the pad fit ", 100 * door_strain(pad_hi), " % / ", 100 * door_rest_strain(pad_hi),
          " % (twist factor ", arch_twist, ")"));
@@ -1275,7 +1293,7 @@ module to_bed(name) {
 // The tray's floor is as thick as the shell's skin, and like the skin it is all
 // that ties the two walls together against the arches' thrust: the door then
 // parks in the tray about where it will in the tag.
-module coupon_tray() {
+module coupon_tray(label = true) {
     top = face_t + plate_t;
     m0 = yd0 + door_h + door_park(pad_lo);   // the door bar's top edge, parked, at the loose end of the pad fit ...
     m1 = yd0 + door_h + door_park(pad_hi);   // ... and at the tight end
@@ -1288,22 +1306,23 @@ module coupon_tray() {
         // park gauge: a notch in both rims. Clicked open and let go, the door bar's
         // top edge must come to rest somewhere along the notches
         mirror_x() translate([cav_hw - 0.5, m0, top - 0.5]) cube([wall + 1.5, m1 - m0, 1]);
-        // the four fit values it was printed with, engraved in the underside (read from below), so
-        // coupons printed a tuning step apart can be told apart
-        translate([0, 0, -1]) linear_extrude(1 + inlay_t) mirror([1, 0]) {
-            fit_text(str("PAD ", pad_squeeze, "  CARD ", card_gap), 0, 40, 6.2, 9.2, 2.4, "coupon label");
-            fit_text(str("DET ", det_e, "  CLIP ", clip_fit), 0, 40, 2.4, 5.4, 2.4, "coupon label");
-        }
+        // the four fit values it was printed with and coupon_mark, engraved in the underside
+        // (read from below), so coupons printed a tuning step apart can be told apart
+        if (label) translate([0, 0, -1]) linear_extrude(1 + inlay_t) coupon_tray_label_2d();
     }
     // key: two pins in the gap the top arch never reaches, between it and the frame's top bar.
     // Turned end for end, the slider would sit on them with its door bar, so it only drops in one way
     mirror_x() translate([key_x, key_y, face_t - eps]) cylinder(r = key_r, h = 1 + eps);
 }
+module coupon_tray_label_2d() mirror([1, 0]) {
+    fit_text(str("PAD ", pad_squeeze, "  CARD ", card_gap), 0, 40, 6.2, 9.2, 2.4, "coupon label");
+    fit_text(str("DET ", det_e, "  CLIP ", clip_fit, "  #", coupon_mark), 0, 40, 2.4, 5.4, 2.4, "coupon label");
+}
 key_x = in_hw * 0.45;
-key_top = yc_top + sqrt(2 * arch_C(rise_hi)) + arch_t / 2;   // highest the top arch gets, mid-snap
+key_top = yc_top + arch_swing + arch_t / 2 + 0.15;   // highest the top arch gets, mid-snap, and 0.15 mm to spare
 key_y = (key_top + in_y1) / 2;
 key_r = min(0.5, (in_y1 - key_top) / 2 - 0.15);
-assert(key_r >= 0.3, "The coupon tray's key pins need 0.9 mm between the top snap arch and the frame: raise tag_h, or lower arch_n or arch_pitch");
+assert(key_r >= 0.3, "The coupon tray's key pins need 1.05 mm between the top snap arch at its highest and the frame: raise tag_h, or lower arch_n or arch_pitch");
 // (kept 0.3 mm inside the cavity, so they cut the floor and never the walls,
 // and above the top arch's root)
 module tray_pushout_2d() mirror_x() intersection() {
@@ -1311,25 +1330,60 @@ module tray_pushout_2d() mirror_x() intersection() {
     offset(delta = -0.3) cavity_2d();
     translate([0, yc_top + arch_t / 2 + root_r + 0.3]) square([tag_w, tag_h]);
 }
+coupon_cut_y = bump_y - finger_l - shoulder_h - 4;   // the address pieces: head + 4 mm of body as a handle
+coupon_cut_x = nose_x1 - 10;                         // the back plate piece: from 10 mm before the latch fingers
+// the loose pieces of the coupon, as they sit in the tag (not yet laid on the bed)
+module coupon_piece(name) {
+    if (name == "number") intersection() { number_solid(); translate([-tag_w, coupon_cut_y, -50]) cube([2 * tag_w, tag_h, 100]); }
+    else if (name == "address") intersection() { address_solid(); translate([-tag_w, coupon_cut_y, -50]) cube([2 * tag_w, tag_h, 100]); }
+    else if (name == "back") intersection() { back_solid(); translate([coupon_cut_x, -tag_h, -50]) cube([2 * tag_w, 3 * tag_h, 100]); }
+    else if (name == "clip") clip_solid();
+}
+// Each loose piece carries the fit values that shape it and coupon_mark, engraved in its
+// bed face like the tray's, so the pieces of one coupon still pair up once they are off the
+// bed. In the tag the bed faces are the front faces of the number card, the address card and
+// the back plate (they print face down, turned over, so the text reads the right way in the
+// tag), and the neck-side face of the clip (it prints as it sits, so its text is mirrored).
+module coupon_label_2d(name) {
+    yl = coupon_cut_y + 1;
+    if (name == "number")
+        fit_text(str("CARD ", card_gap, "  DET ", det_e, "  #", coupon_mark), 0, 2 * in_hw - 8, yl, yl + 3.2, 2.4, "coupon label");
+    else if (name == "address")
+        fit_text(str("#", coupon_mark), 0, 2 * in_hw - 16, yl, yl + 3.2, 2.4, "coupon label");
+    else if (name == "back")
+        fit_text(str("CLIP ", clip_fit, "  #", coupon_mark), coupon_cut_x + 14, 26, collar_yc - 1.6, collar_yc + 1.6, 2.4, "coupon label");
+    else if (name == "clip") translate([(clip_x0 + nose_x1) / 2, 0]) mirror([1, 0]) {
+        fit_text(str("CLIP ", clip_fit), 0, nose_x1 - clip_x0 - 4, collar_yc + 0.2, collar_yc + 3.4, 2.4, "coupon label");
+        fit_text(str("#", coupon_mark), 0, nose_x1 - clip_x0 - 4, collar_yc - 3.4, collar_yc - 0.2, 2.4, "coupon label");
+    }
+}
+// the label cut, inlay_t deep from the bed face (from = -1: starting 1 mm out in the air). The
+// fit check fit-coupon-labels runs it from 0.05 mm in to extra = 0.55 mm past the engraving and
+// asks for nothing outside the piece: every label then has 0.55 mm or more of solid behind it.
+module coupon_label(name, extra = 0, from = -1) {
+    d = name == "number" ? d_card0 : name == "address" ? d_draw0 : d_back0;
+    if (name == "clip") slab(d_clip1 - inlay_t - extra, d_clip1 - from) coupon_label_2d(name);
+    else slab(d + from, d + inlay_t + extra) coupon_label_2d(name);
+}
 module coupon() {
-    cut_y = bump_y - finger_l - shoulder_h - 4;          // head + 4 mm of body as a handle
     // the snap door, exactly where part = "slider" puts it
     color(c_act) to_bed("slider") printable("slider");
     // the tray it drops into (grip pad up)
     color(c_body) translate([tag_w + 4, -tag_h / 2, 0]) coupon_tray();
     // the top of the address pocket ...
     color(c_ink) translate([0, -(ins_y1 - tag_h / 2) - tag_h / 2 - 4, 0]) to_bed("number")
-        intersection() { number_solid(); translate([-tag_w, cut_y, -50]) cube([2 * tag_w, tag_h, 100]); }
+        difference() { coupon_piece("number"); coupon_label("number"); }
     // ... and the head of the address card that clicks into it
     color(c_ink) translate([tag_w + 4, -(card_top - tag_h / 2) - tag_h / 2 - 4, 0]) to_bed("address")
-        intersection() { address_solid(); translate([-tag_w, cut_y, -50]) cube([2 * tag_w, tag_h, 100]); }
+        difference() { coupon_piece("address"); coupon_label("address"); }
     // the entry end of the collar rails on their piece of back plate: the latch pockets
     // and 10 mm of the grooves the clip's edges ride in ...
-    cut_x = nose_x1 - 10;
     color(c_body) translate([0, tag_h + 4, 0]) to_bed("back")
-        intersection() { back_solid(); translate([cut_x, -tag_h, -50]) cube([2 * tag_w, 3 * tag_h, 100]); }
-    // ... and the clip itself, whole (it is the production part: keep it if it fits)
-    color(c_body) translate([4 - cut_x - clip_x0, tag_h + 4 + collar_yc - tag_h / 2, 0]) to_bed("clip") clip_solid();
+        difference() { coupon_piece("back"); coupon_label("back"); }
+    // ... and the clip itself, whole (it is the production part, with its label on the neck
+    // side: keep it if it fits)
+    color(c_body) translate([4 - coupon_cut_x - clip_x0, tag_h + 4 + collar_yc - tag_h / 2, 0]) to_bed("clip")
+        difference() { coupon_piece("clip"); coupon_label("clip"); }
 }
 
 // ---------------------------------------------------------------------------
@@ -1513,6 +1567,14 @@ module main() {
     // the coupon's slider in its tray (the tray's key pins included), the right way round and turned end for end
     else if (part == "fit-tray") with_nom(1) pair() { coupon_tray(); translate([0, 0, face_t + d_card0 + zx]) slider_solid(); }
     else if (part == "fit-tray-ctrl") with_nom(1) pair() { coupon_tray(); translate([0, tag_h, face_t + d_card0 + zx]) rotate(180) slider_solid(); }
+    // every coupon label leaves 0.55 mm or more of its piece behind it (the label run on that far, minus the piece) ...
+    else if (part == "fit-coupon-labels") {
+        for (n = ["number", "address", "back", "clip"]) difference() { coupon_label(n, 0.55, 0.05); coupon_piece(n); }
+        difference() { translate([0, 0, 0.05]) linear_extrude(inlay_t + 0.5) coupon_tray_label_2d(); coupon_tray(label = false); }
+    }
+    // ... and run on right through, it comes out the other side
+    else if (part == "fit-coupon-labels-ctrl")
+        for (n = ["number", "address", "back", "clip"]) difference() { coupon_label(n, 30, 0.05); coupon_piece(n); }
     else if (part == "fit-door-over") with_nom(1) kin_door(s_max + 0.2);
     else if (part == "fit-captive") with_nom(1) pair() { nsolid("number"); at("address") translate([0, -pull - 1, 0]) address_solid(false); }
     else if (part == "fit-card-out") with_nom(1) pair() { union() { nsolid("number"); nsolid("shell"); nsolid("back"); } at("address") translate([0, -(pull - 0.02), 0]) address_solid(); }

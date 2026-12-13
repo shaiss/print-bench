@@ -61,6 +61,11 @@ free), and the "print this first" coupon:
 
 ![Coupon](previews/coupon.png)
 
+The coupon from underneath, where each piece carries its fit values and the
+coupon's mark:
+
+![The coupon's engraved fit values](previews/coupon-underside.png)
+
 ## What you get
 
 Seven printed parts. Six are rigid and print together; the bumper is optional.
@@ -82,9 +87,10 @@ Assembled it is 52 × 33 mm and 7.2 mm thick (12.9 mm at the two rails, for a
 108 × 89 mm, 12 g): the real snap door with a tray that stands in for the
 shell, the click of the address card, and the collar clip with the end of its
 rails. Notches in the tray's rims show where the open door should come to
-rest, and the tray's underside is engraved with the four fit values it was
-printed with, so two coupons a tuning step apart cannot be mixed up. Each
-round takes about half an hour, so allow an evening for two or three; it
+rest. Every piece is engraved underneath with the fit values that shape it
+and a mark you set (`coupon_mark`: 1, 2, 3 ...), so the pieces of two coupons
+cannot be mixed up once they are off the bed. Each round takes about half an
+hour, so allow an evening for two or three; it
 tells you whether your printer needs one of the four fit parameters nudged
 before you commit to the colour print. `NOTES.md` has the procedure under
 "Print this first".
@@ -143,11 +149,12 @@ grouped in Customizer sections):
 | `collar_w` | 25 mm | Collar width. The rails sit this far apart; the tag must be about 8 mm taller than the collar is wide |
 | `collar_t` | 3.0 mm | Collar thickness. Sets how far the clip rides behind the tag |
 | `digit_h` | 2.9 mm | Height of the phone digits, and with it how far the door travels. Bigger digits need a bigger tag; the model says how big |
-| `arch_n` | 4 | Number of snap arches: more arches, firmer click. A tag 35.6 mm tall has room for five |
+| `arch_n` | 4 | Number of snap arches: more arches, firmer click. A tag 34.9 mm tall or more has room for five |
 | `plate_t` | 2.2 mm | Thickness of the slider. The other way to a firmer click: each 0.2 mm makes the arches deeper, adds a ninth to the click and 0.2 mm to the tag |
 | `pad_squeeze` | 0 mm | **Tuning knob 1**: how hard the slider frame bears on the shell beside the arches. Decides how firmly the door clicks and where it parks; the model echoes what your value does and refuses more than ± 0.15 mm |
 | `card_gap`, `det_e` | 0.25, 0.3 mm | **Tuning knobs 2 and 3**: how freely the address card slides, and how hard it clicks |
 | `clip_fit` | 0.2 mm | **Tuning knob 4**: clearance of the collar clip in its rail grooves |
+| `coupon_mark` | "1" | A short mark engraved on every coupon piece beside its fit values. Change it for each coupon you print |
 
 The model refuses combinations that cannot work and says what to change: a
 tag too short for the door or for the collar, lettering that would have to

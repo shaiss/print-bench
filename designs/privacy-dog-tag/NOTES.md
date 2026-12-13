@@ -116,7 +116,8 @@ grew.)
    4.7 to 5.7 mm. That band is the **pad-fit window**, and the file works it
    out from the model and refuses a design whose window is narrower than
    0.05 mm either way (`pad_tol`): at the loose end the door must still take
-   `door_hold_min` (0.35 N) to push shut and park with the digits clear, at
+   `door_hold_min` (0.35 N, taking the walls as rigid; their give takes about
+   0.1 N off) to push shut and park with the digits clear, at
    the tight end the arches must stay under both strain caps and the door
    short of its stop. That is why `pad_squeeze` exists and why the coupon
    gauges it. The file echoes what the door does at the `pad_squeeze` chosen
@@ -133,10 +134,10 @@ grew.)
    The first version of this file also built a deliberate lean into the
    printed shape (`arch_bias`, 0.08 mm, flattening the shoulders) "to make
    sure". The same run shows what that would cost on the arch as it is now:
-   «BIAS_OPEN» N to open and «BIAS_CLOSE» N to hold the door open, against
-   «NOBIAS_OPEN» N and «NOBIAS_CLOSE» N without it. It is now 0. A lean the other way raises both forces, but only
-   up to the point where the arch no longer knows which way to go, so that is
-   not used either.
+   1.59 N to open and 0.22 N to hold the door open, against 2.01 N and
+   0.63 N without it. It is now 0. A lean the other way raises both forces,
+   but only up to the point where the arch no longer knows which way to go
+   (0.05 mm: at 0.06 the centre goes first), so that is not used either.
 
 8. **The door is guided by its arches, not by rails, and the stem tips a
    little mid-snap.** The stem ties the four arch centres together and the
@@ -254,8 +255,10 @@ grew.)
 19. **The promises are asserted or gated wherever a gate can hold them.** By
     its own force model the file refuses a door that needs more than 4 N to
     open at the tight end of the pad fit, or less than 1 N at the loose end;
-    a door that holds open with less than 0.35 N, or parks short, anywhere in
-    the window; and a card that needs more than 5 N to pull. Five fit checks
+    a door that holds open with less than 0.35 N (rigid walls), or parks
+    short, anywhere in the window; a door that, shut, settles within 0.3 mm
+    of baring the digits' feet at the loose end; and a card that needs more
+    than 5 N to pull. Five fit checks
     hold the privacy itself, seen square-on from the front: with the door
     closed no part of a digit shows, nor where the door settles shut at the
     loose end of the fit (0.39 mm up); once it has opened 4.3 mm no part of
@@ -270,8 +273,11 @@ grew.)
     top corner, the one place nothing moves, and the tray has a hole under
    each: a pen through them pushes the frame out without touching the door
     or its arches. The tray is keyed: two 1 mm pins in its floor stand in the
-    gap above the top arch (which no arch reaches, even mid-snap at the tight
-    end of the fit), so the slider only drops in the right way round; turned
+    gap above the top arch, so the slider only drops in the right way round.
+    No arch reaches them, even mid-snap at the tight end of the fit: the file
+    takes the arch's swing as the finite elements give it, 1.06 times the
+    two-mode estimate, keeps the pins 0.3 mm clear of it, and refuses a tag
+    with less than 1.05 mm there (five arches need a tag 34.9 mm tall). Turned
     end for end, its door bar lands on them (`fit-tray`, `fit-tray-ctrl`).
     The notches in its rims span where the door parks across the pad-fit
     window (4.70 to 5.69 mm), not the whole 4.3 to 5.9.
@@ -294,8 +300,28 @@ grew.)
     width, 0.2 mm of thickness and 1.5 g. The same review moved the clip's
     latch slit (it bottomed before the hooks were free), made the clip's
     pinch ears its inward stop, gave the clip first-layer relief, keyed the
-    coupon's tray, fixed the card's shoulder fillets (they had been drawn
-    into the card) and tightened five fit checks; there are 27 now.
+    coupon's tray, engraved every coupon piece with its fit values and a
+    mark, fixed the card's shoulder fillets (they had been drawn into the
+    card) and tightened five fit checks; there are 29 now.
+
+22. **Review round 1, second pass: the door model audited.** An independent
+    audit re-derived every coefficient (the file's own evaluation matches a
+    hand port to 5e-6 over all 420 fit cases) and ran the finite elements on
+    designs outside the fitted geometries; the model held within about 2 %
+    on forces and 0.06 mm on park. It found the guards weaker than written:
+    the window was compared with `eps` (0.01 mm, a geometry overlap), so
+    0.04 mm passed for 0.05: 51 mm was accepted with its arches over the
+    strain cap at 0.05 mm tight, and `plate_t = 2.0` and `digit_h = 2.5`
+    with a door holding open with 0.34 and 0.29 N at 0.05 mm loose (finite
+    elements, rigid walls); the coupon's key pins were sized from the
+    two-mode swing, so two guard-passing designs left 0.03 mm between pin
+    and arch; and the window was searched over ± 0.4 mm, far past the
+    fitted range. All three
+    are fixed (decision 20 for the pins), the file now refuses a shut door
+    that settles near the digits' feet, flags a `pad_squeeze` outside the
+    window, and says "rigid walls" wherever it quotes the 0.35 N. `arch_fe.py`
+    was rewritten to match: it reads every input from the echo, rejects
+    runs that did not converge, and checks the whole fitted range.
 
 ## The snap door in numbers
 
@@ -319,10 +345,14 @@ moved step by step and the rest left to find its own shape. The fit ran over
 275 cases (Q 3.5 to 7.3, stem 3 to 8 % of the span, hp 0.61 to 1.28); its
 worst errors are 1.9 % on the push to open, 0.11·n·K·h on the push to close,
 0.05·h on where it parks and 5 % on strain. The coefficients are in the
-`.scad`, above the model. The file refuses a design outside that range, and
+`.scad`, above the model. The file refuses a design outside that range in Q
+and stem width, and searches the pad fit only where hp stays inside it.
 `arch_fe.py` re-derives the numbers and fails if the two disagree:
-`python3 designs/privacy-dog-tag/arch_fe.py` (numpy and scipy; CI does not
-run it).
+`python3 designs/privacy-dog-tag/arch_fe.py` (numpy and scipy, about two
+minutes; `--echo <file.echo> --quick` checks another design's own echo in
+about ten seconds; CI does not run it). It exits 1 on any disagreement or
+any finite-element run that did not converge, and 2 if the echo cannot be
+read.
 
 At the defaults (E = 2000 MPa): span 46, rise 2.77, t 0.45, depth 1.8,
 Q = 6.2, four arches, pads line to line.
@@ -350,7 +380,9 @@ The last column folds in what neither model has:
   colours: every force × 0.75 to × 1.2. Strain and travel do not depend on it.
 - **Shape error.** If the printed arch is 0.03 mm flatter or fuller at its
   shoulders than drawn, the opening force moves by a tenth and the hold-open
-  force by a third (finite elements: «SHAPE_FLAT» and «SHAPE_FULL»).
+  force by a third (finite elements: 0.03 mm flatter, 1.83 N to open and
+  0.45 N to hold open; 0.03 mm fuller, 2.25 N and 0.86 N; as drawn, 2.01 N
+  and 0.63 N).
 
 **The pad-fit window** (decision 6), with rigid walls:
 
@@ -368,7 +400,7 @@ strain. With the walls leaning, the loose end holds with 0.25 N and parks at
 The closing force is the soft spot: it is the hold-open force, it is the
 number that falls first when the abutments give, and at the loose end the
 click on the way down will be faint. Two parameters buy a firmer click
-without more strain: a fifth arch (`arch_n`; needs a tag 35.6 mm tall), or
+without more strain: a fifth arch (`arch_n`; needs a tag 34.9 mm tall or more), or
 deeper arches (`plate_t`: each 0.2 mm adds a ninth to both forces and 0.2 mm
 to the tag's thickness).
 
@@ -435,8 +467,9 @@ sliding the clip out without pinching as the most it could be, not a margin.
   `gate.sh`'s test slice is fixed at a 0.4 mm nozzle and 0.2 mm layers: it
   proves the meshes slice, not that a 0.4 mm nozzle can print them (it
   cannot).
-- `ci.fitchecks`: 27 boolean checks. Twelve must render nothing: the home
-  stack, the door at its stop, the coupon's slider in its tray, the card
+- `ci.fitchecks`: 29 boolean checks. Thirteen must render nothing: the home
+  stack, the door at its stop, the coupon's slider in its tray, the coupon's
+  labels with 0.55 mm of solid behind each, the card
   reaching its stops, the clip pushed in by its free play, the back plate's
   slide-in path, the colour bodies, and what a reader sees (number and
   address, hidden and shown, and the number with the door where it settles
@@ -469,8 +502,9 @@ is what the coupon is for.
   dogs need smaller digits (`digit_h`) first. A wider tag has longer, softer
   arches, and the file asks for more of them to keep the door holding open
   at the loose end of the fit: 53 mm works as it is, 54 mm needs
-  `plate_t = 2.4`, 56 mm 2.6 and 58 mm 3.0; with a fifth arch (and a tag
-  35.6 mm tall) 54 mm works at 2.0, 58 mm at 2.4 and 62 mm at 3.0. Past
+  `plate_t = 2.4`, 56 mm 2.6 and 58 mm 3.0; with a fifth arch (which needs
+  a tag 34.9 mm tall or more: the file says so) 54 mm works at 2.0,
+  58 mm at 2.4 and 62 mm at 3.0. Past
   that, thicker arches (`arch_t`).
 - **A hard knock can open the door, and so can a snag.** The door weighs
   about 0.3 g and the barrier is a few millijoules: a tag dropped on concrete
@@ -492,7 +526,7 @@ is what the coupon is for.
 
 ## Print this first
 
-`privacy-dog-tag-coupon.scad` (about 100 × 90 mm, 11 g, one colour, PETG,
+`privacy-dog-tag-coupon.scad` (about 108 × 89 mm, 12 g, one colour, PETG,
 0.2 mm nozzle, 0.1 mm layers). It carries the real snap door, a tray that
 stands in for the shell, the top of the address pocket with the head of the
 address card, and the entry end of the collar rails with the whole clip.
@@ -502,8 +536,13 @@ at a time, 0.05 mm per step:
 Watch the coupon's first layer go down: each snap arch is a 0.45 mm line on
 the bed. If one skips, lifts or drags, stop, clean and re-level the bed
 before going on; a lifted arch is a spring that clicks wrong or cracks.
-The tray's underside carries the four fit values it was printed with
-(`PAD`, `CARD`, `DET`, `CLIP`), so coupons a step apart can be told apart.
+Every piece is engraved underneath with what it was printed with: the tray
+with all four fit values (`PAD`, `CARD`, `DET`, `CLIP`), the pocket piece
+with `CARD` and `DET`, the rail piece and the clip with `CLIP`, and all of
+them, the card head included, with `#` and `coupon_mark`. Set `coupon_mark`
+to 1, 2, 3 ... for each coupon you print, so the pieces of two coupons still
+pair up once they are off the bed. (The fit check `fit-coupon-labels` proves
+every label leaves at least 0.55 mm of its piece behind it.)
 Each round is a reprint, so two or three rounds take an evening.
 
 1. **The door (`pad_squeeze`).** Press the slider into the tray, grip pad up,

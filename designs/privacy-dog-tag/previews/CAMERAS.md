@@ -1,8 +1,8 @@
 # Preview shot descriptions
 
 What each `cameras.conf` shot exists to show. A camera is frozen once a
-reviewer has seen its shot: add a line, never reframe one. None of these has
-been through a review round yet.
+reviewer has seen its shot: add a line, never reframe one. Review round 1
+saw all eleven below `coupon-underside`, so they are frozen.
 
 The assembled views are colour previews: every part in the colour it is meant
 to print in, with the lettering laid on in its ink colour. They are drawn
@@ -44,3 +44,7 @@ render of a multi-material print.
   stands in for the shell (its rim notches gauge where the door parks), the
   top of the address pocket, the head of the address card, the entry end of
   the rails and the whole clip.
+- **coupon-underside** — the coupon from below (added in round 1): the fit
+  values and `coupon_mark` engraved in the bed face of every piece, read the
+  right way round. The tray carries all four values, the pocket piece `CARD`
+  and `DET`, the rail piece and the clip `CLIP`, the card head the mark.
