@@ -97,7 +97,23 @@ Seven printed parts. Six are rigid and print together; the bumper is optional.
 | `bumper` | TPU, any colour | soft band round the rim; comfort and quiet only, the tag is complete without it | 54.1 × 35.5 × 4.8 mm |
 
 Assembled it is 52 × 33 mm and 7.2 mm thick (12.9 mm at the two rails, for a
-3 mm collar), and weighs about 15.5 g, 17 g with the bumper.
+3 mm collar), and weighs about 15.5 g, 17 g with the bumper. Printed in one
+colour at the settings below, the six rigid parts take just under 6 hours.
+That is PrusaSlicer's estimate with its own default speeds and no printer
+profile, at a 0.2 mm nozzle and 0.1 mm layers, the same basis as the
+coupon's 4½ hours below; your printer's profile is likely quicker. The
+colour plates add their filament swaps, and the TPU bumper is its own job
+(any nozzle; a larger one is fine).
+
+A new phone number or a move is one card, not a new tag. Set `phone` (or
+`address_1` … `address_3`) and the fit values you tuned on the coupon, and
+export that card alone (`-D 'part="number"'` or `-D 'part="address"'`, or
+its colour bodies, with `OPENSCADPATH` set as below). Take the tag off the
+collar, open it as in step 5 of Assembly & use and lift the address card out
+of its pocket. Crush ribs hold the number card snug: open the door and press
+it out the back through the window with a toothpick or a pen tip. Swap the
+card and refit in assembly order, steps 3 to 5. Either card takes about 50
+minutes in one colour on the same basis.
 
 `privacy-dog-tag-coupon.scad` is the **print-this-first coupon** (about
 107 × 89 mm, 12 g): the real snap door with a tray that stands in for the
@@ -107,10 +123,10 @@ rest. Every piece is engraved underneath with a mark you set
 (`coupon_mark`: 1, 2, 3 ...), and every piece but the card head with the fit
 values it was printed with (the card head's are on the pocket it pairs with),
 so the pieces of two coupons cannot be mixed up once they are off the bed.
-Watch its first layer go down: each snap arch is one thin line, and if one
-skips, lifts or drags, stop and re-level before going on. It tells you
-whether your printer needs one of the four fit parameters nudged before you
-commit to the colour print.
+Watch its first layer go down: each snap arch is a strip just two lines
+wide, and if one skips, lifts or drags, stop and re-level before going on.
+It tells you whether your printer needs one of the four fit parameters
+nudged before you commit to the colour print.
 
 The whole coupon takes about 4½ hours on the 0.2 mm nozzle at 0.1 mm layers.
 Budget the half-day: it takes longer than any one part of the tag because it
@@ -134,8 +150,9 @@ plate reuses STLs it finds there, and an old one could carry an old phone
 number), then run `./scripts/plate.sh privacy-dog-tag` to get
 `build/privacy-dog-tag-plate.3mf` (run it from the repo's root). Without
 the repo's scripts, set `OPENSCADPATH` to the repo's `lib` folder first (the
-slider's arches come from `lib/compliant.scad`, and without it OpenSCAD only
-warns and leaves them out), then export each part with `-D 'part="shell"'`
+slider's arches and the address card's shoulder fillets come from
+`lib/compliant.scad`, and without it OpenSCAD only warns and leaves them
+out), then export each part with `-D 'part="shell"'`
 and so on (`shell`, `slider`, `number`, `address`, `back`, `clip`) and load
 the six STLs as separate objects. Never
 slice the assembled preview; it is one welded lump.
@@ -269,6 +286,11 @@ white name on your teal, the black digits and the orange hint on your
 white. (The door's white label is in the top of its grip pad, so only the
 slider itself shows it.) On a multi-material unit, look at the flush volumes
 during this test too: white straight after black is the change that smears.
+Look at the prime tower in each colour plate's preview as well: how tall it
+runs, and that its first layers are sound. On the teal and white plates every
+change is in the first 0.4 mm, so a tower that runs much higher is only the
+slicer's habit. Keep the purge in the tower, not in the parts: the four
+lettering layers are the face a reader sees, or lie just behind it.
 
 One-colour printer? Print each part in its own filament with the default
 `text_style = "deboss"`. The name and the door label read well engraved.

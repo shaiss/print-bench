@@ -3,9 +3,9 @@
 What each `cameras.conf` shot exists to show. A camera is frozen once a
 reviewer has seen its shot: add a line, never reframe one. Review round 1
 saw every shot above `coupon-underside`, review round 2 saw
-`coupon-underside`, review round 3 saw `coupon-gauge` and review round 4 saw
-`coupon-gauge-sight`, so they are all frozen; `arch-root` was added after
-round 4 and freezes once a reviewer has seen it.
+`coupon-underside`, review round 3 saw `coupon-gauge`, review round 4 saw
+`coupon-gauge-sight` and review round 5 saw `arch-root`, so every shot here
+is frozen.
 
 The assembled views are colour previews: every part in the colour it is meant
 to print in, with the lettering laid on in its ink colour. They are drawn

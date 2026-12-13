@@ -691,7 +691,22 @@ reprint it alone with `dt_fit` +0.05.
 - Bumper: TPU 95A, its own job, any nozzle.
 - Colour: one plate per base colour (teal: shell, back plate, clip; white:
   both cards; orange: slider), so each plate only changes filament during the
-  four layers its lettering occupies.
+  four layers its lettering occupies. Check the prime tower in each colour
+  plate's preview (how tall it runs, its first layers) and keep the purge in
+  the tower, not the parts: the lettering layers are a show face (Jane,
+  review round 5).
+- Print time (Drik, review round 5), PrusaSlicer 2.7.2 estimates in one
+  colour with the same config that gives the coupon's 4 h 31 min:
+  PrusaSlicer's own default speeds and no printer or filament profile, at a
+  0.2 mm nozzle, 0.1 mm layers, 3 perimeters and 100 % infill (solid infill
+  runs at the default 20 mm/s, so a real printer profile is usually quicker,
+  though Prusa's stock MK3 0.25 mm-nozzle speeds come out about the same;
+  doubling only the solid-infill speeds takes the number card from 50 to
+  37 min): shell 1 h 16 min, slider 37 min, number card 50 min, address
+  card 51 min, back plate 1 h 34 min, clip 46 min, about 5 h 53 min for the
+  six. CI's sticky times come from its fixed 0.4 mm / 0.2 mm test slice and
+  are not these: there the six sum to about 1 h 23 min and the coupon to
+  1 h 04 min.
 - Fits a 180 × 180 mm bed.
 
 ## Use
