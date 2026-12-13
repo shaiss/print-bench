@@ -575,6 +575,13 @@ taller tag (`tag_h`; the file refuses one too short and says how tall)
 Watch the coupon's first layer go down: each snap arch is a 0.45 mm strip,
 two lines wide, on the bed. If one skips, lifts or drags, stop, clean and re-level the bed
 before going on; a lifted arch is a spring that clicks wrong or cracks.
+The labels below are engraved `inlay_t` (0.4 mm, four layers) into the bed
+face, so they read the first layer too: shallow or fuzzy values mean it is
+over-squished, and that comes before any fit (Jane, review round 7).
+Print the coupon and the tag on the same printer, nozzle, flow calibration
+and spool: if any of them changes in between (a nozzle swap, a new flow
+calibration, another spool, or the same one left out damp), print the
+coupon again (Jane, review round 7).
 Every piece is engraved underneath with what it was printed with: the tray
 with all four fit values (`PAD`, `CARD`, `DET`, `CLIP`), the slider with
 `PAD` (on the back of its door bar, clear of the arches and of the fuse

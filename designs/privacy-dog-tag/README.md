@@ -22,7 +22,7 @@ to print in, closed (all a stranger sees) and with both things opened:
 Push the bar up, it snaps open and stays; pull the tab, the card comes out to
 a stop and cannot come off:
 
-![The door snapping open (slowed down for the eye; the real door snaps), then the address card pulled out](previews/reveal.gif)
+![The door snapping open (slowed down for the eye; the real door snaps between its two rests and will not stay half-open), then the address card pulled out](previews/reveal.gif)
 
 It is a flat plate about 52 mm across and 13 mm deep at the back, which on
 a 25 mm collar reads more like a small tracker than a hanging disc: check it
@@ -125,6 +125,9 @@ values it was printed with (the card head's are on the pocket it pairs with),
 so the pieces of two coupons cannot be mixed up once they are off the bed.
 Watch its first layer go down: each snap arch is a strip just two lines
 wide, and if one skips, lifts or drags, stop and re-level before going on.
+The values are engraved 0.4 mm into the bed face, so if they come out
+shallow or fuzzy, the first layer is over-squished: fix that before you
+trust any fit.
 It tells you whether your printer needs one of the four fit parameters
 nudged before you commit to the colour print.
 
@@ -140,7 +143,11 @@ split it to objects and delete all but the piece or pair that step tests
 nearly 2 hours for the rail piece and clip). The tray is the same whatever the four tuned values, so keep
 the one you have; its label then shows the first round's values, so read each new
 piece's own label instead. Tune all three steps in a day, then leave the door
-open overnight before you print the tag. `NOTES.md` has the procedure under
+open overnight before you print the tag. Print the coupon and the tag on the
+same printer, with the same nozzle, flow calibration and spool: the tuned
+values hold for that machine as it was. If any of that changes in between (a
+nozzle swap, a new flow calibration, another spool, or the same spool left
+out to take on damp), print the coupon again. `NOTES.md` has the procedure under
 "Print this first".
 
 The printable deliverable is a plate of the six rigid parts as six separate
