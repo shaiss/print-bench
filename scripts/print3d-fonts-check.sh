@@ -26,9 +26,9 @@
 #      styles of each family are nine distinct meshes (a style that silently
 #      collapsed onto a sibling would duplicate one), and the 16 Regular faces
 #      are 16 distinct meshes;
-#   5. cap ratios honest — each family's measured H height per unit size is
-#      within 1% of p3d_cap_ratio(), the number the printability-floor guard
-#      converts size to cap height with.
+#   5. cap ratios honest — every one of the 144 faces' measured H height per
+#      unit size is within 1% of p3d_cap_ratio(family, style), the number the
+#      printability-floor guard converts size to cap height with.
 #
 # Negative controls run every time, so the comparisons in (4) are proven able
 # to fail: a raw text() with a typo'd style must collapse onto one of that
@@ -161,6 +161,8 @@ def scad_str(s):
 echo_src = """use <print3d-text.scad>
 for (f = p3d_families()) echo(str("FAM|", f, "|", p3d_cap_ratio(f)));
 for (s = p3d_styles()) echo(str("STY|", s));
+for (f = p3d_families()) for (s = p3d_styles())
+    echo(str("CR|", f, "|", s, "|", p3d_cap_ratio(f, s), "|", p3d_font(f, s)));
 for (r = _p3d_charset()) echo(str("CS|", r[0], "|", r[1]));
 """
 rc, log = run_scad(echo_src, os.path.join(WORK, "lib.echo"), fmt="echo")
@@ -170,12 +172,14 @@ if rc != 0 or "ERROR" in log or "WARNING" in log:
 families = [(m.group(1), float(m.group(2)))
             for m in re.finditer(r'"FAM\|([^|]+)\|([0-9.eE+-]+)"', log)]
 styles = re.findall(r'"STY\|([^"]+)"', log)
+faces = [(m.group(1), m.group(2), float(m.group(3)), m.group(4))
+         for m in re.finditer(r'"CR\|([^|]+)\|([^|]+)\|([0-9.eE+-]+)\|([^"]+)"', log)]
 charset = set()
 for m in re.finditer(r'"CS\|(\d+)\|(\d+)"', log):
     charset.update(range(int(m.group(1)), int(m.group(2)) + 1))
-if len(families) != 16 or len(styles) != 9:
-    fail(f"expected 16 families x 9 styles, the library reports "
-         f"{len(families)} x {len(styles)}")
+if len(families) != 16 or len(styles) != 9 or len(faces) != 144:
+    fail(f"expected 16 families x 9 styles = 144 faces, the library reports "
+         f"{len(families)} x {len(styles)} ({len(faces)} cap ratios)")
     sys.exit(1)
 
 
@@ -331,19 +335,23 @@ def y_extent(tris):
     return max(ys) - min(ys)
 
 
+# Every face, not just Regular: the styles of one family differ by up to 9%
+# (Serif ExtraLight's H is 7% shorter than Regular's), and the floor guard
+# judges a light face on its own ratio. Rendered raw (text() with the font
+# string) so a face whose floor exceeds size 10 is still measured.
 drift = 0
-for fam, ratio in families:
-    _, tris = render(f"cap-{fam}", "wrapper", fam, "Regular", s="H", size=10)
+for fam, sty, ratio, font in faces:
+    _, tris = render(f"cap-{fam}-{sty}", "raw", raw=font, s="H", size=10)
     if tris is None:
         continue
     measured = y_extent(tris) / 10
     if abs(measured - ratio) > RATIO_TOL * ratio:
         drift += 1
-        fail(f"{fam}: measured cap ratio {measured:.4f} vs p3d_cap_ratio() "
+        fail(f"{fam} {sty}: measured cap ratio {measured:.4f} vs p3d_cap_ratio() "
              f"{ratio:.4f} (> {RATIO_TOL:.0%}) — the printability-floor guard "
              "would convert size to the wrong cap height")
 if not drift:
-    ok(f"all {len(families)} cap ratios within {RATIO_TOL:.0%} of the measured H height")
+    ok(f"all {len(faces)} face cap ratios within {RATIO_TOL:.0%} of the measured H height")
 
 sys.exit(1 if failures else 0)
 PY

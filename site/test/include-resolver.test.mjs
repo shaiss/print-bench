@@ -188,6 +188,9 @@ test("font refs are skipped while the wrapper that uses them still resolves", ()
       assert.doesNotMatch(key, /\.(ttf|otf|ttc)$/i, `font file embedded in model.files: ${key}`);
     }
     assert.doesNotMatch(JSON.stringify(m.files), /BINARYFONT/, "font bytes reached the bundle");
+    // ...and it says what it left out, so the page can withhold an STL whose
+    // lettering would be the site's stand-in face.
+    assert.deepEqual(m.omittedFonts, ["fonts/Face-Bold.OTF", "fonts/Face-Regular.ttf"]);
   } finally {
     rmSync(parent, { recursive: true, force: true });
   }

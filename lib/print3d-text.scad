@@ -37,7 +37,7 @@
 //            halign = "left", valign = "baseline", spacing = 1,
 //            nozzle = 0.4, allow_below_floor = false)
 //       text() in a Print3D face. `size` is OpenSCAD's text size; the cap
-//       height it produces is p3d_cap_h(family, size). `nozzle` scales the
+//       height it produces is p3d_cap_h(family, size, style). `nozzle` scales the
 //       printability floor; `allow_below_floor = true` waives it, for a
 //       calibration coupon that deliberately prints below the measured floor
 //       (never for a production label).
@@ -47,9 +47,12 @@
 //       `use <print3d-text.scad>` so the fonts are registered.
 //   p3d_families()                     -> the 16 family slugs
 //   p3d_styles()                       -> the 9 style names
-//   p3d_cap_ratio(family)              -> measured cap height per unit size
-//   p3d_cap_h(family, size)            -> cap height (mm) text() renders at size
-//   p3d_size_for_cap(family, cap_h)    -> the size that renders cap height cap_h
+//   p3d_cap_ratio(family, style = "Regular")
+//                                      -> measured cap height per unit size
+//   p3d_cap_h(family, size, style = "Regular")
+//                                      -> cap height (mm) text() renders at size
+//   p3d_size_for_cap(family, cap_h, style = "Regular")
+//                                      -> the size that renders cap height cap_h
 //   p3d_min_cap_h(family, style = "Regular", nozzle = 0.4)
 //                                      -> printability floor, cap height mm
 //   p3d_min_size(family, style = "Regular", nozzle = 0.4)
@@ -110,19 +113,24 @@
 // smallest size tested".
 //
 // Cap height is measured here, not assumed. OpenSCAD's `size` is close to but
-// not equal to cap height for these faces: _p3d_table() carries each family's
-// H height per unit size, measured on its Regular face (OpenSCAD 2021.01, the
-// vendored files), and scripts/print3d-fonts-check.sh re-measures all 16 on
-// every check.sh run and fails on a drift over 1%. Other styles of a family
-// differ from Regular by a few percent (Celtic Black's H is the outlier,
-// ~9% taller), which the floor's "lower bound" caveat above already covers.
+// not equal to cap height for these faces, and the styles of one family
+// differ: Serif ExtraLight's H is 7% shorter than Serif Regular's, Celtic
+// Black's 9% taller, an Outline face's H (its outer wall) ~9% taller and a
+// Background face's (its plaque) ~25%. _p3d_table() carries the H height per
+// unit size of every one of the 144 faces (OpenSCAD 2021.01, the vendored
+// files), and scripts/print3d-fonts-check.sh re-measures all 144 on every
+// check.sh run and fails on a drift over 1%. p3d_cap_h() reports a face's own
+// H. The floor guard judges a face on the smaller of its own ratio and its
+// family's Regular one, so a short light face is held to its real cap height
+// while an Outline wall or a Background plaque cannot pass a letter that is
+// smaller than the floor it was measured at (_p3d_floor_ratio()).
 //
 // GUARDS (every one has a refusing case in print3d-text-guards.conf)
 //   family in p3d_families(); style in p3d_styles(); s a non-empty string
 //   whose every character is in the fonts' cmap; size > 0; nozzle > 0;
 //   spacing > 0; halign in left/center/right and valign in
 //   top/center/baseline/bottom (text() silently ignores anything else);
-//   allow_below_floor a boolean; p3d_cap_h(family, size) >=
+//   allow_below_floor a boolean; size x _p3d_floor_ratio(family, style) >=
 //   p3d_min_cap_h(family, style, nozzle) unless allow_below_floor.
 //
 // $fn/$fa/$fs are the caller's: nothing here is a fit, so glyph curves follow
@@ -285,28 +293,46 @@ use <print3d-fonts/dist/Print3D_Fantasy/Print3DFantasy-Background.ttf>
 
 // ---------------------------------------------------------------------------
 // The family table. One row per family:
-//   [slug, family name, cap ratio, Regular floor, ExtraLight floor, Light floor]
+//   [slug, family name, cap ratios, Regular floor, ExtraLight floor, Light floor]
 // Floors are cap heights in mm at a 0.4 mm nozzle (sources in the header).
-// The cap ratio is the measured H height (mm) per unit text() size on the
-// family's Regular face — re-measured by scripts/print3d-fonts-check.sh.
+// Cap ratios are the measured H height (mm) per unit text() size of each
+// face, in p3d_styles() order: ExtraLight, Light, Regular, Bold, Black,
+// Slanted, Italic, Outline, Background — all 144 re-measured by
+// scripts/print3d-fonts-check.sh.
 // ---------------------------------------------------------------------------
 function _p3d_table() = [
-    ["sans-round",  "Sans Round",  0.9721, 3.5,  6.0,  3.5],
-    ["sans-square", "Sans Square", 0.9722, 3.5,  6.0,  3.5],
-    ["mono-round",  "Mono Round",  0.9721, 3.5,  6.0,  3.5],
-    ["mono-square", "Mono Square", 0.9722, 3.5,  6.0,  3.5],
-    ["stencil",     "Stencil",     0.9725, 5.0,  8.0,  5.0],
-    ["techno",      "Techno",      0.9728, 3.5,  6.0,  3.5],
-    ["runic",       "Runic",       0.9723, 3.5,  6.0,  6.0],
-    ["serif",       "Serif",       1.0473, 3.5, 10.0,  5.0],
-    ["serif-mono",  "Serif Mono",  1.0106, 3.5,  5.0,  4.0],
-    ["slab",        "Slab",        0.9949, 4.0, 10.0,  6.0],
-    ["humanist",    "Humanist",    0.9862, 3.5,  6.0,  4.0],
-    ["cartoon",     "Cartoon",     0.9840, 3.5,  6.0,  5.0],
-    ["fancy",       "Fancy",       0.9984, 4.0,  8.0,  6.0],
-    ["gothic",      "Gothic",      1.0019, 3.5,  8.0,  5.0],
-    ["celtic",      "Celtic",      1.0130, 5.0, 10.0, 10.0],
-    ["fantasy",     "Fantasy",     1.0074, 5.0, 10.0, 10.0],
+    ["sans-round", "Sans Round",  [0.9724, 0.9718, 0.9721, 0.9726, 0.9725, 0.9720, 0.9730, 1.0602, 1.2182],
+                                   3.5,  6.0,  3.5],
+    ["sans-square", "Sans Square", [0.9725, 0.9728, 0.9722, 0.9722, 0.9728, 0.9725, 0.9722, 1.0611, 1.2214],
+                                   3.5,  6.0,  3.5],
+    ["mono-round", "Mono Round",  [0.9724, 0.9718, 0.9721, 0.9726, 0.9727, 0.9720, 0.9730, 1.0602, 1.2182],
+                                   3.5,  6.0,  3.5],
+    ["mono-square", "Mono Square", [0.9725, 0.9728, 0.9722, 0.9722, 0.9722, 0.9725, 0.9722, 1.0611, 1.2214],
+                                   3.5,  6.0,  3.5],
+    ["stencil",    "Stencil",     [0.9724, 0.9723, 0.9725, 0.9721, 0.9723, 0.9725, 0.9722, 1.0614, 1.2214],
+                                   5.0,  8.0,  5.0],
+    ["techno",     "Techno",      [0.9728, 0.9728, 0.9728, 0.9728, 0.9728, 0.9728, 0.9728, 1.0611, 1.2208],
+                                   3.5,  6.0,  3.5],
+    ["runic",      "Runic",       [0.9726, 0.9724, 0.9723, 0.9721, 0.9721, 0.9722, 0.9722, 1.0614, 1.2173],
+                                   3.5,  6.0,  6.0],
+    ["serif",      "Serif",       [0.9728, 0.9837, 1.0473, 0.9888, 0.9834, 1.0473, 1.0032, 1.1289, 1.2918],
+                                   3.5, 10.0,  5.0],
+    ["serif-mono", "Serif Mono",  [0.9446, 0.9613, 1.0106, 1.0003, 1.0554, 1.0106, 1.0112, 1.0950, 1.2663],
+                                   3.5,  5.0,  4.0],
+    ["slab",       "Slab",        [0.9723, 0.9835, 0.9949, 0.9865, 0.9833, 0.9949, 0.9942, 1.0780, 1.2447],
+                                   4.0, 10.0,  6.0],
+    ["humanist",   "Humanist",    [0.9722, 0.9834, 0.9862, 0.9837, 1.0003, 0.9862, 0.9856, 1.0691, 1.2307],
+                                   3.5,  6.0,  4.0],
+    ["cartoon",    "Cartoon",     [0.9400, 0.9590, 0.9840, 0.9853, 1.0000, 0.9841, 0.9841, 1.0682, 1.2282],
+                                   3.5,  6.0,  5.0],
+    ["fancy",      "Fancy",       [0.9728, 0.9834, 0.9984, 0.9875, 0.9830, 0.9984, 1.0000, 1.0842, 1.2614],
+                                   4.0,  8.0,  6.0],
+    ["gothic",     "Gothic",      [0.9725, 0.9853, 1.0019, 0.9896, 0.9846, 1.0024, 1.0019, 1.0838, 1.2463],
+                                   3.5,  8.0,  5.0],
+    ["celtic",     "Celtic",      [0.9339, 0.9616, 1.0130, 1.0666, 1.1021, 1.0130, 1.0130, 1.1024, 1.2557],
+                                   5.0, 10.0, 10.0],
+    ["fantasy",    "Fantasy",     [0.9417, 0.9597, 1.0074, 0.9980, 1.0511, 1.0074, 1.0058, 1.0910, 1.2519],
+                                   5.0, 10.0, 10.0],
 ];
 
 function _p3d_outline_floor() = 10.0;   // every Outline face, 0.4 mm nozzle
@@ -380,21 +406,37 @@ function p3d_font(family = "sans-round", style = "Regular") =
     assert(_p3d_style_ok("p3d_font", style))
     str("Print3D ", _p3d_row(family)[1], ":style=", style);
 
-function p3d_cap_ratio(family) =
-    assert(_p3d_family_ok("p3d_cap_ratio", family))
-    _p3d_row(family)[2];
+function _p3d_style_index(style) =
+    [for (i = [0 : len(p3d_styles()) - 1]) if (p3d_styles()[i] == style) i][0];
 
-function p3d_cap_h(family, size) =
+function p3d_cap_ratio(family, style = "Regular") =
+    assert(_p3d_family_ok("p3d_cap_ratio", family))
+    assert(_p3d_style_ok("p3d_cap_ratio", style))
+    _p3d_row(family)[2][_p3d_style_index(style)];
+
+function p3d_cap_h(family, size, style = "Regular") =
     assert(_p3d_family_ok("p3d_cap_h", family))
+    assert(_p3d_style_ok("p3d_cap_h", style))
     assert(is_num(size) && size > 0,
            str("p3d_cap_h: size must be positive (mm), got ", size))
-    size * _p3d_row(family)[2];
+    size * p3d_cap_ratio(family, style);
 
-function p3d_size_for_cap(family, cap_h) =
+function p3d_size_for_cap(family, cap_h, style = "Regular") =
     assert(_p3d_family_ok("p3d_size_for_cap", family))
+    assert(_p3d_style_ok("p3d_size_for_cap", style))
     assert(is_num(cap_h) && cap_h > 0,
            str("p3d_size_for_cap: cap_h must be positive (mm), got ", cap_h))
-    cap_h / _p3d_row(family)[2];
+    cap_h / p3d_cap_ratio(family, style);
+
+// The ratio the printability floor is judged on: the face's own, but never
+// more than Regular's. A lighter face's H is shorter than Regular's (Serif
+// ExtraLight by 7%), so its own ratio is what keeps a too-small light word
+// out. An Outline face's H is its outer wall and a Background face's is its
+// plaque, both taller than the letter the floor was measured on, and a heavy
+// face may be taller too — judging those on their own ratio would let a
+// smaller letter through, so the smaller of the two decides.
+function _p3d_floor_ratio(family, style) =
+    min(p3d_cap_ratio(family, style), p3d_cap_ratio(family, "Regular"));
 
 function p3d_min_cap_h(family, style = "Regular", nozzle = 0.4) =
     assert(_p3d_family_ok("p3d_min_cap_h", family))
@@ -408,7 +450,10 @@ function p3d_min_cap_h(family, style = "Regular", nozzle = 0.4) =
     base * nozzle / _p3d_ref_nozzle();
 
 function p3d_min_size(family, style = "Regular", nozzle = 0.4) =
-    p3d_min_cap_h(family, style, nozzle) / p3d_cap_ratio(family);
+    assert(_p3d_family_ok("p3d_min_size", family))
+    assert(_p3d_style_ok("p3d_min_size", style))
+    assert(_p3d_nozzle_ok("p3d_min_size", nozzle))
+    p3d_min_cap_h(family, style, nozzle) / _p3d_floor_ratio(family, style);
 
 function _p3d_cp_ok(cp) =
     len([for (r = _p3d_charset()) if (cp >= r[0] && cp <= r[1]) 1]) > 0;
@@ -455,10 +500,10 @@ module p3d_text(s, size, family = "sans-round", style = "Regular",
     assert(is_bool(allow_below_floor),
            str("p3d_text: allow_below_floor must be true or false, got ",
                allow_below_floor))
-    let (cap = p3d_cap_h(family, size),
+    let (cap = size * _p3d_floor_ratio(family, style),
          floor_cap = p3d_min_cap_h(family, style, nozzle),
-         // 1e-9: p3d_min_size() divides by the ratio that p3d_cap_h()
-         // multiplies by, so a size taken from it must not miss by a ulp.
+         // 1e-9: p3d_min_size() divides by the ratio this multiplies by,
+         // so a size taken from it must not miss by a ulp.
          ok = allow_below_floor || cap >= floor_cap - 1e-9)
     assert(ok, ok ? "" :
            str("p3d_text: cap height ", cap, " mm (size ", size,

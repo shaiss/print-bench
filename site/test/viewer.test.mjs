@@ -19,7 +19,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 import { readDesigns } from "../lib/content.mjs";
-import { buildModel, hasConfigurator } from "../lib/model.mjs";
+import { browserStlFaithful, buildModel, hasConfigurator } from "../lib/model.mjs";
 import { designPage } from "../lib/templates.mjs";
 
 const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -215,5 +215,43 @@ test("the build actually writes model.json and vendors three into the output", (
     }
   } finally {
     rmSync(out, { recursive: true, force: true });
+  }
+});
+
+// A design whose lettering uses vendored fonts (lib/print3d-text.scad) gets a
+// model bundle WITHOUT those fonts — the bundle is text — so a browser render
+// draws stand-in letters. The configurator must then be preview-only: no
+// download button, the script told so, and a note saying why. A stencil
+// face's bridged counters would otherwise ship unbridged in a "Download STL".
+// The negative half: an ordinary tunable design keeps its download.
+test("a design whose fonts the bundle omits gets a preview-only configurator", () => {
+  const lettered = fixture({
+    "lib/fonts/Face-Regular.ttf": "BINARYFONT",
+    "lib/text-lib.scad": "use <fonts/Face-Regular.ttf>\nmodule t() square(1);\n",
+    "designs/tag/tag.scad": "use <text-lib.scad>\n/* [Main] */\n// width in mm\nw = 20;\nt();\n",
+    "designs/tag/README.md": "# Tag\n\nA lettered tag.\n",
+  });
+  const plain = fixture({
+    "designs/knob/knob.scad": "/* [Main] */\n// diameter in mm\ndia = 20;\ncylinder(d=dia, h=5);\n",
+    "designs/knob/README.md": "# Knob\n\nA tunable knob.\n",
+  });
+  try {
+    const tag = page(lettered, "tag");
+    assert.ok(hasConfigurator(tag.model), "test precondition: the tag is tunable");
+    assert.deepEqual(tag.model.omittedFonts, ["fonts/Face-Regular.ttf"]);
+    assert.equal(browserStlFaithful(tag.model), false);
+    assert.match(tag.html, /data-stl-download="off"/, "the script must be told to withhold the STL");
+    assert.doesNotMatch(tag.html, /data-download/, "no download button for stand-in lettering");
+    assert.match(tag.html, /Preview only/);
+
+    const knob = page(plain, "knob");
+    assert.deepEqual(knob.model.omittedFonts, []);
+    assert.equal(browserStlFaithful(knob.model), true);
+    assert.doesNotMatch(knob.html, /data-stl-download/);
+    assert.match(knob.html, /<a class="btn" data-download hidden>Download STL<\/a>/);
+    assert.doesNotMatch(knob.html, /Preview only/);
+  } finally {
+    rmSync(lettered, { recursive: true, force: true });
+    rmSync(plain, { recursive: true, force: true });
   }
 });

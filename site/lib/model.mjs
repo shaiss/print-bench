@@ -56,15 +56,29 @@ export function buildModel(repoRoot, design) {
     return null;
   };
 
+  const omitted = [];
+  const files = includeClosure(source, resolve, new Set(), omitted);
   return {
     name: design.name,
     title: design.title,
     entry,
     source,
-    files: includeClosure(source, resolve),
+    files,
+    // Font files the design registers but the bundle leaves out (see
+    // includeClosure): a browser render of it draws stand-in lettering.
+    omittedFonts: [...new Set(omitted)].sort(),
     sections,
     asserts,
   };
+}
+
+/**
+ * Whether an STL rendered in the browser is the design's real geometry. Not
+ * when the bundle omits fonts: the lettering would be the site's stand-in
+ * face, and a stencil's bridges would be missing from it.
+ */
+export function browserStlFaithful(model) {
+  return !(model && model.omittedFonts && model.omittedFonts.length);
 }
 
 /** Whether this model exposes tunable parameters — i.e. gets a configurator. */

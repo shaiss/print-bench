@@ -184,7 +184,8 @@ combine with it — but still gets vendored cleanly and named in `LICENSE`.
   OFL), never sell the fonts on their own, and ship `LICENSE`/`OFL.txt` with
   them wherever the font files themselves are redistributed. The product site
   does not redistribute them — its browser model bundle skips font refs
-  (`site/lib/scadparams.mjs`). Not in `COPYLEFT_ROOTS` for that reason.
+  (`site/lib/scadparams.mjs`). They are not in `COPYLEFT_ROOTS`, because the
+  OFL never reaches what is made with them.
 - **CC-BY-SA-4.0 vs. software.** The first-party tree's own copyleft is a
   creative-works license, chosen deliberately to keep one license over a tree
   whose code and designs are inseparable in the artifact they produce; the

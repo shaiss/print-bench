@@ -48,11 +48,15 @@ plate_h  = grid_y + 4 * cell_h + 4;
 echo(families = p3d_families(), styles = p3d_styles());
 echo(font = p3d_font("gothic", "Bold"),
      cap_ratio = p3d_cap_ratio("serif"),
+     cap_ratio_extralight = p3d_cap_ratio("serif", "ExtraLight"),
      cap_h = p3d_cap_h("humanist", 6),
+     cap_h_black = p3d_cap_h("celtic", 6, "Black"),
      size_for_5mm_caps = p3d_size_for_cap("slab", 5),
+     size_for_12mm_outline = p3d_size_for_cap("sans-round", 12, "Outline"),
      floor_regular = p3d_min_cap_h("celtic"),
      floor_outline_06 = p3d_min_cap_h("techno", "Outline", 0.6),
      min_size = p3d_min_size("stencil"),
+     min_size_extralight = p3d_min_size("serif", "ExtraLight"),
      ok_latin = p3d_text_ok("Grüße ±0.2 °C ✓"),
      ok_cjk = p3d_text_ok("日本"));
 
@@ -72,10 +76,14 @@ module style_rows_2d()
                        styles_y + (1 - row) * (style_size + 6)])
                 p3d_text("Ag", style_size, "sans-round", s);
 
-// The boundary: text at exactly p3d_min_size() must pass p3d_text's own floor.
-module floor_probe_2d()
+// The boundary: text at exactly p3d_min_size() must pass p3d_text's own floor
+// — for a Regular face, and for a light face judged on its own, shorter H.
+module floor_probe_2d() {
     translate([plate_w - 6, badge_y])
         p3d_text("min", p3d_min_size("humanist"), "humanist", halign = "right");
+    translate([6, badge_y])
+        p3d_text("l", p3d_min_size("serif", "ExtraLight"), "serif", "ExtraLight");
+}
 
 module badge_2d(style)
     translate([plate_w / 2, badge_y])

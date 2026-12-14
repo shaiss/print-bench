@@ -3,7 +3,7 @@
 
 import { AVATAR_STYLES, AVATAR_BACKGROUND } from "./avatars.mjs";
 import { escapeHtml, inlineMarkdown, plainText } from "./markdown.mjs";
-import { hasConfigurator } from "./model.mjs";
+import { browserStlFaithful, hasConfigurator } from "./model.mjs";
 import { humanSize } from "./releases.mjs";
 import { SEAM } from "./seam.mjs";
 import { memberProfile, memberTeams } from "./profile.mjs";
@@ -439,12 +439,21 @@ ${gallery}
  */
 function configuratorPanel(design, model) {
   const count = model.sections.reduce((n, s) => n + s.params.length, 0);
+  const faithful = browserStlFaithful(model);
+  const fontNote = faithful
+    ? ""
+    : `
+  <p class="cfg-caveat"><strong>Preview only.</strong> This design's lettering
+  uses fonts the in-browser renderer does not load, so a render here draws
+  stand-in letters and offers no STL download. Print the files this project
+  ships.</p>`;
   return `
 <section class="cfg" id="configure"
   data-configurator="/${design.relDir}/model.json"
   data-runtime="/assets/openscad/openscad.js"
   data-worker="/assets/openscad-worker.js"
-  data-font="/assets/openscad/design.ttf">
+  data-font="/assets/openscad/design.ttf"${faithful ? "" : `
+  data-stl-download="off"`}>
   <h2>Make it fit</h2>
   <p>This design has <strong>${count} tunable parameters</strong>. Change them
   and render your own STL — OpenSCAD runs in your browser, so nothing is
@@ -452,14 +461,14 @@ function configuratorPanel(design, model) {
   <p class="cfg-caveat"><strong>An STL you configure here is ungated.</strong>
   The files this project ships have each passed a printability check and a
   PrusaSlicer test-slice; your variant has not. Treat it as a starting point,
-  and print the fit coupon first if the design has one.</p>
+  and print the fit coupon first if the design has one.</p>${fontNote}
   <button class="btn btn-primary" type="button" data-open>Open the configurator</button>
   <div class="cfg-panel" data-panel hidden>
     <div class="cfg-controls" data-controls></div>
     <div class="cfg-actions">
       <button class="btn btn-primary" type="button" data-render>Render STL</button>
       <button class="btn" type="button" data-reset>Reset</button>
-      <a class="btn" data-download hidden>Download STL</a>
+      ${faithful ? `<a class="btn" data-download hidden>Download STL</a>` : ""}
     </div>
     <p class="cfg-status" data-status></p>
     <div class="cfg-diagnostics" data-diagnostics hidden></div>

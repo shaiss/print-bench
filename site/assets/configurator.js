@@ -12,6 +12,10 @@
   const runtimeUrl = root.getAttribute("data-runtime");
   const workerUrl = root.getAttribute("data-worker");
   const fontUrl = root.getAttribute("data-font") || null;
+  // Off when the design's lettering uses fonts the browser render cannot
+  // load (site/lib/model.mjs browserStlFaithful): the STL would carry
+  // stand-in letters, so the render stays a preview.
+  const stlDownload = root.getAttribute("data-stl-download") !== "off";
 
   const openBtn = root.querySelector("[data-open]");
   const panel = root.querySelector("[data-panel]");
@@ -177,7 +181,12 @@
 
       const seconds = (msg.elapsedMs / 1000).toFixed(1);
       const kb = Math.round(msg.stl.byteLength / 1024);
-      setStatus(`Done in ${seconds}s — ${kb} KB STL ready.`, "ok");
+      setStatus(
+        stlDownload
+          ? `Done in ${seconds}s — ${kb} KB STL ready.`
+          : `Done in ${seconds}s — preview only (stand-in lettering, no download).`,
+        "ok"
+      );
       showDiagnostics(msg.diagnostics);
 
       if (!msg.usedManifold) {
@@ -187,6 +196,7 @@
         ]);
       }
 
+      if (!stlDownload || !downloadBtn) return;
       if (lastUrl) URL.revokeObjectURL(lastUrl);
       lastUrl = URL.createObjectURL(new Blob([msg.stl], { type: "model/stl" }));
       downloadBtn.href = lastUrl;
@@ -223,7 +233,7 @@
     if (busy) return;
     busy = true;
     renderBtn.disabled = true;
-    downloadBtn.hidden = true;
+    if (downloadBtn) downloadBtn.hidden = true;
     showDiagnostics(null);
     setStatus("starting…");
     ensureWorker().postMessage({
@@ -243,6 +253,6 @@
     buildControls();
     showDiagnostics(null);
     setStatus("");
-    downloadBtn.hidden = true;
+    if (downloadBtn) downloadBtn.hidden = true;
   });
 })();
