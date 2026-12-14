@@ -1,0 +1,32 @@
+# Deterministic fuse detector (tools/printcheck fusecheck), run on the SLICED
+# STLs. The slider is one piece by design: the snap arches ARE the connection
+# between the door and its frame, so a raw body count proves nothing. Drop the
+# middle of both arch fans (each arch stays rooted in the frame at one end and
+# in the stem at the other) and the part must fall into exactly two bodies,
+# the frame and the door. A weld anywhere else along the door's travel (the
+# door bar in its guides, the grip pad in the window, the stem against the
+# top of the frame) keeps it at one.
+#
+# flexure zones, in the slider's print frame (bed at z = 0, part centred):
+# x 2.5..17.5 on each side of the stem, y -2.5..9.8 (every arch, closed), and
+# every z the part reaches. Nothing else of the slider lies in that box at any
+# height: the frame's side walls sit outside x = 17.5, the stem inside
+# x = 2.5, the door bar and its grip pad below y = -2.5.
+#
+# The box is fixed, so it is valid for the default geometry this manifest
+# gates (tag_w 52, tag_h 33, digit_h 2.9). A customised tag moves the arches
+# and has to re-derive it.
+flexure 2.5,-2.5,-0.1:17.5,9.8,10
+flexure -17.5,-2.5,-0.1:-2.5,9.8,10
+assert privacy-dog-tag-slider.stl =2
+# The coupon carries the same slider in the same place, plus five loose
+# pieces: tray, pocket slice, card head, rail slice, clip. 6 raw, 7 split.
+assert privacy-dog-tag-coupon.stl =7
+# The print plate (the default export) carries the same slider at the origin,
+# where the flexure zones are, and the five other rigid parts 10 mm or more
+# outside them: 6 raw, 7 split. Five raw (six split) would mean two parts
+# touching, which "Split to objects" in a slicer could not take apart.
+assert privacy-dog-tag-print-plate.stl =7
+# Known-fused control: the same slider with a 6 mm weld across the gap under
+# the door bar. It must stay one body with the zones dropped.
+control fused 1

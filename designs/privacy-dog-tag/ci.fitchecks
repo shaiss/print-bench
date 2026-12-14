@@ -1,0 +1,76 @@
+# Boolean fit gates (scripts/gate.sh). Each part renders the INTERSECTION of
+# parts that must not collide: "<part> empty" must render zero facets, and
+# every "<part> interferes" is a negative control that must render some,
+# proving the empty checks beside it can fail.
+#
+# Assembled, as designed (nominal: crush features off, faces that merely
+# touch pulled 0.005 mm apart):
+#   fit-stack       every pair of neighbouring parts, home position: shell,
+#                   slider, number card, address card, back plate, collar clip
+#   fit-stack-ctrl  the same with the number card shifted 0.4 mm sideways
+#   fit-pads        the slider frame's anchor pads DO reach the shell walls
+#                   (they are the arches' abutment: a gap here means no snap)
+fit-stack       empty
+fit-stack-ctrl  interferes
+fit-pads        interferes
+# The door at the end of its travel, and 0.2 mm past it (the hard stop exists;
+# 0.2, not 0.3, which is exactly the grip pad's clearance to the window top and
+# would leave the control touching face to face):
+fit-door-max    empty
+fit-door-over   interferes
+# The coupon's slider in its tray: the right way round it drops in clear (the
+# tray's key pins sit in the gap the top arch never reaches); turned end for
+# end, its door bar lands on the pins.
+fit-tray        empty
+fit-tray-ctrl   interferes
+# every coupon label leaves 0.55 mm or more of its piece behind it; run right
+# through the piece, the control must come out the other side
+fit-coupon-labels       empty
+fit-coupon-labels-ctrl  interferes
+# What must NOT come apart (each of these is a retention feature, so the
+# "interference" is the design working):
+#   fit-captive     the address card pulled 1 mm past its stops (rendered
+#                   without its detent bumps, so only the stops can catch)
+#   fit-latch       the back plate pushed 1 mm back out past its pawls
+#   fit-dovetail    the back plate lifted 0.5 mm straight off the shell
+#   fit-clip-lift   the collar clip lifted 0.5 mm out of its rail grooves
+#   fit-clip-latch  the collar clip pulled 0.6 mm back out past its hooks
+fit-captive     interferes
+fit-latch       interferes
+fit-dovetail    interferes
+fit-clip-lift   interferes
+fit-clip-latch  interferes
+# ... and what must still move: the address card with its bumps, 0.02 mm short
+# of its stops (it reaches its "out" notches without a collision), and the
+# latched collar clip (hooks out = fingers pinched) pushed in by its free play
+# less 0.02 mm: its pinch ears are the stop, so 0.05 mm past the free play must
+# collide.
+fit-card-out      empty
+fit-clip-in       empty
+fit-clip-in-ctrl  interferes
+# ... and what must go together: the back plate (teeth retracted) at four
+# stations along its slide-in path.
+fit-back-slide  empty
+# Colour bodies: no ink hangs outside the part it colours and no two colours
+# claim the same volume; the control slides the inks 30 mm off their parts.
+fit-ink         empty
+fit-ink-ctrl    interferes
+# The privacy itself, seen square-on from the front (2D outlines, extruded):
+#   fit-number-hidden   door closed: no part of a digit shows in the window
+#   fit-number-hidden-loose  the same with the door where it settles shut at
+#                       the loose end of the pad fit (it sits up to 0.4 mm open)
+#   fit-number-shown    door open by s_see (the opening the model calls
+#                       "digits clear"): no part of a digit is still covered
+#   fit-address-hidden  card home: no part of an address line is outside the tag
+#   fit-address-shown   card pulled to its stop: no part of a line is still
+#                       behind the tag or its bumper
+# Each control is the same picture at the other end of the travel.
+fit-number-hidden        empty
+fit-number-hidden-ctrl   interferes
+fit-number-hidden-loose  empty
+fit-number-shown         empty
+fit-number-shown-ctrl    interferes
+fit-address-hidden       empty
+fit-address-hidden-ctrl  interferes
+fit-address-shown        empty
+fit-address-shown-ctrl   interferes
