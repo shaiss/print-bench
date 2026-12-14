@@ -682,19 +682,23 @@ Its label then shows the first round's values, so go by each new piece's own
 label. Tune the three steps in one day, then leave the door open overnight
 (step 1) before committing to the colour print.
 
-1. **The door (`pad_squeeze`).** First, over the edge of a bin, flex the
-   door up and down a few times: a stiff or gritty first flex is strings
-   breaking. Then puff or soft-brush across the arches. Press the slider
-   into the tray, grip pad up, until it sits flat. It only goes in one way:
-   the two pins in the tray's floor sit above the top arch. Push the bar up:
-   it must click and stay. Click it shut and open a few times, then puff or
-   brush across the arches and the tray again before you judge where the
-   bar parks: a hair left lying across a gap moves the park, the one reading
-   this step is for (Jane, review round 15). Push it up once more, let go
-   and look at the upper edge of the wide door bar (not of the raised
-   grip pad on it): it must rest somewhere along the notches cut in the
-   tray's two rims. The notches span where the door parks across the whole
-   pad-fit window. Look down on it first, as
+1. **The door (`pad_squeeze`).** Take the slider off a cooled bed by flexing
+   the sheet, never with a blade under an arch or at the sides (Print
+   settings, Textured PEI): a blade snaps an arch at its root, and a broken
+   arch looks like a fit to tune, so this step would tune the door to a
+   coupon the blade broke (Jane, review round 17). Then, over the edge of a
+   bin, flex the door up and down a few times: a stiff or gritty first flex
+   is strings breaking. Then puff or soft-brush across the arches. Press the
+   slider into the tray, grip pad up, until it sits flat. It only goes in
+   one way: the two pins in the tray's floor sit above the top arch. Push
+   the bar up: it must click and stay. Click it shut and open a few times,
+   then puff or brush across the arches and the tray again before you judge
+   where the bar parks: a hair left lying across a gap moves the park, the
+   one reading this step is for (Jane, review round 15). Push it up once
+   more, let go and look at the upper edge of the wide door bar (not of the
+   raised grip pad on it): it must rest somewhere along the notches cut in
+   the tray's two rims. The notches span where the door parks across the
+   whole pad-fit window. Look down on it first, as
    `previews/coupon-gauge-sight.png` does: the bar's edge, carried across
    to each rim, should land inside both notches. Then look along the rim,
    as `previews/coupon-gauge.png` does: the bar's edge should run into the

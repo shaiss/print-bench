@@ -15,7 +15,7 @@ print that tunes the four fits to your printer.
 
 ![Product shot, front, door shut: the whole tag in one satin teal (PETG parts, TPU rim bumper), lettering engraved; the collar clip is on the back](previews/product-hero.png)
 
-![Product shot, opened, from above: the same satin teal, the door clicked open on the phone number and the address card pulled out to its stop](previews/product-revealed.png)
+![Product shot, opened, from above: the same tag in the same satin teal (PETG parts, TPU rim bumper), the door clicked open on the phone number and the address card pulled out to its stop](previews/product-revealed.png)
 
 The studio shots above are one colour because they are path-traced from the
 one-colour mesh of the assembled tag (`part = "posed"`). They and the two
@@ -25,7 +25,16 @@ in, closed (all a stranger sees) and with both things opened:
 
 ![The tag closed, in colour](previews/hero.png)
 
+The camera's tilt makes SLIDE look higher than UP (square-on they share one
+baseline) and the door bar's left end look as if it rides over the frame:
+the door bar runs 1.6 mm past each side of the window on purpose, so no gap
+at either end can show a digit.
+
 ![Door open and address card out](previews/revealed.png)
+
+The orange step above the bar, over the U of NUMBER (the tag's centre
+line), is the foot of the stem that carries the push into the arches, not
+a flaw in the bar.
 
 Push the bar up, it snaps open and stays; pull the tab, the card comes out to
 a stop and cannot come off:
@@ -44,7 +53,11 @@ together to take it off:
 
 ![The collar clip sliding in behind the collar and latching](previews/clip-on.gif)
 
-![Back of the tag on a collar](previews/collar-mount.png)
+![Back of the tag on a collar, the clip latched behind the strap](previews/collar-mount.png)
+
+The white piece below the bottom edge is the back of the address card's
+pull tab, which always hangs out there (its orange ADDRESS face is on the
+front): it is part of the card, not a loose piece.
 
 ![Back of the tag with the clip slid out](previews/clip-out.png)
 
@@ -176,9 +189,13 @@ first: if a line runs into a groove, that is the slicer, not your first
 layer, so turn its gap fill off for the coupon and the cards and look
 again. Do not reach for elephant-foot
 compensation: set it to 0, as Print settings says (many profiles ship it
-on), since it would shave the arches. The coupon tells you whether your
-printer needs one of the four fit parameters nudged before you commit to
-the colour print.
+on), since it would shave the arches. Take the coupon's slider off a cooled
+plate by flexing the sheet, never with a blade under an arch or at the
+sides (Build plate, under Print settings, says where a blade may go): a
+blade snaps an arch at its root, and a broken arch looks like a fit to
+tune, so you would tune the door to a coupon the blade broke. The coupon
+tells you whether your printer needs one of the four fit parameters
+nudged before you commit to the colour print.
 
 The whole coupon takes about 4½ hours on the 0.2 mm nozzle at 0.1 mm layers.
 Budget the half-day: it takes longer than any one part of the tag because it

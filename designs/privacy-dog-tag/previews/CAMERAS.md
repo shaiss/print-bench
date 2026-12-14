@@ -24,7 +24,8 @@ render of a multi-material print.
   The camera's tilt makes SLIDE and UP look offset, and makes the bar's
   left end look as if it rides over the frame. Square-on, the two words
   share one baseline. The bar runs 1.6 mm past each side of the window
-  (`win_lap`) on purpose, so no gap at the ends can show a digit.
+  (`win_lap`) on purpose, so no gap at the ends can show a digit. The page's
+  caption says both (Jane, review round 17).
 - **on-collar** — the same tag on a 25 mm collar, from the other side: where
   the strap runs behind the tag and how much of the tag hangs below it. The
   door is shut, as on a dog: the orange bar is its grip pad, which at this
@@ -32,10 +33,15 @@ render of a multi-material print.
 - **revealed** — door parked open (the digits where SLIDE / UP was covered)
   and the address card pulled to its stop. The camera is close to square-on
   on purpose: the digits lie 3.2 mm down a well. The orange step above the
-  bar, between MY and NUMBER, is the foot of the stem that carries the push
-  into the arches, not a flaw in the bar.
+  bar, over the U of NUMBER (the tag's centre line, not the gap between MY
+  and NUMBER, as this note said before round 17), is the foot of the stem
+  that carries the push into the arches, not a flaw in the bar; the caption
+  says so too (Jane, review round 17).
 - **collar-mount** — the back, on the collar: the two rails, the clip
   latched behind the strap, its two pinch ears at the right-hand end.
+  The white piece below the bottom edge is the back of the address card's
+  pull tab, which a cold read takes for a loose sticker (Jane, review
+  round 17), so the caption says so.
 - **clip-out** — the same view with the clip 60 % of the way out: the
   V-nosed edges that ride in the rail grooves and the two latch fingers.
 - **stack-exploded** — the seven parts pulled apart front to back: bumper,
