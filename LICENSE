@@ -18,9 +18,14 @@ license question to answer before anyone could print or share it.
 
 Vendored third-party code keeps its own terms and is not covered by the
 above. lib/BOSL2/ is BSD-2-Clause; see lib/BOSL2/LICENSE. lib/NopSCADlib/ is
-GPL-3.0; see lib/NopSCADlib/COPYING. The two vendored libraries are kept as
-mere aggregation (upstream terms intact, never edited) so neither license
-reaches the CC-BY-SA-4.0 first-party tree by being vendored.
+GPL-3.0; see lib/NopSCADlib/COPYING. lib/print3d-fonts/ (the Print3D font
+families) is SIL Open Font License 1.1; see lib/print3d-fonts/LICENSE,
+lib/print3d-fonts/CREDITS.md and each family's OFL.txt. The vendored libraries
+are kept as mere aggregation (upstream terms intact, never edited) so none of
+their licenses reaches the CC-BY-SA-4.0 first-party tree by being vendored.
+The OFL's copyleft covers the font software only and expressly not documents
+made with the fonts, so a design that renders text in a Print3D font, and the
+STL it exports, carries no OFL obligation.
 
 The GPL-3.0 boundary is the one that needs a line beyond mere aggregation: a
 design that includes NopSCADlib and exports geometry (an STL, an assembly) is a

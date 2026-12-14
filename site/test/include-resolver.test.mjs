@@ -166,3 +166,29 @@ test("every resolved include path is repo-relative, on fixtures and the real rep
     }
   }
 });
+
+// A `use <…>` of a font file is a real reference in OpenSCAD (it registers the
+// face for text()), and lib/print3d-text.scad makes 144 of them. The bundle is
+// text, so the resolver must skip font refs rather than embed binary TTF bytes
+// read as UTF-8 into every model.json — while the .scad wrapper that carries
+// those refs still resolves. The negative half: without the skip, the font
+// file below resolves (it exists, inside the repo) and lands in model.files.
+test("font refs are skipped while the wrapper that uses them still resolves", () => {
+  const { parent, repoRoot } = fixture({
+    "lib/fonts/Face-Regular.ttf": "\u0000\u0001\u0000\u0000BINARYFONT",
+    "lib/fonts/Face-Bold.OTF": "OTTOBINARYFONT",
+    "lib/text-lib.scad": "use <fonts/Face-Regular.ttf>\nuse <fonts/Face-Bold.OTF>\nmodule t() {}\n",
+    "designs/label/label.scad": "use <text-lib.scad>\nt();\n",
+    "designs/label/README.md": "# Label\n",
+  });
+  try {
+    const m = model(repoRoot, "label");
+    assert.ok(m.files["lib/text-lib.scad"] !== undefined, "the .scad wrapper did not resolve");
+    for (const key of Object.keys(m.files)) {
+      assert.doesNotMatch(key, /\.(ttf|otf|ttc)$/i, `font file embedded in model.files: ${key}`);
+    }
+    assert.doesNotMatch(JSON.stringify(m.files), /BINARYFONT/, "font bytes reached the bundle");
+  } finally {
+    rmSync(parent, { recursive: true, force: true });
+  }
+});

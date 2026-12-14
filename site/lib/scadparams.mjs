@@ -202,13 +202,23 @@ export function parseParameters(source) {
  * as the shell scripts do (`lib:repo-root`). Keeping real paths rather than
  * flattening to basenames is what lets a nested reference — `BOSL2/std.scad`,
  * `styles/<name>/style.scad` — keep resolving if a design ever uses one.
+ *
+ * A `use <…>` of a font file (`lib/print3d-text.scad` registers the vendored
+ * Print3D TTFs that way) is skipped, not embedded: the bundle carries text,
+ * so a binary font read as UTF-8 would ship as megabytes of corrupt bytes per
+ * design. The browser render then draws that text in the site's one bundled
+ * font (`data-font`) — a cosmetic difference; the STL a user downloads comes
+ * from the gated CLI render, which has the real face.
  */
+export const FONT_REF = /\.(?:ttf|otf|ttc)$/i;
+
 export function includeClosure(source, resolve, seen = new Set()) {
   const files = {};
   const refs = [...source.matchAll(/^\s*(?:include|use)\s*<([^>]+)>/gm)].map((m) => m[1].trim());
   for (const ref of refs) {
     if (seen.has(ref)) continue;
     seen.add(ref);
+    if (FONT_REF.test(ref)) continue;
     const resolved = resolve(ref);
     if (!resolved) continue;
     files[resolved.path] = resolved.contents;
