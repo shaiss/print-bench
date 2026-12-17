@@ -26,9 +26,15 @@ use <compliant.scad>
 // trustworthy: print it, measure, log under "## Field test log" in the
 // adopting design's NOTES.md (or a scratch NOTES next to a one-off print).
 //
-// Echoed K is the pure-end-moment torsional stiffness K = E·I/L (N·mm/rad)
-// for an SLFP (cross-axis echoes 8·E·I/L welded; LET echoes torsion
-// K = n_parallel·G·J/L/n_series). Convert a bench measurement to that K:
+// Echoed K / f_s / u_tr by specimen (N·mm/rad unless noted):
+//   SLFP:       pure-end-moment K = E·I/L
+//   Cross-axis: welded K = 8·E·I/L
+//   LET:        torsion K = n_parallel·G·J/L/n_series
+//   Arch:       snap force f_s (N) and centre travel u_tr (mm) — not a K
+//
+// Convert a bench measurement to the echoed K — specimen-specific:
+//
+//   SLFP cantilever ONLY (the factor-of-2 / factor-of-3 forms):
 //   • Pure end-moment:  K = M / θ
 //   • End-force (load F at free length L, measure tip angle θ):
 //                       K = F·L / (2θ)
@@ -36,20 +42,38 @@ use <compliant.scad>
 //   • Tip-travel (load F, measure tip deflection δ):
 //                       K = F·L² / (3δ)
 //     (cantilever: δ = F·L³/(3·E·I) ⇒ F·L²/δ = 3K)
-// Do not compare a raw F·L/θ reading to the echo — that is 2K for an
-// end-force test. For the bistable arch, measure snap force f_s and
-// centre travel u_tr instead (not a K conversion).
+//   Do not compare a raw F·L/θ reading to the SLFP echo — that is 2K.
 //
-// Two measurements, every specimen:
-//   1. Stiffness — hold one grip, apply a known end-moment / end-force /
-//      tip travel, convert to K with the formulas above, compare to the
-//      echo. Arch: f_s and u_tr.
+//   Rotational joints (cross-axis / LET) — NOT the SLFP conversions:
+//   • Pure moment:      K = M / θ
+//   • Perpendicular handle force F at moment arm a, measure θ:
+//                       K = F·a / θ
+//     Using the SLFP end-force factor of 2 here halves the inferred
+//     stiffness even with the correct arm.
+//
+//   Bistable arch — measure f_s and u_tr (not a K conversion). The
+//   predictions assume fixed–fixed BCs (lib/compliant.scad local frame:
+//   zero height AND zero slope at both clamp faces). See procedure below.
+//
+// Measurements by specimen:
+//   1. Stiffness
+//      • Arch: rigidly fixture BOTH clamps at their printed separation
+//        and orientation (hold the printed rigid base that ties them —
+//        do NOT hold only one grip; the band is compliant so the free
+//        clamp moves and the snap/travel predictions do not apply), then
+//        load the midpoint for f_s / u_tr.
+//      • SLFP: hold one grip, apply end-moment / end-force / tip travel,
+//        convert with the SLFP formulas above, compare to the echo.
+//      • Cross-axis / LET: hold one grip, apply a pure moment or a
+//        perpendicular handle force at arm a, convert with K = M/θ or
+//        K = F·a/θ, compare to the echo.
 //   2. Cycles-to-failure at θ_max — swing to the specimen's design stop
-//      (arch: through snap and back; SLFP tip-load δ=1.2 mm → θ=0.15 rad,
-//      matching lib/compliant-demo.scad; cross-axis ±stop_angle; LET 90°
-//      fold), return, repeat. Whitening at a root is the warning; a crack
-//      is the verdict. Record the cycle count next to the label.
-//      Cycling is separate from the stiffness conversion above.
+//      (arch: through snap and back, still with both clamps fixtured;
+//      SLFP tip-load δ=1.2 mm → θ=0.15 rad, matching lib/compliant-demo.scad;
+//      cross-axis ±stop_angle; LET 90° fold), return, repeat. Whitening
+//      at a root is the warning; a crack is the verdict. Record the cycle
+//      count next to the label. Cycling is separate from the stiffness
+//      conversion above.
 //
 // Material ranking (docs/advanced-techniques.md Domain 1 — a HEURISTIC, not
 // a universal law; real fatigue life shifts with grade, orientation, stress
@@ -181,6 +205,23 @@ module _coupon_label_cut(label, size = 2.5) {
                  halign = "center", valign = "center");
 }
 
+// Rigid base height under the clamps. Ties both clamp faces at the printed
+// span/orientation so a mid-span load sees fixed–fixed BCs (the band alone
+// is compliant — holding one grip does not fix the other). Kept clear of
+// the arch band (clamps sit on y ∈ [-4, 4]; the band lives at y ≥ −t/2).
+arch_frame_h = 2.4;
+
+// Clamps + rigid base at the coupon arch's printed separation — no band.
+// Used by the frame body-count behavioral tests (frame ties → 1 body;
+// clamps alone → 2).
+module coupon_arch_frame(span, ww = arch_w_prod) {
+    for (x0 = [-arch_post, span])
+        translate([x0, -4, 0]) cube([arch_post, 8, ww]);
+    // Full-width base under both clamps (bonded across each clamp footprint).
+    translate([-arch_post, -4 - arch_frame_h, 0])
+        cube([span + 2 * arch_post, arch_frame_h, ww]);
+}
+
 module coupon_arch_specimen(tt, label, pos, production = false) {
     span = production ? arch_span_prod : 35;
     rise = production ? arch_rise_prod : 2.3 * tt;
@@ -189,8 +230,7 @@ module coupon_arch_specimen(tt, label, pos, production = false) {
         union() {
             bistable_arch(span, rise, tt, ww, E = 2000,
                           root_fillet = 0.5 * tt, ov = 1.2);
-            for (x0 = [-arch_post, span])
-                translate([x0, -4, 0]) cube([arch_post, 8, ww]);
+            coupon_arch_frame(span, ww);
         }
         // Deboss into the +x clamp top face (6×8 mm — 2.0+ mm caps fit).
         translate([span + arch_post / 2, 0, ww])
@@ -281,7 +321,8 @@ module coupon_let_specimen(tt, label, pos, production = false) {
 module coupon_arch_strip(origin = [0, 0, 0]) {
     n = len(coupon_ts_arch);
     pitch_x = arch_span_prod + 2 * arch_post + 8;
-    pitch_y = 28;
+    // Clears clamp+frame envelope (y down to -4-arch_frame_h) plus label pad.
+    pitch_y = 28 + arch_frame_h;
     translate(origin) {
         for (i = [0 : n - 1])
             coupon_arch_specimen(coupon_ts_arch[i], fmt_t(coupon_ts_arch[i]),
