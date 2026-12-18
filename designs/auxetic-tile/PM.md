@@ -42,10 +42,11 @@ plus an `echo()` for the gate log. All fail the render, not the reviewer.
 - [x] `coupon` — 3-cell strip with grip tabs
 - [x] θ default 30°, hard max 45°; rib default 1.2 (≥ 0.8); cell edge 8;
       no mate
-- [ ] `gate.sh --slice` green for tile + coupon; embossed-values echo present
-- [ ] Product page passes `readme-gate.sh`; frozen previews committed
+- [x] `gate.sh --slice` green for tile + coupon; embossed-values echo present
+- [x] Product page passes `readme-gate.sh`; frozen previews committed
+- [x] Preflight clean for the design-scoped change set
 - [ ] A field test confirming the hand-stretch reads auxetic on a real print
-      (owner's print; FIELD-TEST convention)
+      (owner's print; FIELD-TEST convention) — **B1 intentionally post-merge**
 
 ## Product page & shots (art direction)
 

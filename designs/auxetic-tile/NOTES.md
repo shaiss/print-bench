@@ -90,14 +90,15 @@ All are parametric in `auxetic-tile.scad`.
 ## Print this first (the coupon)
 
 1. Print `auxetic-tile-coupon.stl`.
-2. Grip the end tabs and pull gently along the strip axis. The strip should
-   get **wider** (auxetic). Look at the tile's left-hand conventional column
-   side-by-side for the visual opposite (outward necks) — that column is
-   framed and cannot be pulled; it is not a stretch comparison. **B1
-   observation:** if the strip does not widen along X, try Y and log which
-   axis responded.
+2. Grip the end tabs and pull gently along the strip axis. Watch the free
+   sides: they should move **apart perpendicular to the pull** (wider, not
+   just longer) — that lateral widening is ν < 0. Look at the tile's
+   left-hand conventional column side-by-side for the visual opposite
+   (outward necks) — that column is framed and cannot be pulled; it is not
+   a stretch comparison.
 3. Log what you felt as a FIELD-TEST entry (`templates/FIELD-TEST.md`) —
-   qualitative is enough for v1; a measured ν is backlog.
+   qualitative is enough for v1; a measured ν is backlog. B1 (hand-stretch
+   field test) is intentionally post-merge.
 
 ## Status
 
@@ -106,8 +107,9 @@ free-sided coupon via `lattice_network_2d` (offset cell-union minus voids —
 no rectangular bypass rails); single 2D-extrude coupon for Manifold
 watertightness; tabs at `grip_tab_d_frac=1.05` so both end corners weld
 (short pads twisted on pull — Drik on `b83089a`); θ>0 guard; honesty fixes
-for the neck-cap vs 45° printability bound. CI printcheck sticky on
-`b83089a`: tile 92/100, coupon 100/100. Frozen cameras unchanged (added
-`render` so CGAL depicts the ribs). `shots.conf` product-hero awaits CI
-Cycles when regen is forced; OpenSCAD iso staged + labelled meantime.
-Design-run from brief #977.
+for the neck-cap vs 45° printability bound. CI printcheck sticky:
+tile 92/100 (accepted emboss thin-wall WARN — see README), coupon 100/100.
+Frozen cameras unchanged. `product-hero.png` remains the OpenSCAD iso
+stand-in (byte-identical to `tile-iso.png`) — local Cycles/`bpy` needs
+Python 3.11 and is not available here; CI regen still skips while the
+stamp matches inputs. Design-run from brief #977.

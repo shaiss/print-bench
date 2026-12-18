@@ -9,13 +9,16 @@
 use <printability.scad>       // repo FDM helpers (OPENSCADPATH="$PWD/lib:$PWD")
 
 /* [Lattice] */
-// Re-entrant angle of the slanted rib from vertical (deg) — hard-capped at 45
+// Re-entrant angle from vertical (deg). Absolute printability assert ≤45°;
+// at the shipped cell_horiz/cell_edge/rib_width the neck guard is tighter —
+// effective max is neck_theta_max() (~33.4° at defaults). Raise cell_horiz
+// (or lower cell_edge) to push that neck cap toward 45°.
 reentrant_angle = 30;
 // Slanted rib length / characteristic cell edge (mm)
 cell_edge = 8;
 // Horizontal rib length (mm) — longer than cell_edge so the neck stays open
-// at the 30° default; neck guard (not the 45° printability max) caps θ at
-// the shipped defaults — see NOTES.md
+// at the 30° default; neck guard (neck_theta_max()) — not the 45° printability
+// max — caps θ at the shipped defaults — see NOTES.md
 cell_horiz = 10;
 // Rib width in-plane (mm) — repo wall floor 1.2; never below 0.8
 rib_width = 1.2;
@@ -119,17 +122,19 @@ module lattice_guards(th) {
     // emboss still claims auxetic — refuse it for this demonstrator (T3 / Copilot).
     assert(reentrant_angle > 0 && reentrant_angle <= 45,
         str("reentrant_angle ", reentrant_angle,
-            "° outside (0, 45] — must be re-entrant; docs/metamaterials-4d.md §1"));
+            "° outside (0, 45] — printability max; docs/metamaterials-4d.md §1"));
     assert(abs(th) <= 45,
         str("|θ|=", abs(th), "° exceeds the 45° from-vertical printability max"));
     assert(rib_width >= 0.8,
         str("rib_width ", rib_width, " mm under the 0.8 mm absolute floor"));
     assert(cell_edge >= 2 * rib_width,
         "cell_edge too small for the rib width — lattice collapses");
+    // Effective θ cap at current cell_horiz/cell_edge/rib — usually below 45°.
     assert(neck_w(th) + 1e-6 >= rib_width,
         str("cell neck width ", neck_w(th),
             " mm < rib_width at θ=", th,
-            "° — raise cell_horiz or lower the angle"));
+            "° (neck_theta_max()≈", neck_theta_max(),
+            "°) — raise cell_horiz or lower the angle"));
     assert(pitch_x(th) > 2 * rib_width && pitch_y(th) > 2 * rib_width,
         "cell pitch under 2×rib — voids merge and ribs vanish");
     assert(rib_depth >= 2,
@@ -209,7 +214,9 @@ module callout_text() {
         "nu < 0  (mech.)",
         "th max 45 deg"
     ];
-    sizes = [4.2, 3.4, 3.0, 3.0, 3.0, 2.8];
+    // Smallest size ≥ 3.2 mm so Bold strokes stay near one nozzle width
+    // (2.8 mm ≈ 0.4 mm stroke tripped printcheck thin-wall on the emboss).
+    sizes = [4.4, 3.6, 3.2, 3.2, 3.2, 3.2];
     bases = [18, 11, 5, -1, -7, -13];
     translate([0, 0, rib_depth - text_sink])
         for (i = [0 : len(lines) - 1])
@@ -308,12 +315,16 @@ module grip_tab_2d(w, d) {
 
 module coupon_part() {
     lattice_guards(reentrant_angle);
+    assert(grip_tab_d_frac >= 1,
+        str("grip_tab_d_frac ", grip_tab_d_frac,
+            " < 1 — short pad loses a corner weld; keep ≥1 (Customizer)"));
     nx = coupon_cells_x;
     ny = coupon_cells_y;
     span_x = lattice_span_x(nx, ny, reentrant_angle, true);
     span_y = lattice_span_y(ny, reentrant_angle, true);
     // Tab depth tracks the lattice span so the pad sits on the end ribs.
-    tab_d = max(span_y * grip_tab_d_frac, 2 * cell_edge * abs(_c(reentrant_angle)));
+    // With grip_tab_d_frac ≥ 1, span_y already covers 2·cell_edge·|cos θ|.
+    tab_d = span_y * grip_tab_d_frac;
     tab_ov = max(2.0, 2 * rib_width);
     total_w = span_x + rib_width + 2 * grip_tab;
 
