@@ -96,7 +96,8 @@ jobs:
           #     goes into the base's config or ignore file, through its own PR.
           #   - .gitattributes: gitleaks reads `git log -p`, and a PR-supplied
           #     `-diff` or `binary` attribute turns a file's diff into "Binary
-          #     files differ", hiding its content. GIT_ATTR_SOURCE (git >= 2.40)
+          #     files differ", hiding its content. GIT_ATTR_SOURCE (git >= 2.41;
+          #     2.40 has only `check-attr --source` and ignores the variable)
           #     makes git read attributes from the base tree instead.
           #   - with no base .gitleaks.toml, gitleaks would fall back to the
           #     checkout's (the PR's), so that file is removed too.
@@ -120,8 +121,8 @@ jobs:
             fi
             git_version="$(git version | sed -n 's/^git version \([0-9][0-9]*\)\.\([0-9][0-9]*\).*/\1 \2/p')"
             read -r git_major git_minor <<<"${git_version:-0 0}"
-            if [ "$git_major" -lt 2 ] || { [ "$git_major" -eq 2 ] && [ "$git_minor" -lt 40 ]; }; then
-              echo "::error::git ${git_major}.${git_minor} ignores GIT_ATTR_SOURCE (needs >= 2.40): a PR's .gitattributes could hide its diff"
+            if [ "$git_major" -lt 2 ] || { [ "$git_major" -eq 2 ] && [ "$git_minor" -lt 41 ]; }; then
+              echo "::error::git ${git_major}.${git_minor} ignores GIT_ATTR_SOURCE (needs >= 2.41): a PR's .gitattributes could hide its diff"
               exit 1
             fi
             export GIT_ATTR_SOURCE="${BASE_SHA}"
