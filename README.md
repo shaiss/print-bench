@@ -307,8 +307,13 @@ surfaces studies awaiting a read live in
   debossed brand-mark cutter, with a sever guard),
   `bevel.scad` (FDM bevel and spur gear pairs from one generator and one
   clearance, on BOSL2's gears),
+  `print3d-text.scad` (text in the vendored Print3D fonts — sixteen
+  print-tuned families by name, with a closed family/style vocabulary and
+  slicer-measured minimum-size guards),
   each with a `*-demo.scad` regression render, plus vendored
-  [BOSL2](https://github.com/BelfrySCAD/BOSL2)
+  [BOSL2](https://github.com/BelfrySCAD/BOSL2) and the
+  [Print3D fonts](https://github.com/theosib/print3d-fonts)
+  (`lib/print3d-fonts/`, SIL OFL 1.1)
 - `build/` — generated STL/PNG outputs (gitignored)
 - `people/` — the team registry: who builds here, humans and agents alike,
   one profile per handle, with per-design core rosters in
@@ -338,6 +343,12 @@ surfaces studies awaiting a read live in
   - `nopscadlib-check.sh` — proves the vendored `lib/NopSCADlib/` tree resolves
     through `OPENSCADPATH` and builds a real vitamin; no committed file includes
     NopSCADlib yet, so nothing else would notice if it went missing (issue #155)
+  - `print3d-fonts-check.sh` — proves the vendored `lib/print3d-fonts/` tree
+    is intact (digest) and that `lib/print3d-text.scad` really selects every
+    family × style it names: an unknown font name falls back silently in
+    OpenSCAD (no warning, exit 0), so this renders each face and fails on a
+    fallback or a collapsed style, and re-measures the cap ratios and charset
+    the wrapper's guards rely on
   - `license-boundary-check.sh` — enforces the copyleft/GPL core stance
     (issue #160): no shared `lib/*.scad` may `include` a copyleft-vendored
     library and no `scripts/`/`site/` code may bundle its vendored source;

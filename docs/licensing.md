@@ -29,11 +29,21 @@ below is what it means in each corner of the tree.
 | The first-party tree (`designs/`, `lib/*.scad`, `styles/`, `scripts/`, `tools/`, `site/`, docs) | **CC-BY-SA-4.0** | copyleft, but for creative works — see the `LICENSE` caveat |
 | `lib/BOSL2/` (vendored) | **BSD-2-Clause** | permissive — no copyleft reach |
 | `lib/NopSCADlib/` (vendored) | **GPL-3.0** | copyleft — reaches **combined works** |
+| `lib/print3d-fonts/` (vendored) | **SIL OFL 1.1** | copyleft for the **font software only** — never reaches documents made with it |
 
 BOSL2 and NopSCADlib are both vendored as **mere aggregation**: upstream terms
 intact, never edited, kept the same way (see `lib/BOSL2/LICENSE`,
 `lib/NopSCADlib/COPYING`, and `lib/NopSCADlib/VENDORED.md`). The difference is
 what happens when first-party code *uses* them.
+
+The Print3D fonts are vendored the same way (`lib/print3d-fonts/LICENSE`,
+`CREDITS.md`, each family's `OFL.txt`, and `lib/print3d-fonts/VENDORED.md`),
+and their license is the one that never comes into play through use: the OFL
+binds modified or redistributed *font files*, and states that its requirement
+"does not apply to any document created using the Font Software". A design that
+renders text in a Print3D font, and the STL it exports, is such a document.
+So the shared wrapper `lib/print3d-text.scad` may register them, and the fonts
+are **not** in `COPYLEFT_ROOTS` — see the scope note below.
 
 ## Aggregation vs. combination
 
@@ -166,6 +176,16 @@ combine with it — but still gets vendored cleanly and named in `LICENSE`.
   `include <MCAD/...>`. Like OpenSCAD and PrusaSlicer, it is a tool the repo does
   not ship, so it is out of scope for the vendored-source gate here. It is not
   vendored copyleft source in the tree.
+- **Fonts (SIL OFL 1.1).** `lib/print3d-fonts/` is copyleft for the font
+  files themselves and for nothing made with them, so neither rule above
+  applies: shared `lib/print3d-text.scad` `use`s the TTFs, and designs render
+  text with them, freely. What the OFL does constrain: never edit or rename
+  the vendored files (a modified font must drop its Reserved Font Name and stay
+  OFL), never sell the fonts on their own, and ship `LICENSE`/`OFL.txt` with
+  them wherever the font files themselves are redistributed. The product site
+  does not redistribute them — its browser model bundle skips font refs
+  (`site/lib/scadparams.mjs`). They are not in `COPYLEFT_ROOTS`, because the
+  OFL never reaches what is made with them.
 - **CC-BY-SA-4.0 vs. software.** The first-party tree's own copyleft is a
   creative-works license, chosen deliberately to keep one license over a tree
   whose code and designs are inseparable in the artifact they produce; the
@@ -183,12 +203,15 @@ combine with it — but still gets vendored cleanly and named in `LICENSE`.
 | `import bpy` in `tools/photoshot/` | ✅ same — Blender is not conveyed |
 | `assembly.sh` emits a per-design `include <NopSCADlib/...>` | ✅ realises a design opt-in, scoped to it ([#156](https://github.com/shaiss/print-bench/issues/156)) |
 | Copy `lib/NopSCADlib/` into `build/site` or a first-party bundle | ❌ bundles vendored GPL source — Rule B fails |
+| Render text in a Print3D font in a design, or `use` the TTFs in shared `lib/print3d-text.scad` | ✅ OFL does not reach documents made with the fonts |
+| Edit, rename or sell a vendored Print3D font file on its own | ❌ OFL — the font files stay as vendored |
 | Ship a GPL-opted design's STLs in a release bundle | ✅ with scoped GPL notice + corresponding-source link |
 
 ## References
 
 - `LICENSE` — the legal boundary and the CC-BY-SA-4.0 caveat.
 - `lib/NopSCADlib/VENDORED.md` — provenance and the short-form boundary.
+- `lib/print3d-fonts/VENDORED.md` — the fonts' provenance and the OFL boundary.
 - `docs/derivative-designs.md` — how the lineage system keeps a design isolated.
 - Issue [#160](https://github.com/shaiss/print-bench/issues/160) — this decision.
   Issue [#155](https://github.com/shaiss/print-bench/issues/155) — the design-layer decision it builds on.

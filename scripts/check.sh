@@ -313,6 +313,19 @@ if ! ./scripts/nopscadlib-check.sh; then
   fail=1
 fi
 
+# And this proves the vendored Print3D fonts (lib/print3d-fonts/) are intact
+# and that lib/print3d-text.scad really selects each of them. A font name that
+# matches no registered face is not an error anywhere in OpenSCAD — fontconfig
+# substitutes another face, nothing WARNs, exit 0 — so the library-link pass
+# above (file exists) cannot see a family/style string that selects the wrong
+# face. This renders every family x style through the wrapper and fails on a
+# fallback or a collapsed style, and re-measures the cap ratios and charset the
+# wrapper's guards rely on against the font files themselves.
+echo "-- print3d-fonts check: scripts/print3d-fonts-check.sh"
+if ! ./scripts/print3d-fonts-check.sh; then
+  fail=1
+fi
+
 # And this proves the copyleft/GPL boundary decided in issue #160 still holds:
 # no shared first-party lib/*.scad `include`s a copyleft-vendored library (which
 # would make the shared unit a combined work and spread GPL to every design

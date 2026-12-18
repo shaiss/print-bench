@@ -196,23 +196,40 @@ export function parseParameters(source) {
 
 /**
  * Every file that must exist in the WASM filesystem for this design to render,
- * keyed by its path RELATIVE TO THE REPO ROOT.
+ * keyed by its path RELATIVE TO THE REPO ROOT. Font refs the closure skips
+ * (below) are pushed onto `omitted`, so the caller can say what the browser
+ * render will lack.
  *
  * The browser mirrors the repo layout and sets OPENSCADPATH to match, exactly
  * as the shell scripts do (`lib:repo-root`). Keeping real paths rather than
  * flattening to basenames is what lets a nested reference — `BOSL2/std.scad`,
  * `styles/<name>/style.scad` — keep resolving if a design ever uses one.
+ *
+ * A `use <…>` of a font file (`lib/print3d-text.scad` registers the vendored
+ * Print3D TTFs that way) is skipped, not embedded: the bundle carries text,
+ * so a binary font read as UTF-8 would ship as megabytes of corrupt bytes per
+ * design. The browser render then draws that text in the site's one bundled
+ * font (`data-font`) — a stand-in, not the design's face. That is harmless in
+ * a preview but not in an STL: a stencil face's bridged counters come out
+ * unbridged. So the model records the skipped refs (`omittedFonts`) and the
+ * configurator offers no download for such a design (templates.mjs).
  */
-export function includeClosure(source, resolve, seen = new Set()) {
+export const FONT_REF = /\.(?:ttf|otf|ttc)$/i;
+
+export function includeClosure(source, resolve, seen = new Set(), omitted = []) {
   const files = {};
   const refs = [...source.matchAll(/^\s*(?:include|use)\s*<([^>]+)>/gm)].map((m) => m[1].trim());
   for (const ref of refs) {
     if (seen.has(ref)) continue;
     seen.add(ref);
+    if (FONT_REF.test(ref)) {
+      omitted.push(ref);
+      continue;
+    }
     const resolved = resolve(ref);
     if (!resolved) continue;
     files[resolved.path] = resolved.contents;
-    Object.assign(files, includeClosure(resolved.contents, resolve, seen));
+    Object.assign(files, includeClosure(resolved.contents, resolve, seen, omitted));
   }
   return files;
 }
