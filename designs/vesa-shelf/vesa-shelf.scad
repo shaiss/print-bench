@@ -29,8 +29,16 @@ cable_pass_d = 20;
 plate_t = 6;
 // Purchased flat-washer thickness assumed in the engagement budget (mm)
 washer_t = 1.0;
+// DIN 125 A M4 flat-washer OD (mm) — seating envelope on the plate face
+washer_od = 9;
+// Radial clearance beyond washer_od so the annulus / head seats flat (mm)
+washer_clear = 0.5;
 // Purchased M4 screw length under the head (mm) — listed in the README BOM
 screw_len = 16;
+// Arm VESA plate thickness shared on the same screws (mm; 0 = none / direct)
+arm_plate_t = 0;
+// Optional mounting spacer(s) between shelf plate and display (mm; 0 = none)
+spacer_t = 0;
 // VESA MIS-D typical max engagement into the display insert (mm)
 max_display_engage = 10;
 // Margin from each VESA hole centre to the plate edge (mm)
@@ -97,8 +105,18 @@ hole_x = [(plate_w - vesa_pitch) / 2, (plate_w + vesa_pitch) / 2];
 // shelf bracket).
 r_plate = min(corner_r, plate_t / 2);
 r_lip = min(corner_r, lip_t / 2);
+// Keepout radius on the plate face: washer OD/2 plus seating clearance.
+// The Ø4.5 teardrop clears the shaft only — the annulus needs this land.
+washer_keepout_r = washer_od / 2 + washer_clear;
+// Extra inset past the keepout so gusset faces are not coincident with the
+// washer envelope (a kiss leaves a non-manifold empty intersection).
+washer_seat_gap = 0.2;
 // Engagement into the display insert for the recommended screw stack.
-display_engage = screw_len - plate_t - washer_t;
+// Stack from head: washer + (arm VESA plate) + shelf plate + (spacers)
+// + display insert. Arm/spacer default to 0 (direct-to-display); set them
+// to the measured thicknesses when the same four screws also retain an
+// arm head — see README.
+display_engage = screw_len - washer_t - arm_plate_t - plate_t - spacer_t;
 // Root section under a centred payload: tray width × tray thickness at the
 // plate face. Section modulus for a rectangular section about the bend axis
 // is (w * t²) / 6. Allowable bending stress for PETG with SF≈5 ~ 10 MPa.
@@ -108,6 +126,31 @@ moment_nmm = payload_n * (tray_d / 2);          // N·mm
 section_mod = tray_w * tray_t * tray_t / 6;     // mm³
 sigma_mpa = moment_nmm / section_mod;           // N/mm² = MPa
 sigma_allow = 10;                               // MPa, PETG SF≈5
+
+// True when a gusset slab [gx, gx+gusset_t] stays outside a hole's washer
+// keepout in X (the plate-face triangle fills Z through the lower holes, so
+// X clearance is what seats the washer flat).
+function gusset_clears_keepout(gx, hx) =
+    (gx + gusset_t <= hx - washer_keepout_r) ||
+    (gx >= hx + washer_keepout_r);
+
+// Gusset X for a given pitch/plate: prefer the tray ±X lands (widest root),
+// but inset past the lower-hole washer keepout when the edge placement
+// would clip a DIN 125 M4 washer / head envelope.
+function gusset_x_lo_at(pw, hx0, hx1) =
+    let(edge = (pw - tray_w) / 2,
+        inset = hx0 + washer_keepout_r + washer_seat_gap)
+    (gusset_clears_keepout(edge, hx0) && gusset_clears_keepout(edge, hx1))
+        ? edge : inset;
+
+function gusset_x_hi_at(pw, hx0, hx1) =
+    let(edge = (pw + tray_w) / 2 - gusset_t,
+        inset = hx1 - washer_keepout_r - washer_seat_gap - gusset_t)
+    (gusset_clears_keepout(edge, hx0) && gusset_clears_keepout(edge, hx1))
+        ? edge : inset;
+
+gusset_x_lo = gusset_x_lo_at(plate_w, hole_x[0], hole_x[1]);
+gusset_x_hi = gusset_x_hi_at(plate_w, hole_x[0], hole_x[1]);
 
 // VESA plate standing on the bed at y = 0 (monitor face = y = 0 in use).
 module vesa_plate() {
@@ -155,6 +198,11 @@ module gusset(x) {
                 ]);
 }
 
+module gussets_at(x_lo, x_hi) {
+    gusset(x_lo);
+    gusset(x_hi);
+}
+
 // Cable-loop ear on the open (+X) tray edge — a flat tab with a Ø ear_hole.
 module cable_ear() {
     if (ear_d > 0) {
@@ -189,6 +237,39 @@ module cable_pass() {
     }
 }
 
+// Washer / head seating envelopes on the outer plate face at the lower
+// VESA holes (the ones that share Z with the gusset roots). Diameter is
+// washer_od + 2·washer_clear; height covers the washer plus a head land.
+module washer_envelopes_at(pw, hx0, hx1, hz) {
+    for (x = [hx0, hx1])
+        translate([x, plate_t - 0.01, hz])
+            rotate([-90, 0, 0])
+                cylinder(d = washer_od + 2 * washer_clear,
+                         h = washer_t + 3);
+}
+
+// Gusset ∩ washer clash for one pitch. `edge_gussets=true` forces the old
+// tray-edge placement (negative control — interferes at pitch 100).
+module washer_gusset_clash(pitch, edge_gussets = false) {
+    pw = max(tray_w, pitch + 2 * plate_margin);
+    hx0 = (pw - pitch) / 2;
+    hx1 = (pw + pitch) / 2;
+    hz = tray_t + tray_drop;
+    edge_lo = (pw - tray_w) / 2;
+    edge_hi = (pw + tray_w) / 2 - gusset_t;
+    gx_lo = edge_gussets ? edge_lo : gusset_x_lo_at(pw, hx0, hx1);
+    gx_hi = edge_gussets ? edge_hi : gusset_x_hi_at(pw, hx0, hx1);
+    // Local plate_w for gusset() sink math is unchanged (plate_t / tray_t);
+    // only X placement varies with pitch. Shift geometry so each pitch's
+    // plate is centred on the same origin for a clean boolean.
+    dx = (plate_w - pw) / 2;
+    translate([dx, 0, 0])
+        intersection() {
+            gussets_at(gx_lo, gx_hi);
+            washer_envelopes_at(pw, hx0, hx1, hz);
+        }
+}
+
 module shelf() {
     difference() {
         union() {
@@ -197,10 +278,9 @@ module shelf() {
             front_lip();
             side_wall();
             cable_ear();
-            // Gussets at the tray's ±X lands (extrude in +X from each x).
-            for (x = [ (plate_w - tray_w) / 2,
-                       (plate_w + tray_w) / 2 - gusset_t ])
-                gusset(x);
+            // Gussets clear the lower-hole washer/head envelopes at both
+            // supported pitches (placement from gusset_x_lo / gusset_x_hi).
+            gussets_at(gusset_x_lo, gusset_x_hi);
         }
         vesa_bores();
         cable_pass();
@@ -212,13 +292,20 @@ module main() {
            "vesa_pitch must be a published MIS-D square pitch (75 or 100)");
     assert(plate_t >= 1.2 * 3, "plate under 3 perimeters at 0.4 nozzle");
     assert(tray_t >= 1.2 * 2, "tray floor under 2 perimeters");
+    assert(washer_od >= 9,
+           "washer_od below DIN 125 A M4 flat-washer OD (9 mm)");
+    assert(washer_clear >= 0,
+           "washer_clear must be non-negative");
+    assert(arm_plate_t >= 0 && spacer_t >= 0,
+           "arm_plate_t and spacer_t must be non-negative");
     assert(display_engage <= max_display_engage,
            str("screw engagement into display is ", display_engage,
-               " mm — shorten screw_len or thicken plate/washer to stay ≤ ",
-               max_display_engage));
+               " mm — shorten screw_len or thicken plate/washer/arm/spacer ",
+               "to stay ≤ ", max_display_engage));
     assert(display_engage >= 4,
            str("screw engagement into display is only ", display_engage,
-               " mm — lengthen screw_len or thin the plate/washer stack"));
+               " mm — lengthen screw_len or thin the plate/washer/arm/spacer ",
+               "stack"));
     assert(m4_clear_d >= screw_clearance_d("M4") - 0.05,
            "m4_clear_d below the printability M4 preset");
     assert(sigma_mpa <= sigma_allow,
@@ -233,12 +320,39 @@ module main() {
            "lower VESA holes foul the tray floor");
     assert(plate_margin >= m4_clear_d,
            "plate_margin leaves no land around a VESA hole");
+    // Washer/head envelope vs gussets — both lower holes, both gussets.
+    assert(gusset_clears_keepout(gusset_x_lo, hole_x[0]),
+           "left gusset enters the lower-left washer/head keepout");
+    assert(gusset_clears_keepout(gusset_x_lo, hole_x[1]),
+           "left gusset enters the lower-right washer/head keepout");
+    assert(gusset_clears_keepout(gusset_x_hi, hole_x[0]),
+           "right gusset enters the lower-left washer/head keepout");
+    assert(gusset_clears_keepout(gusset_x_hi, hole_x[1]),
+           "right gusset enters the lower-right washer/head keepout");
+    assert(gusset_x_lo >= (plate_w - tray_w) / 2 - 0.01,
+           "left gusset left the tray root");
+    assert(gusset_x_hi + gusset_t <= (plate_w + tray_w) / 2 + 0.01,
+           "right gusset left the tray root");
     if (cable_pass_d > 0)
         assert(cable_pass_d + 4 < vesa_pitch - m4_clear_d,
                "cable pass overlaps a VESA hole land");
 
-    if (part == "shelf") shelf();
-    else assert(false, str("unknown part: ", part));
+    if (part == "shelf")
+        shelf();
+    else if (part == "washer-clear")
+        // Production gusset placement ∩ washer envelopes at BOTH supported
+        // pitches — must be empty (ci.fitchecks). Union so two empty
+        // intersections do not leave a degenerate top-level solid.
+        union() {
+            washer_gusset_clash(100);
+            washer_gusset_clash(75);
+        }
+    else if (part == "washer-clear-ctrl")
+        // Tray-edge gussets at pitch 100 — the pre-fix clash Copilot
+        // reported; must interfere so the empty check is falsifiable.
+        washer_gusset_clash(100, edge_gussets = true);
+    else
+        assert(false, str("unknown part: ", part));
 }
 
 main();

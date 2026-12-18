@@ -20,7 +20,9 @@ loop behind the screen without straps or adhesives. Brief: issue #976
 | M4 clearance hole | Ø4.5 | **assumed** — `screw_clearance_d("M4")` |
 | Plate thickness | 6 mm | **assumed** — brief; keeps engagement budget |
 | Washer thickness (purchased) | 1.0 mm | **assumed** — common M4 flat washer |
-| Recommended screw length | 16 mm under head | **assumed** — 16 − 6 − 1 = 9 mm engage ≤ 10 |
+| Washer OD (purchased) | Ø9 mm | **given** — DIN 125 A M4; gusset keepout |
+| Arm VESA plate / spacers | 0 mm default | **measured per install** — `arm_plate_t` / `spacer_t` |
+| Recommended screw length | 16 mm under head (direct) | **assumed** — 16 − 1 − 0 − 6 − 0 = 9 mm engage ≤ 10 |
 | Tray payload | ≤ 400 g | **assumed** — brief default with margin |
 | Tray floor | 110 × 80 mm | **assumed** — Pi 4 case 91 × 62 with margin |
 | Tray drop below pattern | 25 mm | **assumed** — brief "standoff" row, see below |
@@ -45,14 +47,14 @@ chosen `tray_d`. Flagged in the PR for the human to sanity-check.
    bores are horizontal teardrops through the plate.
 3. **No printed threads, no fit coupon.** Fits are purchased M4 screws into
    the display's inserts. Engagement budget is an `assert` on
-   `screw_len - plate_t - washer_t ≤ max_display_engage` (and ≥ 4 mm).
-4. **Root-section assert instead of a deflection fitcheck.** The brief
-   asked for a `ci.fitchecks` pair proving a load-deflection budget;
-   fitchecks in this repo are boolean empty/interferes gates, not a
-   deflection solver. The equivalent checkable gate is the bending-stress
-   assert (`sigma_mpa ≤ 10` at `payload_g` over `tray_d/2`) — same numbers
-   live in NOTES so a reviewer can re-derive them. No coupon, no
-   `ci.fitchecks`.
+   `screw_len − washer_t − arm_plate_t − plate_t − spacer_t` in [4,
+   `max_display_engage`] — the arm VESA plate and any spacers share the
+   same four screws on an arm-mounted install (Copilot RC on PR #1005).
+4. **Root-section assert + washer-clearance fitchecks.** Deflection is the
+   bending-stress assert (`sigma_mpa ≤ 10` at `payload_g` over `tray_d/2`).
+   Gussets inset past the DIN 125 Ø9 washer/head keepout at the lower
+   holes (both pitches); `ci.fitchecks` gates `washer-clear` empty and
+   `washer-clear-ctrl` interferes.
 5. **Tray-only v1.** Hook variant deferred (brief: not blocking). One
    closed side wall + open cable edge + cable-loop ear on the open side.
 6. **Style `workshop-utility`** from scaffold: `style_corner_r=4`,
@@ -70,6 +72,19 @@ At the default payload and tray depth:
 - `σ = W/Z ≈ 0.53 MPa` ≪ 10 MPa allow (PETG, SF≈5)
 
 Two 4 mm 45° gussets add path redundancy; the assert ignores them (conservative).
+At pitch 100 the tray-edge placement clipped the Ø9 washer annuli on the
+lower holes (dx ≈ 1 mm into a 4.5 mm radius); gussets now inset to
+`hole ± (washer_od/2 + washer_clear)` so both 75 and 100 clear. Pitch 75
+already cleared at the tray edge and keeps that placement.
+
+## Screw stack (arm-mounted)
+
+From the head: washer (`washer_t`) → arm VESA plate (`arm_plate_t`,
+measured) → shelf plate (`plate_t`) → optional spacers (`spacer_t`) →
+display insert. Defaults leave `arm_plate_t = spacer_t = 0` (direct mount,
+9 mm engage with `screw_len = 16`). A 6 mm arm plate with a 16 mm screw
+yields 3 mm and fails the ≥ 4 mm assert — lengthen the screw (or thin the
+stack) before buying hardware.
 
 ## Print settings
 
@@ -80,8 +95,9 @@ Two 4 mm 45° gussets add path redundancy; the assert ignores them (conservative
   stated 400 g payload.
 - **Layer height:** 0.2 mm; ≥3 perimeters on the plate (6 mm).
 - **Infill:** 25 % gyroid.
-- **Hardware:** 4× M4×0.7 × 16 mm machine screws + 4× M4 flat washers
-  (purchased). Confirm engagement ≤ 10 mm for your screw length.
+- **Hardware:** 4× M4×0.7 machine screws (length from the engagement
+  formula) + 4× M4 DIN 125 A flat washers (purchased). Set `arm_plate_t` /
+  `spacer_t` from the install; confirm engage ∈ [4, 10] mm.
 
 ## Field test log
 

@@ -15,7 +15,7 @@ payload without eating the display's insert engagement budget**.
 |---|---|---|---|---|
 | N1 | VESA square pitch is a published MIS-D value | 100 default; 75 supported | VESA MIS-D / brief #976 | a different published pitch is evidenced |
 | N2 | Screws are purchased M4×0.7 into the display inserts — never printed threads | M4 clearance Ø4.5 | VESA MIS-D; brief #976 | — |
-| N3 | Plate + washer stack keeps display engagement ≤ 10 mm | `screw_len − plate_t − washer_t ≤ 10` | VESA MIS-D typical max / brief #976 | a display datasheet states a different max |
+| N3 | Full screw stack keeps display engagement in [4, 10] mm | `screw_len − washer_t − arm_plate_t − plate_t − spacer_t` ∈ [4, 10] | VESA MIS-D typical max / brief #976; arm plate shares the screws | a display datasheet states a different max |
 | N4 | Tray hangs below the bolted pattern | `tray_drop` ≥ 10 | brief #976 design call | structural evidence above-pattern is safer |
 | N5 | Prints support-free, tray-down, repo FDM defaults | printcheck + slice | repo FDM conventions | printer constraint changes |
 | N6 | Rated payload at defaults stays under the root-stress allow | ≤ 400 g → σ ≤ 10 MPa | brief #976 assumed payload | field-test evidence the allow is wrong |
@@ -87,3 +87,4 @@ seeded from `product-hero` once a field-test entry exists.
 | 2026-11-07 | `tray_drop` = brief standoff 25 | Tray-below-pattern call; tray depth stays `tray_d=80` for Pi fit |
 | 2026-11-07 | Stress assert, no `ci.fitchecks` | Repo fitchecks are boolean mates; no mating pair here |
 | 2026-11-07 | Style `workshop-utility` | Brief Style line |
+| 2026-12-18 | Gussets clear Ø9 washer keepout; arm/spacer in engage | Copilot on PR #1005; `ci.fitchecks` washer-clear pair |

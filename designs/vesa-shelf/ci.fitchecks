@@ -1,0 +1,8 @@
+# Boolean fit checks — never printed or sliced, rendered by gate.sh.
+# washer-clear: production gusset placement ∩ DIN 125 M4 washer/head
+#   envelopes at BOTH supported pitches (100 and 75). Zero facets = the
+#   lower washers seat flat against the plate without clipping a gusset.
+# washer-clear-ctrl: tray-edge gussets at pitch 100 (the pre-fix clash) —
+#   must interfere, or the empty check above is unfalsifiable.
+washer-clear       empty
+washer-clear-ctrl  interferes
