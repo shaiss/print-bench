@@ -1055,7 +1055,11 @@ Pure (`serving.py`) over receipts, records and a `CodeBasis`
    true`) never count and are never window-attributed — both are posted
    after every agent step, so only other runs' windows can hold them; the
    picker cooldown the same script posts (`brief.cooldown`, #924) has no
-   `KIND_ROLES` entry for that reason, so it is never joined to a window — and
+   `KIND_ROLES` entry for that reason, so it is never joined to a window: an
+   unedited one stays `login`, while an edited one (edited at least
+   `edit_grace_seconds` after creation) still goes through the shared
+   brief-comment edit rule and is demoted to `claimed`/`marker:edited`,
+   which serving also preserves without window-attribution — and
    an Actions-bot lock counts toward one routine: toward design-run
    when it names the design (the #860–#864 runs' agent posted its §2
    contract as the bot), toward backlog-burn when it does not (the

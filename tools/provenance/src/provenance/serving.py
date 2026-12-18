@@ -72,7 +72,11 @@ are posted after every agent step, so the only windows that can hold them
 are other runs'. The picker cooldown the same script posts beside a death
 (or alone, when the run held no lock — #924; ``brief.cooldown``) is in no
 :data:`KIND_ROLES` entry for the same reason, so it is never joined to a
-window at all and stays ``login``. And an
+window at all: an unedited one stays ``login``, while an edited one
+(edited at least ``edit_grace_seconds`` after creation) still goes through
+the shared brief-comment edit rule and is demoted to ``claimed``/
+``marker:edited`` — which serving also preserves without window-attribution.
+And an
 Actions-bot lock counts toward one routine only, told apart by its body: the
 design-run §2 contract names the design (``fields.design_name``; the
 #860–#864 runs' agent posted it as the Actions bot inside its window), the

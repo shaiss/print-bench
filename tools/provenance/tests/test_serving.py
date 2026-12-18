@@ -265,7 +265,9 @@ def test_actions_bot_ship_artifacts_need_the_key():
     assert [(e["kind"], e["trust"]) for e in annotate(died, idx=idx, briefs=[died])["events"]] == \
         [("brief.claimed", "window"), ("brief.withdrawn", "login")]
     # routine-lock-cleanup's picker cooldown (#924), posted beside the notice: the same — never the
-    # window's, even inside the window of the run that claimed the issue.
+    # window's, even inside the window of the run that claimed the issue. An edited cooldown
+    # (claimed/marker:edited from extract) stays claimed/marker:edited with run_id None — no
+    # KIND_ROLES entry, so serving never promotes it to window.
     t_cool = "2026-09-12T06:39:01Z"
     assert serving.containing_windows(idx, ts=t_cool, roles=serving.SHIP_ROLES, author_login=bot,
                                       owner_login=OWNER_LOGIN)
@@ -276,6 +278,16 @@ def test_actions_bot_ship_artifacts_need_the_key():
     assert [(e["kind"], e["trust"], e["runtime"]["run_id"]) for e in
             annotate(cooled, idx=idx, briefs=[cooled])["events"]] == [
         ("brief.claimed", "window", 34654859999), ("brief.cooldown", "login", None)]
+    edited_cooled = H.brief_record(745, [
+        died["events"][0] | {"issue": 745},
+        H.event("issuecomment:9100005745", "brief.cooldown", t_cool, login=bot, issue=745,
+                fields={"design_name": None}, trust="claimed", trust_basis="marker:edited")],
+                                   labels=dual)
+    assert run_claims([edited_cooled], idx, owner_login=OWNER_LOGIN) == {34654859999: 745}
+    edited_out = annotate(edited_cooled, idx=idx, briefs=[edited_cooled])
+    (edited_cool_ev,) = [e for e in edited_out["events"] if e["kind"] == "brief.cooldown"]
+    assert (edited_cool_ev["trust"], edited_cool_ev["trust_basis"],
+            edited_cool_ev["runtime"]["run_id"]) == ("claimed", "marker:edited", None)
     notice_only = H.brief_record(742, [died["events"][1] | {"issue": 742}], labels=dual)
     assert run_claims([notice_only], idx, owner_login=OWNER_LOGIN) == {}
     by_owner = H.brief_record(743, [released["events"][0] | {"issue": 743, "signals": H.signals(OWNER_LOGIN)}],
