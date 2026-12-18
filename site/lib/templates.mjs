@@ -443,10 +443,11 @@ function configuratorPanel(design, model) {
   const fontNote = faithful
     ? ""
     : `
-  <p class="cfg-caveat"><strong>Preview only.</strong> This design's lettering
-  uses fonts the in-browser renderer does not load, so a render here draws
-  stand-in letters and offers no STL download. Print the files this project
-  ships.</p>`;
+  <p class="cfg-caveat"><strong>No STL download.</strong> This design's
+  lettering uses fonts the in-browser renderer does not load, so a render here
+  only checks that your parameters build — it reports any errors and warnings,
+  but it would letter the part in a stand-in font, so it shows no model and
+  offers no STL. Print the files this project ships.</p>`;
   return `
 <section class="cfg" id="configure"
   data-configurator="/${design.relDir}/model.json"
@@ -456,8 +457,8 @@ function configuratorPanel(design, model) {
   data-stl-download="off"`}>
   <h2>Make it fit</h2>
   <p>This design has <strong>${count} tunable parameters</strong>. Change them
-  and render your own STL — OpenSCAD runs in your browser, so nothing is
-  uploaded and nothing is installed.</p>
+  and ${faithful ? "render your own STL" : "check that they build"} — OpenSCAD
+  runs in your browser, so nothing is uploaded and nothing is installed.</p>
   <p class="cfg-caveat"><strong>An STL you configure here is ungated.</strong>
   The files this project ships have each passed a printability check and a
   PrusaSlicer test-slice; your variant has not. Treat it as a starting point,
@@ -466,7 +467,7 @@ function configuratorPanel(design, model) {
   <div class="cfg-panel" data-panel hidden>
     <div class="cfg-controls" data-controls></div>
     <div class="cfg-actions">
-      <button class="btn btn-primary" type="button" data-render>Render STL</button>
+      <button class="btn btn-primary" type="button" data-render>${faithful ? "Render STL" : "Check parameters"}</button>
       <button class="btn" type="button" data-reset>Reset</button>
       ${faithful ? `<a class="btn" data-download hidden>Download STL</a>` : ""}
     </div>

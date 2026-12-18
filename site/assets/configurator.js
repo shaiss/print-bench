@@ -14,7 +14,7 @@
   const fontUrl = root.getAttribute("data-font") || null;
   // Off when the design's lettering uses fonts the browser render cannot
   // load (site/lib/model.mjs browserStlFaithful): the STL would carry
-  // stand-in letters, so the render stays a preview.
+  // stand-in letters, so a render only checks that the parameters build.
   const stlDownload = root.getAttribute("data-stl-download") !== "off";
 
   const openBtn = root.querySelector("[data-open]");
@@ -184,7 +184,7 @@
       setStatus(
         stlDownload
           ? `Done in ${seconds}s — ${kb} KB STL ready.`
-          : `Done in ${seconds}s — preview only (stand-in lettering, no download).`,
+          : `Done in ${seconds}s — your parameters build. No STL download (stand-in lettering).`,
         "ok"
       );
       showDiagnostics(msg.diagnostics);

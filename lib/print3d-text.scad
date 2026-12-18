@@ -72,10 +72,17 @@
 //   with Regular's exact advance widths and kerning: extrude Background as the
 //   base and Regular on top, same string/size/origin, for a registered
 //   two-layer or two-colour badge — the demo shows it).
-// stencil is the face for text cut THROUGH a wall: every closed counter (O, A,
-// B, 8, ...) has a bridge, so no island falls out. The demo cuts a word
-// through its plate and tools/printcheck/tests/test_print3d_text_demo.py
-// asserts the plate stays one body (and that a non-stencil face does not).
+// stencil is the face for text cut THROUGH a wall, in its seven filled styles
+// (ExtraLight, Light, Regular, Bold, Black, Slanted, Italic): every closed
+// counter (O, A, B, 8, ...) has a bridge, so no island falls out. NOT in
+// Outline or Background: an Outline glyph is a hollow wall whose enclosed
+// interior is itself an island (measured: "OBAD 08" cut through a plate in
+// stencil Outline leaves 12 bodies), and the Background plaque face frees
+// pieces too (3 bodies) — use those two for raised lettering and the
+// two-layer badge only. The demo cuts a word through its plate and
+// tools/printcheck/tests/test_print3d_text_demo.py asserts the plate stays
+// one body, that every filled stencil style keeps a cut plate in one piece,
+// and that Outline, Background and a non-stencil face do not.
 // For a numeral that must be byte-identical across OpenSCAD/FreeType builds,
 // stencil-glyphs.scad remains the primitives-only alternative.
 //

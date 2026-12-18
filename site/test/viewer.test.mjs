@@ -220,11 +220,11 @@ test("the build actually writes model.json and vendors three into the output", (
 
 // A design whose lettering uses vendored fonts (lib/print3d-text.scad) gets a
 // model bundle WITHOUT those fonts — the bundle is text — so a browser render
-// draws stand-in letters. The configurator must then be preview-only: no
+// draws stand-in letters. The configurator must then be check-only: no
 // download button, the script told so, and a note saying why. A stencil
 // face's bridged counters would otherwise ship unbridged in a "Download STL".
 // The negative half: an ordinary tunable design keeps its download.
-test("a design whose fonts the bundle omits gets a preview-only configurator", () => {
+test("a design whose fonts the bundle omits gets a check-only configurator", () => {
   const lettered = fixture({
     "lib/fonts/Face-Regular.ttf": "BINARYFONT",
     "lib/text-lib.scad": "use <fonts/Face-Regular.ttf>\nmodule t() square(1);\n",
@@ -242,14 +242,18 @@ test("a design whose fonts the bundle omits gets a preview-only configurator", (
     assert.equal(browserStlFaithful(tag.model), false);
     assert.match(tag.html, /data-stl-download="off"/, "the script must be told to withhold the STL");
     assert.doesNotMatch(tag.html, /data-download/, "no download button for stand-in lettering");
-    assert.match(tag.html, /Preview only/);
+    assert.match(tag.html, /No STL download/);
+    assert.match(tag.html, /data-render>Check parameters</, "the button must not promise an STL");
+    assert.doesNotMatch(tag.html, /render your own STL/);
 
     const knob = page(plain, "knob");
     assert.deepEqual(knob.model.omittedFonts, []);
     assert.equal(browserStlFaithful(knob.model), true);
     assert.doesNotMatch(knob.html, /data-stl-download/);
     assert.match(knob.html, /<a class="btn" data-download hidden>Download STL<\/a>/);
-    assert.doesNotMatch(knob.html, /Preview only/);
+    assert.doesNotMatch(knob.html, /No STL download/);
+    assert.match(knob.html, /data-render>Render STL</);
+    assert.match(knob.html, /render your own STL/);
   } finally {
     rmSync(lettered, { recursive: true, force: true });
     rmSync(plain, { recursive: true, force: true });

@@ -14,6 +14,15 @@ mapped "stencil" to another face) would pass check.sh. This test closes that:
   counters fall out — and assert MORE than 1: the negative control proving
   the count is measuring the bridges, not just the plate.
 
+The demo cuts in Regular, so the same word is also cut through a bare plate
+in every other stencil style. The bridges are only a property of the seven
+filled styles: an Outline glyph is a hollow wall whose enclosed interior is
+itself an island, and the Background plaque face frees pieces too. So the
+filled styles must keep the plate in one piece, Outline and Background must
+NOT (they are documented as raised-lettering / badge-base faces, never a
+through-cut), and the two lists together must be exactly the wrapper's
+``p3d_styles()`` — a style added upstream cannot slip in unclassified.
+
 It runs in the ``printcheck unit tests`` CI job (``printcheck-tests``), which
 the classifier forces on any ``lib/`` change (geo-infra) — so a PR that could
 move a bridge re-proves it. Where ``openscad`` or ``xvfb-run`` is absent both
@@ -26,6 +35,7 @@ pass — so a WARNING in the render log fails the test outright.
 """
 
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -36,6 +46,26 @@ from printcheck.fusecheck import count_stl
 
 REPO = Path(__file__).resolve().parents[3]
 DEMO = REPO / "lib" / "print3d-text-demo.scad"
+WRAPPER = REPO / "lib" / "print3d-text.scad"
+
+# Stencil styles whose through-cut keeps every counter tethered, and the two
+# whose cut frees islands (lib/print3d-text.scad header; CLAUDE.md).
+STENCIL_THROUGH_CUT = ["ExtraLight", "Light", "Regular", "Bold", "Black",
+                       "Slanted", "Italic"]
+STENCIL_NOT_THROUGH_CUT = ["Outline", "Background"]
+
+# "OBAD 08": six closed counters. 14 mm clears every stencil floor, Outline's
+# 10 mm cap height included; the plate is wide and tall enough that no glyph
+# or plaque reaches its edge, so a split can only come from a freed island.
+CUT_SCAD = """use <print3d-text.scad>
+$fn = 8;
+difference() {{
+  translate([-70, -20, 0]) cube([140, 40, 2.2]);
+  translate([0, 0, -1]) linear_extrude(4.2)
+    p3d_text("OBAD 08", 14, "stencil", "{style}",
+             halign = "center", valign = "center");
+}}
+"""
 OPENSCAD = os.environ.get("OPENSCAD_BIN", "openscad")
 
 needs_openscad = pytest.mark.skipif(
@@ -45,15 +75,16 @@ needs_openscad = pytest.mark.skipif(
 )
 
 
-def _render_demo(out: Path, *defines: str) -> Path:
-    """Full CGAL render of the demo to a binary STL, exactly as check.sh does."""
+def _render_demo(out: Path, *defines: str, scad: Path = DEMO) -> Path:
+    """Full CGAL render of the demo (or another file) to a binary STL,
+    exactly as check.sh renders the demo."""
     env = dict(os.environ, OPENSCADPATH=f"{REPO / 'lib'}:{REPO}")
     cmd = ["xvfb-run", "-a", OPENSCAD,
            *os.environ.get("OPENSCAD_ARGS", "").split(),
            "--export-format", "binstl", "-o", str(out)]
     for d in defines:
         cmd += ["-D", d]
-    cmd.append(str(DEMO))
+    cmd.append(str(scad))
     run = subprocess.run(cmd, capture_output=True, text=True, timeout=900,
                          env=env, cwd=str(REPO))
     log = run.stdout + run.stderr
@@ -87,3 +118,42 @@ def test_unbridged_face_frees_the_counters(tmp_path):
                        'demo_cut_family="sans-round"')
     bodies, _ = count_stl(str(stl), [])
     assert bodies > 1, "cutting in an unbridged face freed no counter"
+
+
+def _stencil_cut_bodies(tmp_path: Path, style: str) -> int:
+    scad = tmp_path / f"cut-{style}.scad"
+    scad.write_text(CUT_SCAD.format(style=style))
+    stl = _render_demo(tmp_path / f"cut-{style}.stl", scad=scad)
+    bodies, _ = count_stl(str(stl), [])
+    return bodies
+
+
+def test_stencil_style_lists_cover_every_style():
+    """The two lists below the docstring are exactly p3d_styles(), so a style
+    the wrapper accepts is always classified for through-cuts."""
+    m = re.search(r"function p3d_styles\(\)\s*=\s*\[([^\]]*)\]",
+                  WRAPPER.read_text())
+    assert m, "p3d_styles() not found in lib/print3d-text.scad"
+    styles = re.findall(r'"([^"]+)"', m.group(1))
+    assert sorted(STENCIL_THROUGH_CUT + STENCIL_NOT_THROUGH_CUT) == sorted(styles)
+
+
+@needs_openscad
+@pytest.mark.parametrize("style", STENCIL_THROUGH_CUT)
+def test_filled_stencil_style_cut_stays_one_body(tmp_path, style):
+    bodies = _stencil_cut_bodies(tmp_path, style)
+    assert bodies == 1, (
+        f'"OBAD 08" cut through a plate in stencil {style} split it into '
+        f"{bodies} bodies — a counter in that style is not bridged")
+
+
+@needs_openscad
+@pytest.mark.parametrize("style", STENCIL_NOT_THROUGH_CUT)
+def test_outline_and_background_are_not_through_cut_faces(tmp_path, style):
+    """The documented exceptions, measured: if one of these ever reads 1 the
+    vendored face changed, and the wrapper header and CLAUDE.md should say
+    it is now through-cut safe."""
+    bodies = _stencil_cut_bodies(tmp_path, style)
+    assert bodies > 1, (
+        f"stencil {style} no longer frees an island when cut through — "
+        "update the through-cut docs before relying on it")
