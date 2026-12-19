@@ -264,6 +264,22 @@ if ! env PYTHONPATH="$PWD/tools/agent-memory/src${PYTHONPATH:+:$PYTHONPATH}" \
   fail=1
 fi
 
+# And this proves the provenance harvester's write-side guards still refuse
+# what they exist to refuse (tools/provenance, docs/provenance.md): the
+# add-only diff-tree guard (a delete, a modification outside state.json, a blob
+# truncated to 0 bytes, a guard-file change), an identical tree pushing
+# nothing, every row of the shared tip-continuity table (ok / forged /
+# rollback / deleted / unanchored / bootstrap), a rejected push refused as
+# foreign, no token or its base64 in a failing push's error, and the
+# membership- and trust-rule negatives — offline, in a throwaway repo with a
+# local bare remote. A module that cannot supply its cases is a FAIL, never a
+# skip. Pure stdlib from the checkout (the workflow's own PYTHONPATH), so it
+# runs unconditionally.
+echo "-- provenance selftest: scripts/provenance.sh --selftest"
+if ! ./scripts/provenance.sh --selftest; then
+  fail=1
+fi
+
 # And this proves the `render` camera opt still works on the installed
 # OpenSCAD build (issue #400): --render is value-taking on some builds
 # (2021.01, the 2026.08 nightly) and a bare trailing flag makes the parser
@@ -626,6 +642,29 @@ fi
 # posting tool writes (a lock from an earlier coach run does not count).
 echo "-- coach-lock-check selftest: scripts/coach-lock-check.sh --selftest"
 if ! ./scripts/coach-lock-check.sh --selftest; then
+  fail=1
+fi
+
+# backlog-burn post-agent outcome gate (issue #962): subtype=success with
+# HEAD still on main and no stop maps to deferred-no-outcome (settle sees
+# declined); missing/non-success subtype still fails hard; diag redacts
+# tokens and caps the final message; show_full_output stays false.
+echo "-- backlog-burn-ship-check selftest: scripts/backlog-burn-ship-check.sh --selftest"
+if ! ./scripts/backlog-burn-ship-check.sh --selftest; then
+  fail=1
+fi
+
+# backlog-burn agent Bash deny backstop (issue #1022): loads the real
+# .claude/backlog-burn-settings.json and asserts — under Claude Code's
+# matcher, not a grep — that gh issue comment/edit, gh label, and
+# non-GET issue comment/label REST writes are refused while the
+# legitimate local-git / read-only gh surface still passes.
+echo "-- backlog-burn-perms selftest: scripts/backlog-burn-perms-check.sh --selftest"
+if ! ./scripts/backlog-burn-perms-check.sh --selftest; then
+  fail=1
+fi
+echo "-- backlog-burn-perms check: scripts/backlog-burn-perms-check.sh"
+if ! ./scripts/backlog-burn-perms-check.sh; then
   fail=1
 fi
 

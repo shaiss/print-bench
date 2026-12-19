@@ -108,6 +108,16 @@ selftest() {
     echo 'stamp2' > "$r/designs/foo/previews/.regen-stamp"
     as_bot add -A && as_bot commit -qam "$REGEN_SUBJECT"
     git -C "$r" tag design-then-bot
+    # Bot stamp first, then a human lib-only commit (prior regen + lib author).
+    echo 'v2' > "$r/lib/x.scad"
+    human add -A && human commit -qam 'lib after bot'
+    git -C "$r" tag bot-then-lib
+    # Orphan tip with no merge-base against the main fixture line.
+    git -C "$r" checkout --orphan orphan-root
+    echo 'orphan' > "$r/orphan.txt"
+    human add -A && human commit -qam 'orphan root'
+    git -C "$r" tag orphan-tip
+    git -C "$r" checkout -q design-then-bot
   ) >/dev/null 2>&1 || { bad 'fixture' 'could not build throwaway repo'; rm -rf "$t"; return 1; }
 
   run_case() {
@@ -117,7 +127,7 @@ selftest() {
       || { bad "$label" "unknown ref $base_ref"; return; }
     head="$(git -C "$r" rev-parse "$head_ref")" \
       || { bad "$label" "unknown ref $head_ref"; return; }
-    ( cd "$r" && pr_author_touches_designs "$base" "$head" ) >/dev/null || rc=$?
+    ( cd "$r" && pr_author_touches_designs "$base" "$head" ) >/dev/null 2>&1 || rc=$?
     if [[ "$rc" -eq "$want" ]]; then
       ok "$label (exit $want)"
     else
@@ -125,13 +135,34 @@ selftest() {
     fi
   }
 
-  run_case 'lib-only PR' base-tip lib-only-head 1
+  # (a) author touches designs/
   run_case 'design PR' base-tip design-head 0
-  run_case 'lib then bot regen on top' base-tip lib-then-bot 1
   run_case 'design then bot regen on top' base-tip design-then-bot 0
+  # (b) lib-only author changes (no designs/)
+  run_case 'lib-only PR' base-tip lib-only-head 1
+  # (c) prior regen bot commit(s) + lib-only author commit
+  run_case 'lib then bot regen on top' base-tip lib-then-bot 1
+  run_case 'bot then lib-only author' design-then-bot bot-then-lib 1
   run_case 'NEGCTL bot-only since lib-only' lib-only-head lib-then-bot 1
 
-  # Drift pin: ci.yml must invoke this guard before commit-push on PRs.
+  # (d) error handling → exit 2 (CI fail-opens on any non-0/1 from the guard).
+  # Call the function directly: run_case resolves refs first and would mask these.
+  {
+    local rc=0 good
+    good="$(git -C "$r" rev-parse lib-only-head)"
+    ( cd "$r" && pr_author_touches_designs 'not-a-real-commit' "$good" ) >/dev/null 2>&1 || rc=$?
+    if [[ "$rc" -eq 2 ]]; then ok 'ERR invalid base (exit 2)'; else bad 'ERR invalid base' "expected exit 2, got $rc"; fi
+    rc=0
+    ( cd "$r" && pr_author_touches_designs "$good" 'not-a-real-commit' ) >/dev/null 2>&1 || rc=$?
+    if [[ "$rc" -eq 2 ]]; then ok 'ERR invalid head (exit 2)'; else bad 'ERR invalid head' "expected exit 2, got $rc"; fi
+    rc=0
+    ( cd "$r" && pr_author_touches_designs "" "" ) >/dev/null 2>&1 || rc=$?
+    if [[ "$rc" -eq 2 ]]; then ok 'ERR missing args (exit 2)'; else bad 'ERR missing args' "expected exit 2, got $rc"; fi
+  }
+  run_case 'ERR no merge-base' orphan-tip design-then-bot 2
+
+  # Drift pin: ci.yml must invoke this guard before commit-push on PRs,
+  # and must fail-open (not fail the job) when the guard exits 2.
   local ci
   ci="$(dirname "$0")/../.github/workflows/ci.yml"
   if [[ ! -f "$ci" ]]; then
@@ -140,6 +171,17 @@ selftest() {
     ok 'regen-drift ci.yml calls pr-author-touches-designs'
   else
     bad 'regen-drift' 'ci.yml no longer calls regen-pr-guard.sh pr-author-touches-designs'
+  fi
+  if grep -qF 'commit-back guard skipped (fail-open)' "$ci"; then
+    ok 'regen-drift ci.yml fail-opens on guard errors'
+  else
+    bad 'regen-drift' 'ci.yml missing fail-open warning for guard errors'
+  fi
+  if grep -qF 'AUTHOR_TOUCHES_DESIGNS' "$ci" \
+    && grep -qF 'leaving committed artifacts as-is (no regen commit-back)' "$ci"; then
+    ok 'regen-drift ci.yml skips commit-back when author_touches_designs=false'
+  else
+    bad 'regen-drift' 'ci.yml missing AUTHOR_TOUCHES_DESIGNS commit skip'
   fi
 
   rm -rf "$t"
