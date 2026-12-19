@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import http.client
 import json
+import random
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -31,19 +33,76 @@ _API = "https://api.github.com"
 # propagates, so a programming error is never mistaken for "compare failed".
 _REQUEST_ERRORS = (OSError, ValueError, http.client.HTTPException)
 
+# Transient-failure retry for :func:`_get`: three attempts total, exponential
+# backoff with jitter between them. Client errors (4xx) are not retried — a
+# missing issue or a bad token will not clear on a second try. Tests patch
+# :func:`_sleep` so the suite never waits on the wall clock.
+_GET_ATTEMPTS = 3
+_GET_BACKOFF_BASE_S = 0.5
+
+
+def _sleep(seconds: float) -> None:
+    """Wall-clock sleep; the retry loop calls this so tests can patch it."""
+    time.sleep(seconds)
+
+
+def _retry_delay(attempt: int) -> float:
+    """Seconds to wait after a failed attempt (0-based) before the next try."""
+    return (_GET_BACKOFF_BASE_S * (2 ** attempt)) + random.uniform(
+        0.0, _GET_BACKOFF_BASE_S
+    )
+
+
+def _is_retryable(exc: BaseException) -> bool:
+    """True for HTTP 5xx and connection-level failures; never for 4xx."""
+    # ``HTTPError`` is a ``URLError`` subclass — classify it first so a 404
+    # cannot fall through as a connection retry.
+    if isinstance(exc, urllib.error.HTTPError):
+        return 500 <= exc.code < 600
+    # ``IncompleteRead`` / ``BadStatusLine`` (and siblings) are
+    # ``HTTPException``s, not ``URLError``s — without this arm a truncated or
+    # malformed response aborts the snapshot instead of using the retry budget.
+    return isinstance(
+        exc,
+        (
+            urllib.error.URLError,
+            TimeoutError,
+            ConnectionResetError,
+            http.client.HTTPException,
+        ),
+    )
+
 
 def _get(url: str, token: str) -> tuple[Any, dict[str, str]]:
-    """GET ``url`` and return ``(parsed_json, lowercased_headers)``."""
+    """GET ``url`` and return ``(parsed_json, lowercased_headers)``.
+
+    Retries up to :data:`_GET_ATTEMPTS` times on HTTP 5xx and connection-level
+    errors (``URLError``, timeouts, connection reset, truncated/malformed
+    ``http.client`` responses), with exponential backoff plus jitter. A 4xx
+    response raises on the first attempt. After the final attempt the last
+    error is re-raised unchanged.
+    """
     req = urllib.request.Request(url)
     req.add_header("Accept", "application/vnd.github+json")
     req.add_header("X-GitHub-Api-Version", "2022-11-28")
     req.add_header("User-Agent", "print-bench-backlog-burn")
     if token:
         req.add_header("Authorization", f"Bearer {token}")
-    with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310 (fixed host)
-        body = json.loads(resp.read().decode("utf-8"))
-        headers = {k.lower(): v for k, v in resp.headers.items()}
-    return body, headers
+    for attempt in range(_GET_ATTEMPTS):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310 (fixed host)
+                body = json.loads(resp.read().decode("utf-8"))
+                headers = {k.lower(): v for k, v in resp.headers.items()}
+            return body, headers
+        except Exception as exc:  # noqa: BLE001 — classified by _is_retryable
+            if not _is_retryable(exc) or attempt + 1 >= _GET_ATTEMPTS:
+                raise
+            # A retryable HTTPError owns an open response body; close/drain it
+            # before sleeping or each failed attempt leaks a socket/file handle.
+            if isinstance(exc, urllib.error.HTTPError):
+                exc.close()
+            _sleep(_retry_delay(attempt))
+    raise AssertionError("unreachable: the retry loop always returns or raises")
 
 
 # A page cap so a pathological Link loop cannot spin forever; 100 pages is
@@ -52,6 +111,20 @@ def _get(url: str, token: str) -> tuple[Any, dict[str, str]]:
 # eligible issue and select the wrong one, with no signal (the repo's "no
 # silent caps" rule).
 _MAX_PAGES = 100
+
+
+def _require_api_host(url: str) -> None:
+    """Refuse a URL whose scheme+host differ from :data:`_API`.
+
+    Pagination follows ``Link: rel="next"`` with the same Bearer token; an
+    off-host next URL must not be requested (Cipher #898 LOW / issue #904).
+    """
+    parsed = urllib.parse.urlparse(url)
+    root = urllib.parse.urlparse(_API)
+    if (parsed.scheme, parsed.netloc) != (root.scheme, root.netloc):
+        raise ValueError(
+            f"refusing to follow Link next URL off API host {_API!r}: {url!r}"
+        )
 
 
 def _paginate(path: str, token: str) -> list[dict[str, Any]]:
@@ -82,7 +155,10 @@ def _paginate(path: str, token: str) -> list[dict[str, Any]]:
 
 
 def _next_link(link_header: str) -> str:
-    """The ``rel="next"`` URL from a ``Link`` header, or ``""``."""
+    """The ``rel="next"`` URL from a ``Link`` header, or ``""``.
+
+    Raises ``ValueError`` if the next URL's scheme+host differ from ``_API``.
+    """
     for part in link_header.split(","):
         section = part.split(";")
         if len(section) < 2:
@@ -90,6 +166,8 @@ def _next_link(link_header: str) -> str:
         url = section[0].strip().lstrip("<").rstrip(">")
         for param in section[1:]:
             if param.strip() == 'rel="next"':
+                if url:
+                    _require_api_host(url)
                 return url
     return ""
 
@@ -107,11 +185,14 @@ def _issue_comments(repo: str, number: int, token: str) -> list[dict[str, str]]:
     reply as machine noise would wrongly hold the cooldown.
     """
     comments = _paginate(f"/repos/{repo}/issues/{number}/comments", token)
+    owner_login = repo.split("/", 1)[0] if "/" in repo else ""
     return [
         {
             "body": c.get("body", ""),
             "createdAt": c.get("created_at", ""),
             "authorType": (c.get("user") or {}).get("type", ""),
+            "authorLogin": (c.get("user") or {}).get("login", ""),
+            "ownerLogin": owner_login,
         }
         for c in comments
     ]

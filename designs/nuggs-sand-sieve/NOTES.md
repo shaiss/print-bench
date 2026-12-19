@@ -2,11 +2,11 @@
 
 ## Goal
 
-A **bathing-sand sieve end-cap** for the 80 mm-bore N.U.G.G.S. system (issue
-#835): a shallow open basket whose floor is a printed grid, with one standard
-genderless quarter-turn port face on the underside. Snap it onto the sand
-bath's mouth (or any port), pour used sand in the top, shake gently — clean
-grains fall through the grid and the open bore back into the bath below;
+A **bathing-sand sieve end-cap** for the 80 mm-bore N.U.G.G.S. system
+(issue #835): a shallow open basket whose floor is a printed grid, with one
+standard genderless quarter-turn port face on the underside. Snap it onto the
+sand bath's mouth (or any port), pour used sand in the top, shake gently —
+clean grains fall through the grid and the open bore back into the bath below;
 debris (seed husks, droppings, bedding scraps) stays in the basket to be tipped
 out. The filter body the ecosystem's sand-bath workflow names but no module
 served.
