@@ -190,11 +190,13 @@ render_previews() {
 # Prove the `render` opt works on whatever OpenSCAD build is installed
 # (issue #400): detection picks the flag form that build accepts, the exact
 # cameras.conf shapes that used to fail render through render_previews
-# itself, and the form detection exists to avoid is refused in the trailing
-# position — without that failing half the pass would be worthless (#37).
-# The fixture lives in a dot-directory: `designs/*/` never matches it, so a
-# kill -9 between mkdir and the RETURN trap cannot leak it into the checks
-# that enumerate designs (readme-gate, gallery, gate.sh).
+# itself, and a genuinely unknown flag is still refused. Nightly 2026.12.09
+# (20261209T223050.git052d53da) accepts both `--render` and `--render=1` in
+# the trailing position, so "the other form must be refused" can no longer
+# be the failing half (#37) — an unknown flag is. The fixture lives in a
+# dot-directory: `designs/*/` never matches it, so a kill -9 between mkdir
+# and the RETURN trap cannot leak it into the checks that enumerate designs
+# (readme-gate, gallery, gate.sh).
 selftest() {
   local fail=0 expect actual
 
@@ -243,20 +245,40 @@ CONF
       || { echo "SELFTEST FAIL  previews/${shot}.png missing or empty"; fail=1; }
   done
 
-  # -- negative control: the form detection did NOT pick must fail in the
-  #    trailing position on this build. On a build that accepts both forms
-  #    this goes red on purpose — the two-kind assumption is then stale.
-  local other
-  [[ "$live" == "--render=1" ]] && other="--render" || other="--render=1"
-  if xvfb-run -a "$OPENSCAD_BIN" ${OSC_ARGS[@]+"${OSC_ARGS[@]}"} \
-      -o "$fx/previews/.neg.png" --imgsize=200,150 --camera=0,0,0,55,0,25,80 \
-      "$other" "$fx/.render-selftest.scad" >/dev/null 2>&1; then
-    echo "SELFTEST FAIL  '$other' unexpectedly renders in the trailing position — this build accepts both forms; relax this control deliberately"
+  # Positive: the flag form render_flag() actually emits must render when
+  # it is the last option. That is the cameras.conf shape `render` as the
+  # final opt, which the three shots above already drive through
+  # render_previews; this pins the same trailing invocation directly.
+  if ! xvfb-run -a "$OPENSCAD_BIN" ${OSC_ARGS[@]+"${OSC_ARGS[@]}"} \
+      -o "$fx/previews/.live.png" --imgsize=200,150 \
+      --camera=0,0,0,55,0,25,80 \
+      "$live" "$fx/.render-selftest.scad" >/dev/null 2>&1 \
+      || [[ ! -s "$fx/previews/.live.png" ]]; then
+    echo "SELFTEST FAIL  '$live' did not render in the trailing position"
     fail=1
   fi
 
+  # Negative control. Nightly 2026.12.09 (20261209T223050.git052d53da, with
+  # --backend=manifold) accepts both `--render` and `--render=1` as the last
+  # option, and a word after `--render=` (`--render=nope`) still renders, so
+  # refusing "the other form" no longer fails on a current nightly. An
+  # unknown flag still must not render. Observed: `--not-a-flag` exits 1 and
+  # writes no file on that nightly and on the 2026.10.24 snapshot
+  # (files.openscad.org, `OpenSCAD version 2026.10.24`).
+  local neg_rc=0
+  xvfb-run -a "$OPENSCAD_BIN" ${OSC_ARGS[@]+"${OSC_ARGS[@]}"} \
+    -o "$fx/previews/.neg.png" --imgsize=200,150 \
+    --camera=0,0,0,55,0,25,80 \
+    --not-a-flag "$fx/.render-selftest.scad" >/dev/null 2>&1 || neg_rc=$?
+  if [[ "$neg_rc" -eq 0 ]]; then
+    echo "SELFTEST FAIL  unknown flag '--not-a-flag' rendered — the negative control can no longer fail"
+    fail=1
+  else
+    echo "selftest: unknown flag '--not-a-flag' exited ${neg_rc}"
+  fi
+
   if [[ "$fail" == 0 ]]; then
-    echo "render.sh selftest OK — '$live' on $OPENSCAD_BIN, all three opt orders render, the other form is refused"
+    echo "render.sh selftest OK — '$live' on $OPENSCAD_BIN, all three opt orders render, trailing '$live' renders, unknown flag refused"
     return 0
   fi
   return 1
