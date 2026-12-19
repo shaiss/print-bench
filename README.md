@@ -6,12 +6,22 @@ co-designer, and gated by automated printability checks before they ship.
 
 **Live site → [printbench.xyz](https://printbench.xyz)** — browse every design, style and product page.
 
+<p align="center">
+  <a href="https://printbench.xyz/designs/nuggs-orrery/#view-3d"><img src="designs/nuggs-orrery/previews/product-hero.png" width="640" alt="Studio render of nuggs-orrery, the product hero the live site shows for that design"></a>
+</p>
+
+**[Try it in your browser](https://printbench.xyz/designs/nuggs-orrery/#view-3d)** — the live site's 3D viewer renders this design's own OpenSCAD source at its default settings, on your machine. Nothing is uploaded.
+
 <p align="left">
   <a href="https://github.com/shaiss/print-bench/releases/tag/v2.0"><img src="https://img.shields.io/badge/release-v2.0-blue" alt="release v2.0"></a>
   <a href="https://creativecommons.org/licenses/by-sa/4.0/"><img src="https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg" alt="CC BY-SA 4.0"></a>
 </p>
 
 **[Star](https://github.com/shaiss/print-bench) the repo** · **[Contribute](CONTRIBUTING.md)** · **[Live catalog](https://printbench.xyz)**
+
+## How this repo is built
+
+AI agents write the code and the designs in this repository. The backlog burn takes one opted-in platform issue and opens a draft pull request through `/ship-issue`; the design run takes one design brief through the co-design loop and opens a draft pull request once the printability gates pass. On a design pull request, the AI reviewers Jane (printability) and Drik (fitness-for-purpose) post tagged findings and the design's PM triages each one; on an autonomy pull request, the Oracle posts one advisory review. CI checks the geometry — a render, a printability check, and a PrusaSlicer test-slice — and regenerates derived previews itself. The human lead approves every merge, and a run that hits a question only a human should answer parks the issue and stops.
 
 ## The designs
 
@@ -45,10 +55,12 @@ co-designer, and gated by automated printability checks before they ship.
 | <a href="designs/bistable-toggle/"><img src="designs/bistable-toggle/previews/contact-sheet.png" width="320" alt="bistable-toggle previews"></a> | **[bistable-toggle](designs/bistable-toggle/)** — A fixed–fixed pre-buckled arch with two stable states (bowed up / bowed down) separated by a negative-stiffness region: power only to switch, not to hold. The monostable snap of `snap-cantilever-clip` taken to genuine bistability. |
 | <a href="designs/compliant-gripper/"><img src="designs/compliant-gripper/previews/contact-sheet.png" width="320" alt="compliant-gripper previews"></a> | **[compliant-gripper](designs/compliant-gripper/)** — A monolithic print-in-place **parallel-jaw** gripper. Each jaw rides a parallelogram of two leaf flexures, so the grip faces stay mutually parallel while they translate in Y. A captive push-plunger drives both jaws through diagonal edge-notches; a pre-buckled arch (the #389 solve) drops its apex tip into a valley detent on the plunger wing and holds the clamped state with zero applied force. Push the tab → jaws close in parallel → tip passes the crest and seats in the valley → held. Pull the tab → tip climbs back over the crest → flexures spring the jaws open. One piece, no supports, no assembly. |
 | <a href="designs/constant-force-slider/"><img src="designs/constant-force-slider/previews/contact-sheet.png" width="320" alt="constant-force-slider previews"></a> | **[constant-force-slider](designs/constant-force-slider/)** — A linear shuttle that moves under ~constant force over its stroke. It rides a guide slot (print-in-place sliding fit) and is returned by a QZS spring built from two flexure families in parallel. |
+| <a href="designs/cross-axis-flexure-pivot/"><img src="designs/cross-axis-flexure-pivot/previews/contact-sheet.png" width="320" alt="cross-axis-flexure-pivot previews"></a> | **[cross-axis-flexure-pivot](designs/cross-axis-flexure-pivot/)** — A desk-scale, monolithic, support-free hinge that rotates **about a near-fixed virtual center**: two slender beams cross at mid-span and weld at the crossing, so the stage's rotation center stays put under light load — the property a single small-length flexural pivot (SLFP) lacks. A finger tab twists the stage ±40° between hard stops; over-twist bottoms out on plastic, not on the beams. The brief's demo physics: PRBM crossed-beam kinematics (virtual center), FDM fatigue orientation (layers parallel to flex), and the compression weakness as a deliberate, invited demo — not a surprise failure. |
 | <a href="designs/czs-slider/"><img src="designs/czs-slider/previews/contact-sheet.png" width="320" alt="czs-slider previews"></a> | **[czs-slider](designs/czs-slider/)** — A one-piece captive slider whose resistive force is **near-constant across its stroke** — push the knob and it glides at ~2 N instead of fighting a rising spring — printed in place, support-free, in PETG. |
 | <a href="designs/let-folding-panel/"><img src="designs/let-folding-panel/previews/contact-sheet.png" width="320" alt="let-folding-panel previews"></a> | **[let-folding-panel](designs/let-folding-panel/)** — Two rigid panels joined by a Lamina-Emergent Torsional (LET) joint: fabricated flat from one sheet, folds to 90°, zero clearance / zero assembly / no rattle. The alternative to a pin hinge when you want a fold, not a full revolution. |
 | <a href="designs/snap-cantilever-clip/"><img src="designs/snap-cantilever-clip/previews/contact-sheet.png" width="320" alt="snap-cantilever-clip previews"></a> | **[snap-cantilever-clip](designs/snap-cantilever-clip/)** — A one-piece clip that snaps onto a plate edge and holds by cantilever deflection. Push it onto 3 mm card / shelf stock, the finger cams open over the plate, springs back, and the clip grips by spring preload — removal takes ~2× the insertion force via the steep retention shoulder. |
 | <a href="designs/snap-clamshell-box/"><img src="designs/snap-clamshell-box/previews/contact-sheet.png" width="320" alt="snap-clamshell-box previews"></a> | **[snap-clamshell-box](designs/snap-clamshell-box/)** — A clamshell box: two trays joined at a spine by a **living hinge**, closed by a **compliant snap latch** (tab-in-window). Prints flat and open, folds 180° so the openings meet, and the front latch clicks shut. One piece, no supports, no assembly. |
+| <a href="designs/spring-rate-ladder/"><img src="designs/spring-rate-ladder/previews/contact-sheet.png" width="320" alt="spring-rate-ladder previews"></a> | **[spring-rate-ladder](designs/spring-rate-ladder/)** — Give anyone designing a compliant mechanism a **measured spring constant to design against**. The field-test record says the gap bites: the pop-fidget-card 2026-08-22 print found PLA flexures printing stiffer than modeled (snap beam thinned 1.5 → 1.3 mm), and pip-ratchet deferred a whole PLA pawl variant (#675). A printed spring whose rate is *derived from first principles and then measured* turns that surprise into a number: measure k on the coupon, back out effective G for the filament, and log it as a FIELD-TEST entry (`templates/FIELD-TEST.md`). `printer.conf` write-back of G is planned (PM backlog B3) — the profile has no G field yet. |
 
 ### Designing around supports
 
@@ -69,9 +81,11 @@ _These parts come off the bed ready to move — free each one as its card says, 
 | <a href="designs/over-center-toggle-clamp/"><img src="designs/over-center-toggle-clamp/previews/contact-sheet.png" width="320" alt="over-center-toggle-clamp previews"></a> | **[over-center-toggle-clamp](designs/over-center-toggle-clamp/)** — Brief #285: promote bistable-toggle's buckled-beam physics to a load-carrying **print-in-place over-center toggle clamp** for bench-top workholding. One PETG print, no hardware: squeeze a lever, the moving jaw closes on the workpiece, the linkage passes dead center and self-locks, and a buckled-beam arch makes the toggle bistable so it stays both closed and open with a positive snap. |
 | <a href="designs/perspective-coin/"><img src="designs/perspective-coin/previews/contact-sheet.png" width="320" alt="perspective-coin previews"></a> | **[perspective-coin](designs/perspective-coin/)** — John Cena carries a watch engraved on two sides: *"comparison is the thief of joy"* on the back (for when he doesn't feel enough) and *"memento mori"* on the other (for when his head gets too big) — "a keeper of perspective, not time" (as he tells it in an [interview clip shared on Reddit](https://www.reddit.com/r/MotivationalThoughts/s/q9BbhOayrd)). This design turns those two engravings into a two-sided pocket coin, plus a print-in-place **flipper charm**: the coin captured in a keyring gimbal so you physically flip it to the reminder you need. Tier reference: `docs/advanced-techniques.md` Domain 3 (print-in-place kinematics). |
 | <a href="designs/pip-ball-socket-head/"><img src="designs/pip-ball-socket-head/previews/contact-sheet.png" width="320" alt="pip-ball-socket-head previews"></a> | **[pip-ball-socket-head](designs/pip-ball-socket-head/)** — A tilting head on a print-in-place ball-and-socket joint (brief #593): a stem that bolts to a desk or shelf, and a head that comes off the bed with its ball **captived inside a clamping socket**. The PIP shelf already covers prismatic sliders (`czs-slider`), hinges (`pip-piano-hinge`), planetary gears (`pip-planetary`), captive rings (`captive-spinner`) and a screw joint — the **spherical (3-DOF rotary) joint is the one primitive none of them cover**, and the hardest honest case: the socket's upper hemisphere is an undercut over the ball that no orientation removes. Aimed at anyone mounting a webcam, reading light, mic or sensor at a fixed angle: the printed answer to the ubiquitous small ball-head mount. |
+| <a href="designs/pip-cable-chain/"><img src="designs/pip-cable-chain/previews/contact-sheet.png" width="320" alt="pip-cable-chain previews"></a> | **[pip-cable-chain](designs/pip-cable-chain/)** — One flat print produces an articulated chain — no assembly, no hardware in the joints, no supports. Each link's pin stubs are printed inside the next link's blind bores; the run flexes to break the sacrificial fusion and is a working drag chain. |
 | <a href="designs/pip-piano-hinge/"><img src="designs/pip-piano-hinge/previews/contact-sheet.png" width="320" alt="pip-piano-hinge previews"></a> | **[pip-piano-hinge](designs/pip-piano-hinge/)** — A multi-knuckle hinge that comes off the plate assembled and swinging — the Domain-3 pin-in-bore joint tiled into a real piano hinge, plus the two piano-hinge-specific defenses (xy≠z clearance, per-knuckle axial play). |
 | <a href="designs/pip-planetary/"><img src="designs/pip-planetary/previews/contact-sheet.png" width="320" alt="pip-planetary previews"></a> | **[pip-planetary](designs/pip-planetary/)** — A print-in-place planetary (epicyclic) gear set — sun, three planets, internal ring — printed as ONE assembled part, per brief #307: the catalog's first toothed-gear design (Domain 3 "Gears & rotary" in `docs/advanced-techniques.md`). Turn the sun's crank; the carrier walks round at **5:1**. |
 | <a href="designs/pip-ratchet/"><img src="designs/pip-ratchet/previews/contact-sheet.png" width="320" alt="pip-ratchet previews"></a> | **[pip-ratchet](designs/pip-ratchet/)** — A print-in-place ratchet demonstrator (brief #668): one captive wheel that **freewheels with a click one way (CCW) and locks solid the other (CW)**, printed as ONE piece — wheel, two compliant pawls and frame in a single print, no supports, no assembly. The reference shape for a ratchet/freewheel family: tune the coupon, print the wheel. |
+| <a href="designs/pip-ratchet-pla/"><img src="designs/pip-ratchet-pla/previews/contact-sheet.png" width="320" alt="pip-ratchet-pla previews"></a> | ↳ **[pip-ratchet-pla](designs/pip-ratchet-pla/)** — The pip-ratchet print-in-place ratchet demonstrator re-sectioned for PLA (brief #675, deferred from #668 per the parent's PM.md N6): same wheel, same teeth, same frame, same every-clearance — only the pawl beam thickness re-derived so a PLA build clicks like the shipped PETG one, and an honest stress/fatigue verdict recorded for the section. **The PETG parent changes nothing** (brief: "No geometry in the PETG design changes as part of this"); this design is a derivative that ships beside it.<br>_derived from [pip-ratchet](designs/pip-ratchet/)_ |
 | <a href="designs/pop-fidget-card/"><img src="designs/pop-fidget-card/previews/contact-sheet.png" width="320" alt="pop-fidget-card previews"></a> | **[pop-fidget-card](designs/pop-fidget-card/)** — A print-in-place 1st-birthday keepsake card (brief: issue #342) themed on a bubble/"POP" party motif — built for the **parents**, who keep fidgeting with it after the party. Flat landscape card, displays on a shelf via a punched easel flap, with four working fidgets printed in place on its face. Hard constraint: test-slice under 2 h; target 60 min on a fast modern printer. |
 | <a href="designs/sushi-battleship/"><img src="designs/sushi-battleship/previews/contact-sheet.png" width="320" alt="sushi-battleship previews"></a> | **[sushi-battleship](designs/sushi-battleship/)** — Battleship played with real sushi. |
 | <a href="designs/sushi-battleship-tracker/"><img src="designs/sushi-battleship-tracker/previews/contact-sheet.png" width="320" alt="sushi-battleship-tracker previews"></a> | ↳ **[sushi-battleship-tracker](designs/sushi-battleship-tracker/)** — The parent tracks hits structurally (an opened door is an eaten cell) but leaves **misses** to memory, and "did we already call B3?" is the real failure mode of a leisurely dinner game. The refit adds a shallow spherical **miss-marker seat** to the top face of every print-in-place shutter door: park any small round marker (dried soybean, 6 mm airsoft BB, peppercorn) on a called cell and nobody re-calls it. The product charter lives in PM.md beside this file.<br>_derived from [sushi-battleship](designs/sushi-battleship/)_ |
@@ -82,15 +96,19 @@ _These parts come off the bed ready to move — free each one as its card says, 
 | Design | |
 |---|---|
 | <a href="designs/alcove-rod-socket/"><img src="designs/alcove-rod-socket/previews/contact-sheet.png" width="320" alt="alcove-rod-socket previews"></a> | **[alcove-rod-socket](designs/alcove-rod-socket/)** — A parametric, two-part **screw-together end socket** for a 40 mm round curtain/closet rod spanning a recess or alcove, used in pairs: a wall boss screwed flat to each facing wall, the rod's ends plugging into knurled collars that hand-thread onto the bosses. Removing the rod for washing = unthread the collar, no tools. Brief: issue #355 (reworked from MakerWorld #1200171, a 2-part fixed-STL 25 mm holder, scaled intent not mesh). |
+| <a href="designs/battery-caddy/"><img src="designs/battery-caddy/previews/contact-sheet.png" width="320" alt="battery-caddy previews"></a> | **[battery-caddy](designs/battery-caddy/)** — A one-piece wall-mounted AA/AAA cell caddy (brief: issue #704). Vertical lanes store a gravity-fed column of cells; the bottom cell of each lane is pinched by printed compliant spring blades and pulls out one-handed against a tunable release force. 4 × AA + 4 × AAA on a spine, 2 × M4 wall screws. Style: `workshop-utility`. |
 | <a href="designs/calibration-cube/"><img src="designs/calibration-cube/previews/contact-sheet.png" width="320" alt="calibration-cube previews"></a> | **[calibration-cube](designs/calibration-cube/)** — Simple dimensional-accuracy test print; also serves as the repo's starter design demonstrating the parameter conventions. |
 | <a href="designs/desiccant-capsule/"><img src="designs/desiccant-capsule/previews/contact-sheet.png" width="320" alt="desiccant-capsule previews"></a> | **[desiccant-capsule](designs/desiccant-capsule/)** — Refillable two-part capsule for loose silica gel beads, lived-in filament dry-boxes. Perforated body lets air/moisture reach the beads; screw-on lid with real threads (not press-fit) and a ribbed grip edge so it can be opened with dry-box gloves on. Must print on FDM with no supports on either part. |
 | <a href="designs/extrusion-shelf-bracket/"><img src="designs/extrusion-shelf-bracket/previews/contact-sheet.png" width="320" alt="extrusion-shelf-bracket previews"></a> | **[extrusion-shelf-bracket](designs/extrusion-shelf-bracket/)** — A shelf corner bracket that locks into the **side slot of standard 2020 T-slot aluminum extrusion**: hammer-head lugs on the back of the plate slide along the slot, so a shelf board attaches anywhere along a rail with no T-nuts and no frame teardown. Horizontal arm carries the board between 45° gussets and a front stop lip. One printable part + a fit coupon. Brief: issue #283 (design-brief, `workshop-utility` style). |
+| <a href="designs/extrusion-spool-holder/"><img src="designs/extrusion-spool-holder/previews/contact-sheet.png" width="320" alt="extrusion-spool-holder previews"></a> | **[extrusion-spool-holder](designs/extrusion-spool-holder/)** — A filament-spool peg for standard 2020 T-slot extrusion: slide it into a side slot from an open rail end and it cantilevers a horizontal axle stub that a 1 kg spool (bore Ø52) drops onto and spins on its own bore — zero hardware, zero bearings. Brief: issue #669. Style: `workshop-utility`. |
 | <a href="designs/gridfinity-starter/"><img src="designs/gridfinity-starter/previews/contact-sheet.png" width="320" alt="gridfinity-starter previews"></a> | **[gridfinity-starter](designs/gridfinity-starter/)** — A first-party Gridfinity starter set (issue #733): one screw-down baseplate (3×3 default) plus the open bins that drop into it — 1×1×3U, 2×1×3U and a 1×1×1U low tray. The product is **interoperability**: every bin printed from this design must drop into any community Gridfinity baseplate, and every community bin must drop into this baseplate. Wrong-by-0.5 mm breaks that, so the spec numbers below were pinned before any modeling. |
 | <a href="designs/hex-bit-rail/"><img src="designs/hex-bit-rail/previews/contact-sheet.png" width="320" alt="hex-bit-rail previews"></a> | **[hex-bit-rail](designs/hex-bit-rail/)** — A bench-top rail that stores ¼″ hex driver bits standing up, every one held by a printed hex pocket and presented label-up — the workshop basic the catalog had zero designs for (no tool-storage part existed). The engineering is the fit: a hex pocket registering six faces accurately enough to grip a hardened steel shank printed against PLA. Brief: issue #594. Design run: SHIP-LOCK contract in the issue thread. |
 | <a href="designs/nuggs-yard/"><img src="designs/nuggs-yard/previews/contact-sheet.png" width="320" alt="nuggs-yard previews"></a> | **[nuggs-yard](designs/nuggs-yard/)** — An open-top run for an adult Syrian hamster's **playpen** — free-roam time outside the cage. The ask was "loops and twists, turns, branches, all the stuff to keep him busy". It is a floor-standing kit of modules the owner lays out themselves, not a fixed object. Despite the `nuggs-` name, it is a sibling of the NUGGS tunnel system, not a module in it — its lap-skirt joint does not mate with the NUGGS port. |
 | <a href="designs/ovodyo/"><img src="designs/ovodyo/previews/contact-sheet.png" width="320" alt="ovodyo previews"></a> | **[ovodyo](designs/ovodyo/)** — A clean-room, print-bench-native re-creation of Mectolab's "ovodyo" kinetic dice-ball clock, built as the **v0 base** every issue in the [#599](https://github.com/shaiss/print-bench/issues/599) improvement backlog modifies. The reference study and the improvement brainstorm were produced in-session (design study + `ovodyo-improvement-brainstorm.md`). |
 | <a href="designs/preroll-elevator/"><img src="designs/preroll-elevator/previews/contact-sheet.png" width="320" alt="preroll-elevator previews"></a> | **[preroll-elevator](designs/preroll-elevator/)** — A chapstick / glue-stick–style twist tube that stores and *presents* pre-rolls. Unscrew the hex cap-nut lid, twist the hex knob at the base → a central screw raises an internal elevator carrying 4 pre-rolls in a ring so their tops rise out the top to grab; twist back to retract, cap the lid to close and protect. Styled deliberately as an **industrial hex bolt with a nut on top** — the mechanical look is the point, and the interior echoes it (the elevator is literally a nut climbing a bolt). |
 | <a href="designs/sbc-case/"><img src="designs/sbc-case/previews/contact-sheet.png" width="320" alt="sbc-case previews"></a> | **[sbc-case](designs/sbc-case/)** — A hardware-rich single-board-computer case (Raspberry Pi 4 primary target) that is deliberately the **reference / stress-test design for the assembly-instructions feature** (issue #158): it ships an `assembly.conf` declaring real `vitamin:` entries — board, inserts, three screw types, washers, fan — so it exercises the NopSCADlib vitamin path, the BOM collection pass, and the GPL-3.0 product-page disclosure no existing design carries. |
+| <a href="designs/tape-strip-rack/"><img src="designs/tape-strip-rack/previews/contact-sheet.png" width="320" alt="tape-strip-rack previews"></a> | **[tape-strip-rack](designs/tape-strip-rack/)** — A blade-free multi-strip tape rack for gift wrapping: two rolls on a drop-in spindle, a row of thin fins, and eighteen 40 mm strips per pull — snipped mid-gap with scissors and left on the fins, each stuck by its middle with both ends free, ready to grab one-handed. |
+| <a href="designs/tslot-cable-clip/"><img src="designs/tslot-cable-clip/previews/contact-sheet.png" width="320" alt="tslot-cable-clip previews"></a> | **[tslot-cable-clip](designs/tslot-cable-clip/)** — A **snap-in cable-clip family for standard 2020 T-slot aluminum extrusion**: one hammer-head lug slides into the rail's side slot (the anchoring geometry `extrusion-shelf-bracket` already proved against the same slot table), and a loop with two flex tabs routes a common cable **along the rail** — no zip ties, no adhesive, repositionable by sliding. Three v1 stations: Ø4.0 (PTFE Bowden / micro-USB), Ø6.2 (Cat5e / USB-A), Ø8.0 (pneumatic / small bundle). Brief: issue #836 (design-brief, `workshop-utility` style). |
 <!-- gallery:end -->
 
 ## Want to print one?
@@ -275,9 +293,10 @@ surfaces studies awaiting a read live in
   `print-in-place.scad` (print-in-place slide rails, tabs, end-stops,
   sacrificial membranes and a teardrop-bore hinge, extracted from the
   archived sushi-battleship),
-  `compliant.scad` (flexure primitives — the bistable snap-through arch and
-  weld-safe flexure-root fillets, harvested from the compliant designs;
-  issue #202 stage 1),
+  `compliant.scad` (flexure primitives — the bistable snap-through arch,
+  weld-safe flexure-root fillets, the small-length flexural pivot, the
+  cross-axis flexure pivot and the LET joint, harvested from the compliant
+  designs; issue #202 stage 3),
   `spaceframe.scad` (parametric space-frame trusses — warren/pratt/vierendeel
   topologies, cosine taper to needle ends, a separate core/web split for
   two-tone exports),
@@ -387,6 +406,26 @@ surfaces studies awaiting a read live in
     the HTML does not count; those jobs share github-actions[bot];
     a lock from an earlier coach run does not either; claude-code-action
     exits 0 on a denial-only turn; issue #806)
+  - `backlog-burn-ship-check.sh` — post-agent outcome gate for
+    `backlog-burn.yml` (issue #962): requires HEAD on
+    `claude/issue-<N>-*` or a trusted `🚢 DECLINED` /
+    `🚦 DECISION NEEDED` / `🚢 DEFERRED` stop; when subtype=success
+    leaves neither, posts a clear `🚢 DEFERRED` (permission-denial or
+    no-ship-outcome) so settle sees declined instead of
+    "neither delivered nor declined"; non-success subtype still fails
+    hard for triage; prints bounded redacted ship diag (result
+    subtype, `permission_denials` tool names only, final message
+    length+sha256 — never message text) without enabling
+    `show_full_output`; `--selftest` run by check.sh
+  - `backlog-burn-perms-check.sh` — behavioral deny check for the
+    backlog-burn agent backstop (`.claude/backlog-burn-settings.json`,
+    issue #1022): loads the settings the agent actually runs with and
+    asserts under Claude Code's Bash matcher — not a grep — that
+    `gh issue comment`/`edit`/`close`/`reopen`, `gh label …`, GraphQL
+    comment/issue/label mutations, non-GET `issues/<n>` REST writes,
+    and `python3`/`python` are refused while the legitimate local-git
+    and read-only `gh` surface still passes; `--selftest` plus the live
+    check, run by check.sh
   - `reviewer-perms-check.sh` — the same drift check for the auto-review
     reviewer sessions' deny backstops (`.claude/reviewer-settings.json` for
     Jane/Drik/PM-triage, `.claude/design-coach-settings.json` for the coach):
@@ -597,6 +636,11 @@ surfaces studies awaiting a read live in
     one gate run into one JSON record (scores, per-design gate wall time,
     preview budget headroom, what was skipped); `report` renders the
     committed log into `telemetry/REPORT.md`
+  - `provenance.sh` — the repo-script face of the provenance harvester
+    ([docs/provenance.md](docs/provenance.md)): `--selftest` runs its offline
+    negative controls (the add-only guard, tip continuity, the push refusals,
+    the membership and trust rules); any other subcommand passes through to
+    `python3 -m provenance` with the workflow's `PYTHONPATH`
   - `release-bundle.sh` — builds a versioned, self-describing release bundle
     per design (the gated STLs + a `manifest.json` of per-part SHA-256
     checksums and the README's machine-readable print settings + a zip); the
@@ -697,6 +741,13 @@ surfaces studies awaiting a read live in
   scan (it writes only local scratch the workflow consumes); the workflow's
   one `github-script` step is the GitHub write — see its
   [README](tools/andon/README.md)
+- `tools/provenance/` — the keyless, deterministic provenance harvester
+  whose bundle every design page's "How it was made" will read (P3, not yet
+  built) ([docs/provenance.md](docs/provenance.md)): freezes run receipts and
+  digested PR / brief / release payloads (prose replaced by digests) onto the
+  add-only `provenance` data branch, and derives per-design who/how views and
+  one site bundle onto the squashed `provenance-site` ref; GET-only, no LLM,
+  tip-continuity checked — see its [README](tools/provenance/README.md)
 - `tools/agent-memory/` — per-agent episodic memory for the autonomy
   routines (agentic memory Slice 1a, issue #429 — see
   [docs/agentic-memory.md](docs/agentic-memory.md)): one content-hashed JSON
