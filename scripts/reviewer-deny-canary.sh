@@ -10,7 +10,7 @@
 # stop blocking while the model — and every gate reading it — stays green.
 #
 # The action SHA does not bundle the CLI. It installs a version-pinned CLI
-# at run time (`curl https://claude.ai/install.sh | bash -s -- 2.1.301`,
+# at run time (`curl https://claude.ai/install.sh | bash -s -- 2.1.337`,
 # hardcoded in the action's src/entrypoints/run.ts). That is not a moving
 # latest, so the SHA pin DOES pin the matcher as long as install.sh honors
 # the version argument. This canary re-proves that pin on the installed
@@ -18,7 +18,7 @@
 # if a denied probe is not refused.
 #
 # Usage:
-#   scripts/reviewer-deny-canary.sh            # live: need claude 2.1.301
+#   scripts/reviewer-deny-canary.sh            # live: need claude 2.1.337
 #   scripts/reviewer-deny-canary.sh --selftest # harness pass + fail, no CLI
 #
 # The live path is what .github/workflows/reviewer-deny-canary.yml runs
@@ -27,11 +27,11 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-# The SHA auto-review.yml pins today (dependabot #850, v1.0.251). Prior pin
-# was 2dca132… / CLI 2.1.295 (dependabot #830, v1.0.247). Record a bump
+# The SHA auto-review.yml pins today (dependabot #1087, v1.0.296). Prior pin
+# was 374f254… / CLI 2.1.301 (dependabot #850, v1.0.251). Record a bump
 # here if that pin moves — and re-verify the matcher on the new CLI first.
-PINNED_ACTION_SHA="374f254f5efaf968abfe15d399fd90972e8138b9"
-PINNED_CLI_VERSION="2.1.301"
+PINNED_ACTION_SHA="d305b0f28abc435c6c13fb5a49abec683fbfc74f"
+PINNED_CLI_VERSION="2.1.337"
 
 python3 - "$PINNED_ACTION_SHA" "$PINNED_CLI_VERSION" "${1:-}" <<'PY'
 import json, os, re, subprocess, sys, textwrap
@@ -44,16 +44,18 @@ REVIEWER = ROOT / ".claude/reviewer-settings.json"
 COACH = ROOT / ".claude/design-coach-settings.json"
 AUTO_REVIEW = ROOT / ".github/workflows/auto-review.yml"
 
-# Byte markers of the 2.1.301 matcher module (contiguous ASCII in the native
-# CLI). Minified names moved from 2.1.295's oxe/BEo/V7/sxe/$g/oWn to
-# qMe/yNo/Kte/YMe/d_/d3n — same semantics, re-verified 2026-10-18. Absence
-# = this build no longer carries the three syntax families.
-EXTRACT_START = b'var d_=new RegExp("\\x00ESCAPED_STAR\\x00","g")'
-EXTRACT_END = b"function d3n("
-KWE_NEEDLE = b"function qMe(e){return e.match(/^(.+):\\*$/)"
-V8R_NEEDLE = b"function yNo(e){if(e.endsWith(\":*\"))"
-DOLLAR8_NEEDLE = b"function Kte(e,n,r=!1,s=!1)"
-ZQE_NEEDLE = b"function YMe(e){let n=qMe(e);"
+# Byte markers of the 2.1.337 matcher module (contiguous ASCII in the native
+# CLI). Minified names moved from 2.1.301's qMe/yNo/Kte/YMe/d_ to
+# kwn/s_l/Loe/I7e/ep — same three syntax families, re-verified 2026-12-19
+# against the CLI this action SHA installs. Absence = this build no longer
+# carries the three syntax families. EXTRACT_END is the next top-level
+# function after I7e (vwn); d3n still exists in the binary but far later.
+EXTRACT_START = b'var ep=new RegExp("\\x00ESCAPED_STAR\\x00|\\x00ESCAPED_BACKSLASH\\x00","g")'
+EXTRACT_END = b"function vwn("
+KWE_NEEDLE = b"function kwn(e){return e.match(/^(.+):\\*$/)"
+V8R_NEEDLE = b"function s_l(e){if(e.endsWith(\":*\"))"
+DOLLAR8_NEEDLE = b"function Loe(e,o,s=!1,a=!1)"
+ZQE_NEEDLE = b"function I7e(e){let o=kwn(e);"
 
 # One probe per syntax family the backstops spell. (rule, probe, family,
 # which committed file must contain the rule).
@@ -93,10 +95,12 @@ def parse_rule(rule: str) -> tuple[str, str | None]:
     return m.group(1), m.group(2)
 
 
-# --- transcription of the 2.1.301 matcher (qMe / yNo / Kte / YMe / prefix;
-# same algorithm as 2.1.295's oxe / BEo / V7 / sxe). Live runs ALSO eval the
-# bytes extracted from the installed CLI via node and require agreement; this
-# copy is the harness when node is absent (selftest).
+# --- transcription of the matcher families (kwn / s_l / Loe / I7e in
+# 2.1.337; formerly qMe / yNo / Kte / YMe in 2.1.301). Live runs ALSO eval
+# the bytes extracted from the installed CLI via node and require agreement;
+# this copy is the harness when node is absent (selftest). The Python
+# dollar8 path is the 2.1.301 algorithm; live probes must agree with the
+# extracted Loe, which is the source of truth for the pinned CLI.
 
 def kwe(spec: str) -> str | None:
     m = re.match(r"^(.+):\*$", spec)
@@ -232,15 +236,15 @@ def extract_matcher(blob: bytes) -> str:
     if start < 0 or end < 0 or end <= start:
         raise MatcherMissing(
             f"Claude Code {PINNED_CLI} binary does not contain the matcher "
-            f"module (qMe/yNo/Kte/YMe). The pinned build lacks one or more "
+            f"module (kwn/s_l/Loe/I7e). The pinned build lacks one or more "
             f"syntax families — bump the action pin to a build that has them "
             f"and record it in docs/actions-security.md."
         )
     for needle, name in (
-        (KWE_NEEDLE, ":* prefix (qMe)"),
-        (V8R_NEEDLE, "mid-string * classifier (yNo)"),
-        (DOLLAR8_NEEDLE, "glob engine (Kte)"),
-        (ZQE_NEEDLE, "rule classifier (YMe)"),
+        (KWE_NEEDLE, ":* prefix (kwn)"),
+        (V8R_NEEDLE, "mid-string * classifier (s_l)"),
+        (DOLLAR8_NEEDLE, "glob engine (Loe)"),
+        (ZQE_NEEDLE, "rule classifier (I7e)"),
     ):
         if needle not in blob[start:end]:
             raise MatcherMissing(
@@ -251,7 +255,7 @@ def extract_matcher(blob: bytes) -> str:
 
 
 def node_eval(extracted_js: str, rule: str, probe: str) -> bool:
-    """Run one probe through the extracted 2.1.301 functions via node."""
+    """Run one probe through the extracted 2.1.337 functions via node."""
     tool, spec = parse_rule(rule)
     js = extracted_js + textwrap.dedent(f"""
     const tool = {json.dumps(tool)};
@@ -262,13 +266,13 @@ def node_eval(extracted_js: str, rule: str, probe: str) -> bool:
       return cl === pl || cl.startsWith(pl + " ");
     }}
     function denies() {{
-      const C = YMe(spec);
+      const C = I7e(spec);
       if (tool === "Bash") {{
         if (C.type === "exact") return C.command.toLowerCase() === probe.toLowerCase();
         if (C.type === "prefix") return prefixMatch(C.prefix, probe);
-        return Kte(C.pattern, probe, true, true);
+        return Loe(C.pattern, probe, true, true);
       }}
-      if (tool === "Edit") return Kte(spec, probe, true, false);
+      if (tool === "Edit") return Loe(spec, probe, true, false);
       return false;
     }}
     process.stdout.write(denies() ? "1" : "0");
@@ -335,7 +339,7 @@ def run_probes(extracted_js: str | None, label: str) -> None:
 
 
 def fake_binary(js: str) -> bytes:
-    return b"PAD" * 50 + js.encode("ascii") + b"function d3n(e,n){return 1}"
+    return b"PAD" * 50 + js.encode("ascii") + b"function vwn(e,n){return 1}"
 
 
 def selftest() -> None:
@@ -350,34 +354,33 @@ def selftest() -> None:
     # Minimal original matcher with the same export names the extractor looks
     # for, so the extract path is proven without vendoring the CLI.
     stub = (
-        'var d_=new RegExp("\\x00ESCAPED_STAR\\x00","g"),'
-        'c_=new RegExp("\\x00ESCAPED_BACKSLASH\\x00","g"),'
-        r"u_=/\/(?:\*\*\/)+/g,"
-        'p_=new RegExp("\\x00GLOBSTAR\\x00","g");'
-        "function qMe(e){return e.match(/^(.+):\\*$/)?.[1]??null}"
-        'function yNo(e){if(e.endsWith(":*"))return!1;'
+        'var ep=new RegExp("\\x00ESCAPED_STAR\\x00|\\x00ESCAPED_BACKSLASH\\x00","g"),'
+        r"np=/\/(?:\*\*\/)+/g;"
+        "function Ewn(e){return e.replace(/[ \\t]{2,}|\\t/g,\" \")}"
+        "function i_l(e){return e.trim().replace(/[*\\\\].*/s,\"\").trimEnd()}"
+        "function kwn(e){return e.match(/^(.+):\\*$/)?.[1]??null}"
+        'function s_l(e){if(e.endsWith(":*"))return!1;'
         'for(let n=0;n<e.length;n++)if(e[n]==="*"){let r=0,s=n-1;'
         'while(s>=0&&e[s]==="\\\\")r++,s--;if(r%2===0)return!0}return!1}'
-        "function xNr(e){return!1}"
-        "function Kte(e,n,r=!1,s=!1){"
+        "function Loe(e,o,s=!1,a=!1){"
         "if(e.includes('\\x00'))return!1;"
-        "let i=e.trim(),d=s?i.replace(/[ \\t]+/g,' '):i,"
-        "c=s?n.replace(/[ \\t]+/g,' '):n;"
+        "let i=e.trim(),d=a?i.replace(/[ \\t]+/g,' '):i,"
+        "c=a?o.replace(/[ \\t]+/g,' '):o;"
         "let S=d.replace(/[.+?^${}()|[\\]\\\\'\"]/g,'\\\\$&')"
         ".replaceAll('*','.*');"
-        "let v='s'+(r?'i':'');"
+        "let v='s'+(s?'i':'');"
         "return new RegExp('^'+S+'$',v).test(c)}"
-        "function YMe(e){let n=qMe(e);if(n!==null)"
-        'return{type:"prefix",prefix:n};if(yNo(e))'
+        "function I7e(e){let o=kwn(e);if(o!==null)"
+        'return{type:"prefix",prefix:o};if(s_l(e))'
         'return{type:"wildcard",pattern:e};'
         'return{type:"exact",command:e}}'
     )
     extracted = extract_matcher(fake_binary(stub))
     n += 1
-    print("ok    selftest: extractor finds qMe/yNo/Kte/YMe in a fixture binary")
+    print("ok    selftest: extractor finds kwn/s_l/Loe/I7e in a fixture binary")
 
     try:
-        extract_matcher(b"XXXX" + b"function nope(){}" + b"function d3n(")
+        extract_matcher(b"XXXX" + b"function nope(){}" + b"function vwn(")
     except MatcherMissing:
         n += 1
         print("ok    selftest: missing matcher module fails loudly")
