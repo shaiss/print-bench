@@ -64,7 +64,16 @@ NopSCADlib vitamins (the brief's named source), read at build time:
    over the 2×20 header), not a window — no bridging, and the wall keeps its
    bottom half for stiffness.
 5. **Fan bolts flush to the lid's outer face; the insert bosses are on the
-   inner face.** Aperture = the fan's own Ø37 bore (from `fan_bore(fan_type)`).
+   inner face.**    Intake is a **co-planar grille** in the lid plate (B11): Ø5
+   holes on a 7 mm pitch (2 mm webs), fully inside the vitamin's Ø37 bore
+   (`fan_bore(fan_type)` — centres within `r − grille_hole_d/2`, no rim
+   crescents). Plate material bounds every opening — no bar across the bore span
+   (N4 / outer-face-down print). Measured open area inside the bore: **~38 %**
+   of an unobstructed Ø37 disc (~412 mm² vs 1075 mm²); ~62 %
+   of the former free hole is now solid web closing the case ceiling over the
+   fan bore (the fan sits on the outer face; the grille is not a blade guard
+   from outside). Honesty scale: stops fingers and larger dropped objects on the
+   webs; **Ø5 mm** holes still pass M2.5/M3 screws, paperclips, and wire.
    Fan screws (M3 dome ×20, washer under each head) pass through the fan frame
    and the plate into the inner bosses — 11 + 2.5 + 5.8 = 19.3 mm of stack, so
    ×20. The bosses hang 7 mm into the cavity at the fan's corner pitch
@@ -364,27 +373,72 @@ NopSCADlib vitamins (the brief's named source), read at build time:
     coupled to the field-test entry. Queued to B11: the finger guard must be a
     co-planar grille in the lid plate, never a bar across the aperture
     (unprintable both ways). Freeze held rounds 3–13, page-only since 2c.
-27. **B6 — printed-foot parameter (PM backlog).** `printed_feet` (default
-    `false`) enables four corner **blind sockets** in the base bed face via
-    `base_foot_sockets()` (`foot_socket_d` 8 mm, `foot_socket_depth` 1 mm,
-    `foot_corner_inset`) and a separate printable **`foot`** part (`foot()`:
-    tread `foot_tread_d` × `foot_protrusion` below the floor, plug
-    `foot_plug_d()` × `foot_socket_depth` into the socket). One-piece downward
-    pads scored printcheck **67/100** (floor bridged between pads); coplanar
-    upward pads (R1) added no geometry below z = 0 (Drik R1 fail on PR #818).
-    R2 keeps the floor-down base support-free and puts real tread below the bed
-    plane. Print four feet (TPU preferred; PLA/PETG with tuned
-    `foot_fit_clearance`): **TPU press-fit**; **PLA/PETG need CA** (7.76 mm plug
-    in 8.00 mm bore, 1 mm engagement). Placement starts at `foot_corner_inset`
-    then shifts the **−X** sockets **+X** until each clears the generated board
-    standoff bosses (`foot_clear_r_boss()` = 7 mm boss + 8 mm socket + 0.5 mm
-    margin — at RPI4 the centres land at **(−31.16, ±26.1)** mm vs the old
-    (−35.25, ±26.1) that overlapped the (−39, ±24.5) bosses by ~3.4 mm in plan
-    and thinned the floor under those pilots to ~1 mm). Lid-screw posts at
-    (±40, ±32.75) still clear. A **0.2 mm bed-face flare** at each socket mouth
-    counters elephant foot on the first layer pinching the 0.12 mm radial
-    clearance. Default off keeps stock BOM, renders, and coupon unchanged.
-    Anti-walk benefit stays a **[hunch]** until B10.
+27. **B11 — co-planar fan grille (2026-10-04, merged #810).** Replaced the
+    through-bored Ø37 lid cut with `fan_grille_cut2d()` — Ø5 holes, 7 mm pitch,
+    2 mm webs, inside `fan_bore(fan_type)`. Trade: ~38 % of the unobstructed
+    bore's free area retained (21 full holes, ~412 / 1075 mm²); case ceiling
+    closed over the fan bore (not a blade guard from outside); dust still enters
+    through the holes (page updated). Page honesty (Drik round 2 on #810):
+    fingers and larger objects only — not screw or wire sealing at Ø5.
+    Boss pitch and M3 fan screws unchanged; grille stays inside the bore circle,
+    clear of the corner bosses at 16 mm pitch. **Jane rim-crescent fix
+    (2026-10-12, PR #815):** keep only holes whose centres satisfy
+    `norm(offset) ≤ r − grille_hole_d/2` (was `≤ r + d/2` plus bore clip, which
+    left partial holes at the rim). Hole count 29 → 21; open area ~426 mm²
+    (~40 %) → ~412 mm² (~38 %) — slightly less open area, cleaner FDM webs at
+    the bore edge.
+28. **B7 — occupied GPIO-notch clearance (merged #802).** Measured from the
+    committed cut and lid lip, not from a page claim. The +Y notch is 55 mm
+    wide × 8.5 mm tall (`gpio_notch_w` × `base_top_z − gpio_notch_bottom`);
+    the lid register lip hangs `lip_depth` 2.5 mm into the cavity, so the
+    inner mouth is only 6.0 mm high. Pin tops at z ≈ 16.8 (`board_z` + board
+    1.4 + `2p54header` pin-above 8.4), ~0.7 mm below the 17.5 lip — jumpers
+    still clear. A typical 2×20 IDC housing (~51 × 8, vs NopSCADlib
+    `pin_socket` 51.3 × 5.0 × 8.5) **does not pass the lid-on notch**: 8 >
+    6.0 at the lip, and even the empty wall is only 0.5 mm over 8 mm. Two
+    Ø1.6 28 AWG silicone fan leads still thread the notch (`fit-gpio-leads`
+    empty) when the housing is not in it — through the **+X** leftover
+    strip; the −X leftover kisses the −X,+Y lid-screw post. Leftover width
+    beside a centred 51 mm envelope is 4 mm (2 mm/side), which is not the
+    bound. Proof:
+    `fit-gpio-occupied` (envelope + leads ∩ lid-on shell) interferes;
+    `fit-gpio-leads` empty. The notch cut is unchanged — widening it (and/or
+    notching the lid lip) is a follow-up needing PM/eng, not a silent reshape.
+29. **B12 — grille tune coupon (2026-10-04).** The fit coupon's −X,+Y lid crop
+    cannot include the fan at (−10, 0) without breaking the corner-nest register
+    test (decision 8), so grille tuning gets its own wrapper
+    (`sbc-case-grille-coupon.scad` → `part="grille-coupon"`): `lid()` at print
+    pose, intersected with a 45 × 45 mm plate crop centred on `fan_center` (Ø37
+    bore + 4 mm margin). The z crop spans only `lid_t` on the plate slab, so the
+    four fan through-holes on **32 mm hole-to-hole spacing** stay in (`fan_pitch`
+    = `fan_hole_pitch(fan_type)` is **16 mm** from `fan_center` along each axis,
+    so opposite holes are 32 mm apart — see `sbc-case.scad`); the inner insert
+    bosses (7 mm below the plate) are clipped out — plate-only, not a miniature
+    lid. Proves hole/web printability and visual open area; not airflow or
+    thermals.
+30. **B6 — printed-foot parameter (PM backlog / PR #818).** `printed_feet`
+    (default `false`) enables four corner **blind sockets** in the base bed
+    face via `base_foot_sockets()` (`foot_socket_d` 8 mm, `foot_socket_depth`
+    1 mm ≤ `floor_t − 0.6`, asserted) and a separate printable **`foot`** part
+    (`foot()`: tread `foot_tread_d` × `foot_protrusion` below the floor, plug
+    `foot_plug_d()` × `foot_plug_h()` = `foot_socket_depth − 0.25` into the
+    socket — shortened so the tread shoulder seats on the bed face without
+    bottoming on a sagging socket ceiling under 0.2 mm layer quantization;
+    nominal engagement 0.75 mm). One-piece downward pads scored printcheck
+    **67/100** (floor bridged between pads); coplanar upward pads (R1) added
+    no geometry below z = 0 (Drik R1 fail on PR #818). R2 keeps the floor-down
+    base support-free and puts real tread below the bed plane. The plug is a
+    **slip fit** in every material (7.76 mm in 8.00 mm); glue with CA if you
+    want feet to stay when the case is lifted. Anti-walk grip rides on the
+    tread material — PLA/PETG are risers, not grip; TPU is the grip bet. On a
+    socketed base don't oversell adhesive dots under the feet — use larger
+    dots or CA. Placement starts at `foot_corner_inset` then shifts the **−X**
+    sockets **+X** until each clears the generated board standoff bosses
+    (`foot_clear_r_boss()` — centres at **(−31.16, ±26.1)** mm). A **0.2 mm
+    bed-face flare** at each socket mouth counters elephant foot. Default off
+    keeps stock BOM, renders, and coupon unchanged. Grip untested — no real
+    print logged yet (B10). `fit-foot` / `fit-foot-jam` gate the seated plug
+    against the socketed base.
 
 ## Print settings
 
@@ -419,8 +473,22 @@ structure proof:
    steps; sloppy → −0.05. **Do not go below 0.15** on a typical FDM printer.
 3. **Board pilot fit:** an M2.5 cap screw should self-tap the Ø2.05 pilot in
    the standoff sample and hold firm.
-4. Only then print `base` (~2h45m) and `lid` (~1h40m) — the head-stamped gate
-   times; your slicer and material may differ.
+4. Only then print `base` (~2h 46m 47s) and `lid` (~2h 0m 32s) — printcheck
+   sticky on the merge commit; your slicer and material may differ.
+
+**Grille presets (optional, B12):** if you are weighing `grille_hole_d` /
+`grille_web` (PM open decision — Ø5 / 7 mm vs Ø6 / 7.6 mm), print
+`sbc-case-grille-coupon.scad` after the fit coupon. It is the production lid
+plate cropped over the vitamin bore at the same outer-face-down pose as `lid`
+— same `fan_grille_cut2d()` cut, no register lip or corner nest; the four fan
+screw holes are in the crop but not the inner insert bosses (see decision 29).
+Tune the two grille parameters in **`sbc-case.scad`** with **`part =
+grille-coupon`** — the Customizer on the wrapper file does not show them. Compare
+hole size and web feel on the bench; you can also hold a 40 mm fan on the coupon
+and nut through the screw holes to check pattern and frame coverage. It does
+**not** measure airflow, thermals, or fan noise. When a preset wins, reprint the
+full `lid`. Gate slice (printcheck sticky): ~36m 41s, ~4.52 g (PrusaSlicer
+test profile; your slicer and material may differ).
 
 ## Derivations worth keeping
 
@@ -438,3 +506,20 @@ structure proof:
 - Fan screw length M3 × 20 = fan frame 11 + plate 2.5 + insert 5.8: the screw
   passes through the fan and the plate into the inner-face bosses (×10, the
   first draft's length, bottomed out in the plate before reaching the insert).
+- **B7 GPIO notch window** (lid on, notch occupied — ribbon envelope + fan
+  leads). Derived from the committed cut and lid lip; the cut was not
+  resized.
+
+  | quantity | mm | from |
+  |---|---|---|
+  | 2×20 header centre | (−10, 24.5) | `pcb_coord` of RPI4 `2p54header` 20×2 |
+  | pin tops z | 16.8 | `board_z` 7 + 1.4 + (11.6 − 3.2) |
+  | notch lip z | 17.5 | `gpio_notch_bottom` |
+  | wall window | 55 × 8.5 | cut `gpio_notch_w` × (`base_top_z` 26 − 17.5) |
+  | lid-lip inner height | 6.0 | 26 − `lip_depth` 2.5 − 17.5 |
+  | 2×20 IDC envelope | 51 × 8 | typical strain-relief housing (catalog socket 51.3 × 5.0 × 8.5) |
+  | leftover width | 4.0 | 55 − 51, centred |
+  | fan-lead OD | 1.6 | typical 28 AWG silicone pair |
+
+  Verdict: jumpers clear; full IDC **does not** (8 > 6.0); fan leads still
+  have a path without the housing in the notch.

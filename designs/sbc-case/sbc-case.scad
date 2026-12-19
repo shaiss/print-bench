@@ -63,6 +63,12 @@ fan_type = fan40x11;
 // Fan centre (mm); biased off geometric centre toward the RPI4 SoC
 fan_center = [-10, 0];
 
+/* [Fan grille — B11 finger guard] */
+// Co-planar hole diameter in the lid plate (mm) — blocks finger reach to blades
+grille_hole_d = 5.0;
+// Solid web between holes (mm); keep >= 1.2 for FDM
+grille_web = 2.0;
+
 /* [Ports & vents] */
 // How far the +X connectors overhang the board edge (mm): usb_A body l=17
 // centred at x=+36 and rj45 l=21 at x=+34 both reach x=+44.5 = edge + 2.0
@@ -73,7 +79,8 @@ port_overhang_y = 1.6;
 // Gap between the open-edge skirt top and the board underside (mm)
 skirt_margin = 0.5;
 // Bottom of the GPIO access notch in the +Y wall (mm) — clears the 2x20
-// header (~8.5 above the board)
+// header (~8.5 above the board). Cut size matches gpio_notch_w / gpio_notch_x0
+// below; B7 measured this window, it does not reshape it.
 gpio_notch_bottom = 17.5;
 
 /* [Feet] */
@@ -83,7 +90,9 @@ gpio_notch_bottom = 17.5;
 printed_feet = false;
 // Blind socket diameter in the base bed face (mm) — keep >= 0.8 mm printable
 foot_socket_d = 8;
-// Blind socket depth into the floor slab from z = 0 (mm); keep <= floor_t
+// Blind socket depth into the floor slab from z = 0 (mm). Keep
+// <= floor_t - 0.6 so the socket ceiling leaves ≥0.6 mm of solid floor
+// (assert below); at the 2.0 mm default that is ≤1.4 mm.
 foot_socket_depth = 1.0;
 // How far each foot tread stands below the base bed face when installed (mm)
 foot_protrusion = 2;
@@ -114,6 +123,12 @@ lid_screw = M3_cap_screw;
 // Production value (64); 32 is fine while iterating.
 $fn = 64;
 
+// Socket depth must leave ≥0.6 mm of solid floor so a bad Customizer value
+// cannot pierce the 2.0 mm slab (T1 / Coach-Lock round 1).
+assert(foot_socket_depth <= floor_t - 0.6,
+       str("foot_socket_depth ", foot_socket_depth,
+           " mm would leave <0.6 mm of floor (floor_t=", floor_t, ")"));
+
 // ── Derived from the vitamin, never hand-typed (G4: measure the export) ──
 board_l  = pcb_length(board);     // 85
 board_w  = pcb_width(board);      // 56
@@ -141,15 +156,39 @@ pilot_d  = 2 * screw_pilot_hole(board_screw);     // M2.5 tap drill
 
 fan_bore_d = fan_bore(fan_type);   // 37
 fan_pitch  = fan_hole_pitch(fan_type); // 16 -> holes 32 apart
+grille_pitch = grille_hole_d + grille_web;
 
 echo(str("case outer: ", outer_l, " x ", outer_w, " mm; base ", base_top_z,
          " mm tall, fan stack ", boss_h + fan_depth(fan_type), " mm above it"));
 echo(str("board: ", board_l, " x ", board_w, " x ", board_t, ", holes d", board_hole_d,
          " at ", [for (h = pcb_holes(board)) pcb_coord(board, h)]));
 
+// B7 — GPIO notch window vs a 2×20 IDC ribbon housing, notch occupied.
+// The wall cut is 55 × 8.5; those two numbers are the cut (do not "fix"
+// them here). A typical IDC is ~51 × 8 (catalog pin_socket(2p54header,20,2)
+// is 51.3 × 5.0 × 8.5; strain-relief IDC bodies are the wider 8 mm).
+gpio_notch_w  = 55;     // +Y wall cut width (mm) — keep in lockstep with the cube
+gpio_notch_x0 = -37.5;  // cut origin X; 55 mm centred on the 2×20 at x = −10
+idc_len = 51;           // typical 2×20 IDC housing along the header (mm)
+idc_thk = 8;            // typical IDC body through the notch (mm)
+lead_d  = 1.6;          // 28 AWG silicone pair, typical OD (mm)
+gpio_notch_h    = base_top_z - gpio_notch_bottom;            // 8.5 wall opening
+gpio_lip_free_h = (base_top_z - lip_depth) - gpio_notch_bottom; // 6.0 inside lid lip
+gpio_pin_above  = 2p54header[2] - 2p54header[3];            // pin length − below = 8.4
+gpio_pin_top    = board_z + board_t + gpio_pin_above;        // ~16.8
+gpio_comp = [for (c = pcb_components(board))
+    if (c[3] == "2p54header" && c[4] == 20 && c[5] == 2) c][0];
+gpio_xy   = pcb_coord(board, [gpio_comp.x, gpio_comp.y]);    // (−10, 24.5)
+echo(str("B7 GPIO notch: wall ", gpio_notch_w, " x ", gpio_notch_h,
+         " mm; lid-lip inner height ", gpio_lip_free_h,
+         " mm; 2x20 at ", gpio_xy, " pin tops z=", gpio_pin_top,
+         "; IDC envelope ", idc_len, " x ", idc_thk,
+         " mm; leftover width ", gpio_notch_w - idc_len,
+         " mm for fan leads (d=", lead_d, ")"));
+
 // ── Printable geometry ─────────────────────────────────────────────────────
 
-module base() { //! printed base tray: floor, +Y wall, skirt rim, 4 insert posts, 4 board standoffs
+module base(force_feet = false) { //! printed base tray: floor, +Y wall, skirt rim, 4 insert posts, 4 board standoffs
     union() {
         difference() {
             // outer shell, bed-chamfered, hollowed above the floor.
@@ -181,8 +220,8 @@ module base() { //! printed base tray: floor, +Y wall, skirt rim, 4 insert posts
                 cube([2 * cavity_x_half + 1, wall + 2.5, base_top_z - skirt_top + 1], center = true);
             // GPIO access notch: cut down from the top edge of the +Y wall
             // over the 2x20 header — a notch, not a window, so nothing bridges
-            translate([-37.5, cavity_y_half - 1, gpio_notch_bottom])
-                cube([55, wall + 2, base_top_z - gpio_notch_bottom + 1]);
+            translate([gpio_notch_x0, cavity_y_half - 1, gpio_notch_bottom])
+                cube([gpio_notch_w, wall + 2, base_top_z - gpio_notch_bottom + 1]);
             // vent slots in the +Y wall: 4 slots on a 15 mm pitch, so 3 mm
             // webs separate them and each slot top is a real 12 mm bridge.
             // (Was 5 @ 11.5 mm pitch with a 12 mm slot — 0.5 mm overlap fused
@@ -191,7 +230,7 @@ module base() { //! printed base tray: floor, +Y wall, skirt rim, 4 insert posts
             for (i = [-1.5, -0.5, 0.5, 1.5])
                 translate([i * 15, cavity_y_half + wall / 2, 12])
                     vent_slot();
-            base_foot_sockets();
+            base_foot_sockets(force = force_feet);
         }
         // four lid-screw posts with through insert holes (through so an M3x10
         // bottoms out in free space, not in plastic)
@@ -205,7 +244,7 @@ module base() { //! printed base tray: floor, +Y wall, skirt rim, 4 insert posts
     }
 }
 
-module lid() { //! printed lid: plate, register lip (notched around the posts), aperture, insert bosses on the inner face, screw holes
+module lid() { //! printed lid: plate, register lip (notched around the posts), fan grille, insert bosses on the inner face, screw holes
     difference() {
         union() {
             // register lip: vertical ring dropping lip_depth into the cavity,
@@ -244,10 +283,21 @@ module lid() { //! printed lid: plate, register lip (notched around the posts), 
         for (fx = [-1, 1], fy = [-1, 1])
             translate([fan_center[0] + fx * fan_pitch, fan_center[1] + fy * fan_pitch, base_top_z - 0.1])
                 cylinder(d = 2 * screw_clearance_radius(lid_screw), h = lid_t + 0.2);
-        // fan aperture = the fan's own bore
-        translate([fan_center[0], fan_center[1], base_top_z - 0.1])
-            cylinder(d = fan_bore_d, h = lid_t + 0.2);
+        // fan intake: co-planar grille inside the vitamin bore (B11) — plate
+        // webs on all sides, no bar across the Ø37 span
+        translate([0, 0, base_top_z - 0.1])
+            linear_extrude(lid_t + 0.2)
+                fan_grille_cut2d();
     }
+}
+
+module fan_grille_cut2d() { //! hole pattern inside fan_bore_d; used by lid()
+    r = fan_bore_d / 2;
+    n = ceil(r / grille_pitch) + 1;
+    for (ix = [-n:n], iy = [-n:n])
+        if (norm([ix * grille_pitch, iy * grille_pitch]) <= r - grille_hole_d / 2)
+            translate([fan_center[0] + ix * grille_pitch, fan_center[1] + iy * grille_pitch])
+                circle(d = grille_hole_d);
 }
 
 // ── Shared sub-modules (coupon and fitchecks reuse these, never copies) ────
@@ -305,8 +355,10 @@ function foot_centre(sx, sy) =
             ]) : fx0)
     [fx, fy];
 
-module base_foot_sockets() { //! blind cylindrical pockets in the bed face — only when enabled
-    if (printed_feet)
+module base_foot_sockets(force = false) { //! blind cylindrical pockets in the bed face — only when enabled
+    // force=true: fit-foot rehearsals cut sockets while printed_feet stays false
+    // so default base / lid / coupon geometry is unchanged (T1 scope guard).
+    if (printed_feet || force)
         for (sx = [-1, 1], sy = [-1, 1])
             translate(foot_centre(sx, sy))
                 union() {
@@ -319,14 +371,32 @@ module base_foot_sockets() { //! blind cylindrical pockets in the bed face — o
                 }
 }
 
-module foot() { //! one press-/glue-in foot: tread below the floor, plug into the socket
-    plug_d = foot_plug_d();
+// Plug height into the socket (mm). Short of foot_socket_depth by 0.25 mm so
+// the tread shoulder seats on the bed face; a full-depth plug can bottom on a
+// drooped socket ceiling under 0.2 mm layer quantization and leave the tread
+// floating. Nominal engagement at defaults: 1.0 − 0.25 = 0.75 mm.
+function foot_plug_h() = foot_socket_depth - 0.25;
+
+module foot(plug_grow = 0) { //! one slip-/glue-in foot: tread below the floor, plug into the socket
+    plug_d = foot_plug_d() + plug_grow;
     union() {
         // tread prints on the bed; when installed it hangs below z = 0 on the base
         cylinder(d = foot_tread_d, h = foot_protrusion);
         translate([0, 0, foot_protrusion])
-            cylinder(d = plug_d, h = foot_socket_depth + 0.01);
+            cylinder(d = plug_d, h = foot_plug_h());
     }
+}
+
+// Seated pose: tread below the bed face, plug into the sockets. plug_grow > 0
+// grows the plug diameter for the fit-foot-jam negative control (real radial
+// interference — not a line-to-line kiss). z_lift keeps the tread shoulder off
+// the coplanar bed face the same way fit-lid seats +0.05 (a kiss is not a
+// clearance proof).
+module feet_seated(plug_grow = 0, z_lift = 0.05) {
+    for (sx = [-1, 1], sy = [-1, 1])
+        translate([foot_centre(sx, sy)[0], foot_centre(sx, sy)[1],
+                   -foot_protrusion - z_lift])
+            foot(plug_grow = plug_grow);
 }
 
 // ── Vitamins at their assembled positions (default render) ─
@@ -385,6 +455,17 @@ module coupon() { //! two crops of the -X,+Y corner: the base's (wall, skirt, po
     }
 }
 
+module grille_coupon() { //! fan-zone lid plate at print pose — same grille cut as the full lid, cropped for a fast grille_hole_d / grille_web tune (B12)
+    margin = 4;  // solid plate outside the vitamin bore clip (mm)
+    half = fan_bore_d / 2 + margin;
+    translate([0, 0, lid_top_z]) rotate([180, 0, 0])
+        intersection() {
+            lid();
+            translate([fan_center[0] - half, fan_center[1] - half, base_top_z])
+                cube([2 * half, 2 * half, lid_t + 0.02]);
+        }
+}
+
 // ── Boolean fit checks (ci.fitchecks) ───────────────────────────────────────
 // fit-pins: pins at the vitamin's hole positions rise through the standoff
 // pilots — empty proves the standoff pattern is generated from pcb_holes().
@@ -395,7 +476,55 @@ module fit_pins(dx = 0) {
             cylinder(d = pilot_d - pin_slop, h = standoff_h + 0.5);
 }
 
-part = "assembled"; // [assembled, base, base-board, lid, coupon, foot, fit-pins, fit-pins-shift, fit-lid, fit-lid-crush]
+// B7 occupied-notch proof. The 51×8 IDC envelope sits IN the wall notch (the
+// lid-on access window), not on the header in empty cavity: a seated socket
+// lives around the pins (top ~ gpio_pin_top, below the 17.5 lip) and always
+// clears the shell; the unmeasured edge is whether that housing can share
+// the notch with the ASSEMBLY step-7 fan leads with the lid on.
+//
+// Placement: IDC centred on the 55 mm cut (2 mm leftover each side); two
+// Ø1.6 leads stacked in Z in the +X leftover strip, below the lid lip.
+// (The −X leftover sits against the −X,+Y lid-screw post — measured: leads
+// there ∩ the post. The +X leftover is clear of both posts at x = ±40.)
+module gpio_idc_envelope() {
+    translate([gpio_notch_x0 + (gpio_notch_w - idc_len) / 2,
+               cavity_y_half - 1,
+               gpio_notch_bottom])
+        cube([idc_len, wall + 2, idc_thk]);
+}
+
+module gpio_fan_leads() {
+    leftover = (gpio_notch_w - idc_len) / 2; // 2 mm with a centred 51 mm IDC
+    lead_x = gpio_notch_x0 + gpio_notch_w - leftover / 2;
+    for (i = [0, 1])
+        translate([lead_x,
+                   cavity_y_half + wall / 2,
+                   gpio_notch_bottom + 1.0 + lead_d / 2 + i * (lead_d + 0.4)])
+            rotate([90, 0, 0])
+                cylinder(d = lead_d, h = wall + 2, center = true);
+}
+
+module gpio_printed() {
+    // +0.05 on the lid: same as fit-lid, so coplanar wall-top contact is not
+    // a false interfere.
+    union() {
+        base();
+        translate([0, 0, 0.05]) lid();
+    }
+}
+
+// B6 fit-foot: seated production feet ∩ socketed base — empty proves the
+// 0.12 mm radial clearance and the shortened plug clear the socket walls and
+// ceiling. fit-foot-jam grows the plug 0.4 mm on diameter (0.2 mm/side of
+// real interference) so the check can fail — not a line-to-line coincidence.
+module fit_foot(plug_grow = 0) {
+    intersection() {
+        base(force_feet = true);
+        feet_seated(plug_grow = plug_grow);
+    }
+}
+
+part = "assembled"; // [assembled, base, base-board, lid, coupon, foot, grille-coupon, fit-pins, fit-pins-shift, fit-lid, fit-lid-crush, fit-gpio-occupied, fit-gpio-leads, fit-foot, fit-foot-jam]
 
 if (part == "assembled") {
     base();
@@ -418,6 +547,8 @@ if (part == "assembled") {
     coupon();
 } else if (part == "foot") {
     foot();
+} else if (part == "grille-coupon") {
+    grille_coupon();
 } else if (part == "fit-pins") {
     intersection() { base(); fit_pins(); }
 } else if (part == "fit-pins-shift") {
@@ -428,4 +559,16 @@ if (part == "assembled") {
     intersection() { base(); translate([0, 0, 0.05]) lid(); }
 } else if (part == "fit-lid-crush") {
     intersection() { base(); translate([0, 0, -1]) lid(); }  // seated 1 mm low must interfere
+} else if (part == "fit-gpio-occupied") {
+    // IDC envelope + fan leads in the notch ∩ lid-on shell — must interfere:
+    // idc_thk 8 > gpio_lip_free_h 6.0, so the housing hits the lid lip.
+    intersection() { gpio_printed(); union() { gpio_idc_envelope(); gpio_fan_leads(); } }
+} else if (part == "fit-gpio-leads") {
+    // the same two leads, no IDC — empty proves ASSEMBLY step 7 still has a
+    // path out the notch when the housing is not jammed through it
+    intersection() { gpio_printed(); gpio_fan_leads(); }
+} else if (part == "fit-foot") {
+    fit_foot();
+} else if (part == "fit-foot-jam") {
+    fit_foot(plug_grow = 0.4);  // Ø +0.4 mm → real radial interference
 }
