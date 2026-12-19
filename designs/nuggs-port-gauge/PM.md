@@ -33,7 +33,8 @@ and a five-step `port_tol` ladder on two plates. It turns the inherited
 ## v1 — definition of done
 
 - [ ] Three printable parts gate and slice clean (`gate.sh --slice`).
-- [ ] All five steps present; fitchecks empty per step + interfering control.
+- [ ] All five steps present; raw-neck and complete-head+backplate fitchecks
+      empty per step (insertion + both locks) + interfering controls.
 - [ ] Product page passes `readme-gate.sh`.
 - [ ] Multi-object plate builds with object count 3.
 
@@ -43,9 +44,11 @@ and a five-step `port_tol` ladder on two plates. It turns the inherited
 
 **Shot list — tier 1.** Geometry-true camera previews (no Cycles hero required
 for v1): contact sheet of the assembled layout; reference head; ladder-3;
-ladder-2; cutaway. All five shots are frozen as reviewed — any future
-reframe is a new `cameras.conf` line, never a moved one. Lifestyle / AI
-tiers: none — a calibration tool.
+ladder-3-labels (supplementary steeper elevation + side yaw so all three
+embossed values read — frozen, reviewed with the ladder-3 pass); ladder-2;
+cutaway. All six shots are frozen as reviewed — any future reframe is a new
+`cameras.conf` line, never a moved one. Lifestyle / AI tiers: none — a
+calibration tool.
 
 ## Ranked backlog
 

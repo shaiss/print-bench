@@ -24,7 +24,7 @@ from module two onward (N ≥ 2).
 | Mating envelope | Ø96.8 mm (`2 · r_out`) | measured from defaults (`r_out` = 48.4) |
 | Step centre pitch | ≥ 96.8 mm (shipped 97) | HITL decision `ladder-plate-layout`; `step_pitch` in `.scad` |
 | Value emboss | 0.60 mm | assumed — brief; above the ~0.5 mm close that blurred `perspective-coin` |
-| Plate footprint | each plate on a 256³ bed | HITL yes — brief's ≤200×120 used the bore, not the ring |
+| Plate footprint | ladder-3 ≤200×200 plan (assert + printcheck) | HITL yes — brief ≤200×120 / sketch ≤200×135 used the bore, not the Ø96.8 ring; geometric floor ≈200×187 |
 | Style | none | given — calibration artifact |
 
 ## Key decisions
@@ -44,10 +44,34 @@ printcheck — ~26 % unbridgeable overhang on the bayonet ring — so both the
 reference head and the ladder plates print in the family coupon pose: port
 axis vertical, standing on sector tips. The reference head adds a bed-level
 grip tab for handling; use pose is still "hold the tab and mate by hand."
-Plate footprints at `step_pitch = 97` measure ~200×198 (3-step) and
-~200×114 (2-step) — inside the committed 256³ volume. The HITL sketch's
-≤200×135 for the 3-step cannot clear Ø96.8 centres in a 2+1 pack; the
-envelope wins.
+Plate footprints at `step_pitch = 97` measure ~200×197 (3-step) and
+~200×114 (2-step). The brief's ≤200×120 and the HITL sketch's ≤200×135 both
+assumed the 80 mm bore; three Ø96.8 envelopes at pitch 97 need ≈200×187
+before labels — those tighter ceilings are impossible. Post-HITL plan limit
+is **≤200×200**, asserted in `.scad` (`plate3_max`) and enforced by
+`printcheck.args` (`--build-volume 200x200x256`).
+
+### Raised tip feet so a seated head clears the backplate
+
+A mirrored seated head's coaxial neck is `neck_len` (21 mm) long and extends
+below the joint toward the plate. With tips buried directly in a 3.2 mm
+backplate the joint sat at only 12.4 mm, so the neck entered the plate.
+Each station now sits on **sector-shaped tip feet** (outer-tip azimuths only —
+a full annulus blocked the seated head's complementary sectors and collar)
+with joint at `neck_len + plate_t + mate_clear` (25.2 mm): the seated neck
+bottom clears the backplate top by `mate_clear`, and a `ro + 0.5` hole through
+the plate keeps that corridor open. `seat-*` fitchecks intersect the complete
+printed head (grip included) with this backplated station.
+
+### Grip stays outside the mating envelope
+
+The grip body starts at `r_out + grip_clear` (48.7 mm), fully outside the
+receiving outer ring. A 6 mm-wide web bites `grip_web` into the head's own
+outer tip crest so the tab is one body. An earlier root at `r_out - 8`
+(40.4 mm) overlapped the receiving tube at `ro = 42.4`, and a wider web
+kissed the station outer sector at lock-m. Guards refuse a root inside
+`r_out`; `seat-lock-m` / `seat-lock-p` prove clearance at both locked
+clockings.
 
 ### Tip bed chamfer on head and coupon (not plates)
 
@@ -55,7 +79,7 @@ The reference head (and coupon stubs) stand on sector tips at z = 0, so
 first-layer squish lives on the datum that touches every rung. A 0.4 mm 45°
 chamfer on each outer tip OD is applied as a `difference` on the assembled
 head/coupon; `port_stub` stays a one-line `nuggs_neck()` wrapper (N3 — no
-coupling-profile change). Ladder-plate tips bury 0.8 mm into the backplate
+coupling-profile change). Ladder-plate tips bury 0.8 mm into the pedestal
 and do not take the cut. Debur the head's port face before first use.
 
 ### Labels stay off the interior pocket
@@ -74,9 +98,11 @@ this wall before a wider value or font change.
 ### One knob, five `nuggs_cfg(port_tol=…)` calls
 
 No bespoke coupling geometry. Every step is `nuggs_neck(nuggs_cfg(port_tol=t),
-…)`. The fitchecks prove each step accepts the nominal reference head at
-the insertion clocking (`mate-0xx empty`) and that a mis-clocked pair still
-interferes (`mate-ctrl`).
+…)`. Raw-neck fitchecks prove each step accepts the nominal neck at the
+insertion clocking (`mate-0xx empty`) and that a mis-clocked pair still
+interferes (`mate-ctrl`). Complete-part fitchecks (`seat-0xx`, `seat-lock-*`,
+`seat-ctrl`) repeat that proof with the printed reference head — grip
+included — against a backplated station.
 
 ### No physical negative-control step
 
@@ -97,24 +123,28 @@ catastrophe check; the tightest rung the head actually seats on the ladder
 is the number. Then print `reference-head` + both plates from the
 multi-object 3MF (`./scripts/plate.sh nuggs-port-gauge`).
 
-CI print-time / filament estimates (printcheck sticky on PR #841; PLA
+CI print-time / filament estimates (gate --slice on this candidate; PLA
 est.): coupon ~4 h 36 m / ~60 g; reference-head ~2 h 28 m / ~32 g;
-`ladder-3` ~14 h 49 m / ~179 g; `ladder-2` ~9 h 14 m / ~111 g; **all four
-~31 h / ~383 g**.
+`ladder-3` ~12 h 23 m / ~151 g; `ladder-2` ~7 h 36 m / ~92 g; **all four
+~27 h / ~336 g**.
 
 Tuning steps after a real ladder print:
 
 1. Start at **0.40** (widest seats easiest first). Flip the reference head
-   port-face down onto each ring, line the lugs up with the gaps,
-   quarter-turn, and hold the plate flat with the other hand. Run 0.40 →
-   0.20 then back (or have someone call rungs out of order) so the known
-   0.30 default does not bias the call.
+   port-face down onto each ring, line the lugs up with the gaps, twist
+   about **14°** (`twist_deg`) either way to lock — not a quarter-turn —
+   and hold the plate flat with the other hand. Run 0.40 → 0.20 then back
+   (or have someone call rungs out of order) so the known 0.30 default does
+   not bias the call.
 2. Score each rung: won't seat or won't turn / seats and clicks home /
    seats but wobbles.
 3. **Decision rule:** choose the tightest rung that seats and clicks home
-   without binding; if that rung is within one step of 0.30, keep 0.30.
-   Confirm in a FIELD-TEST entry; if the winner is further away, set that
-   value on the next NUGGS coupon and consider a `printer.conf` note.
+   without binding. Keep **0.30 only if the 0.30 rung itself passes**; if
+   0.30 binds and 0.35 is the tightest passing rung, preserve **0.35** as
+   the measured winner for the next coupon. Consider a `printer.conf` note
+   only when the winner is more than one step away from 0.30 — that
+   threshold stays separate from which value the next coupon uses.
+   Confirm in a FIELD-TEST entry.
 4. **Session-level outs:** if all five rungs bind, fix the first layer
    before blaming `port_tol`. If even 0.40 wobbles, the printer needs
    attention before the port does.
@@ -125,7 +155,7 @@ Tuning steps after a real ladder print:
 ## Print settings
 
 - **Orientation:** as modeled — standing on sector tips (plates on their
-  backplate; reference head on tips + grip tab).
+  backplate with raised pedestals; reference head on tips + grip tab).
 - **Supports:** none.
 - **Material:** PLA fine for a gauge; PETG if it will live in a toolbox.
   Print all four pieces — head, coupon, and both plates — in the same

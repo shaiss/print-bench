@@ -29,20 +29,21 @@ deliverable — never a single merged STL):
 - `reference-head` — one `nuggs_neck()` at `port_tol = 0.30` with a grip tab.
   Prints standing on sector tips (family pose). ≈ 123 × 95 × 31 mm.
   **CI estimate:** ~2 h 28 m / ~32 g PLA.
-- `ladder-3` — steps **0.20 / 0.25 / 0.30** on one backplate, centres 97 mm
-  apart (clears the Ø96.8 mating envelope). Value embossed 0.60 mm beside
-  each ring. ≈ 200 × 198 × 33 mm.
-  **CI estimate:** ~14 h 49 m / ~179 g PLA.
-- `ladder-2` — steps **0.35 / 0.40**, same rules. ≈ 200 × 114 × 33 mm.
-  **CI estimate:** ~9 h 14 m / ~111 g PLA.
+- `ladder-3` — steps **0.20 / 0.25 / 0.30** on raised pedestals over one
+  backplate, centres 97 mm apart (clears the Ø96.8 mating envelope). Value
+  embossed 0.60 mm beside each ring. ≈ 200 × 197 × 46 mm (post-HITL plan
+  ceiling ≤200 × 200).
+  **CI estimate:** ~12 h 23 m / ~151 g PLA.
+- `ladder-2` — steps **0.35 / 0.40**, same rules. ≈ 200 × 108 × 46 mm.
+  **CI estimate:** ~7 h 36 m / ~92 g PLA.
 - `coupon` — print-this-first: a reference stub and a receiving stub at
   0.30 — the same mate as the middle rung on `ladder-3` (~4 h 36 m vs
-  ladder-3's ~14 h 49 m) to catch a bad first layer before the big plates.
+  ladder-3's ~12 h 23 m) to catch a bad first layer before the big plates.
   Comes off the bed as two loose rings by design — that's the test.
   **CI estimate:** ~4 h 36 m / ~60 g PLA.
 
-**All four parts (CI estimates):** ~31 h / ~383 g PLA. Print the coupon and
-reference head first; `ladder-3` alone is a ~15 h plate.
+**All four parts (CI estimates):** ~27 h / ~336 g PLA. Print the coupon and
+reference head first; `ladder-3` alone is a ~12 h plate.
 
 **Deliverable.** `./scripts/plate.sh nuggs-port-gauge` builds
 `build/nuggs-port-gauge-plate.3mf` with three distinct objects. Import that
@@ -70,9 +71,10 @@ co-fit a 256 mm bed.
 - **Brim:** 5 mm recommended on both ladder plates, the coupon, and the head
   (on the head, de-bridge the sector feet with a blade before gauging);
   remove with a blade and re-check flatness before gauging.
-- **Bed:** each plate needs a 256×256 mm bed (ladder-3 ≈ 200×198; with brim
-  ~210×208) — too large for 180-class machines such as an A1 mini. Print the
-  three plate objects as separate plates; they will not co-fit one 256 bed.
+- **Bed:** each plate needs a bed that clears the post-HITL ≤200 × 200 mm
+  plan footprint (ladder-3 ≈ 200 × 197; with brim ~210 × 207) — too large for
+  180-class machines such as an A1 mini. Print the three plate objects as
+  separate plates; they will not co-fit one 200 × 200 bed.
 - **Labels:** if the ~1 mm decimal point prints faint, the digits alone still
   identify the rung.
 - **Handling:** the grip tab is a press-ledge, not a handle — press and
@@ -111,18 +113,20 @@ command line with `-D 'ref_port_tol=0.30'`.
    seats on the ladder is the number.
 2. Print the three plate objects (3MF or separate STLs).
 3. Start at **0.40** (widest seats easiest first). Flip the reference head
-   port-face down onto a ring, line the lugs up with the gaps, quarter-turn
-   to seat, and hold the plate flat with the other hand so the plate does
-   not spin with you. Unseat and step down through 0.20. Score each rung in
-   plain words as you go (won't seat or won't turn / seats and clicks home /
-   seats but wobbles), and write the three words/scores down before running
-   the second pass — or have someone else call rungs out of order — so pass
-   2 does not anchor on pass 1 and the known 0.30 default does not bias the
-   call. Run the round twice (0.40 down to 0.20, then back).
+   port-face down onto a ring, line the lugs up with the gaps, twist about
+   **14°** (`twist_deg`) either way to lock — not a quarter-turn — and hold
+   the plate flat with the other hand so the plate does not spin with you.
+   Unseat and step down through 0.20. Score each rung in plain words as you
+   go (won't seat or won't turn / seats and clicks home / seats but wobbles),
+   and write the three words/scores down before running the second pass — or
+   have someone else call rungs out of order — so pass 2 does not anchor on
+   pass 1 and the known 0.30 default does not bias the call. Run the round
+   twice (0.40 down to 0.20, then back).
 4. **Decision rule:** choose the tightest rung that seats and clicks home
-   without binding; if that rung is within one step of 0.30, keep 0.30. Use
-   that value on the next NUGGS coupon, and log a FIELD-TEST entry in that
-   design's NOTES.md.
+   without binding. Keep **0.30 only if the 0.30 rung itself passes**; if
+   0.30 binds and 0.35 is the tightest passing rung, use **0.35** on the next
+   NUGGS coupon. Separately, consider a `printer.conf` note only when the
+   winner is more than one step away from 0.30. Log a FIELD-TEST entry.
 5. **Session-level outs:** if all five rungs bind, fix the first layer
    before blaming `port_tol`. If even 0.40 wobbles, the printer needs
    attention before the port does — this gauge cannot help upstream
