@@ -42,13 +42,35 @@ pattern; issue #313) — only when `--repo` is passed:
   `backlog-burn.yml`, `chunker.yml`, `labeler.yml`, `growth-twitter.yml`,
   `wright.yml`, `growth-board-sync.yml` — the forge and the growth-board lens
   joined at #745, when the board's sync had hard-failed on rate-limit for days
-  without ever reaching this report) — the ten newest completed runs each.
+  without ever reaching this report — and `provenance.yml`, the keyless
+  harvester, whose disarmed runs are all-skipped and so cannot false-alarm)
+  — the ten newest completed runs each.
 - **Open issues carrying an active 🚢 SHIP-LOCK** claim, and the open PRs and
   `claude/issue-<N>-*` branches that would corroborate one (the selector's
   lock semantics, mirrored from `tools/backlog-burn`, not imported).
 - **Open `adoption-study` and `agent-brief` issues** with their labels (the
   same listing, no extra request) — the inputs of the `adoption-study` and
   `agent-brief-queue` detectors.
+- **The provenance harvester's data refs** (docs/provenance.md
+  §Registration) — read by `src/reeve/provenance.py`, the ONE module the #646
+  read lens (`tools/provenance/tests/test_read_lens.py`) allow-lists, and only
+  while the harvester is ARMED (the `PROVENANCE_ENABLED` variable's raw value,
+  handed over by reeve.yml as `--provenance-enabled`, casefolds to `true`, and
+  `.github/provenance.conf` says `enabled: true`; disarmed, not one request is
+  sent): both refs' tips, the repo-wide artifact list newest-first until each
+  ref has a verified `tip-<ref>-<sha>` checkpoint or the horizon passes (a page
+  bound derived from the horizon, `provenance.max_artifact_pages`; each
+  candidate's run checked as `provenance.yml` fired by `schedule` /
+  `workflow_dispatch` on the default branch, with its head sha in the default
+  branch's history by `GET /compare/{sha}...{default}` — so a run dispatched on
+  a TAG named like the default branch, whose `head_branch` reads the same,
+  never anchors a checkpoint), the first parents a continuity walk asks for,
+  `state.json` at the evidence tip, the `raw/pr` tree listing and one closed-PR
+  page. Every read is a GET through `github._get`. The harvester's
+  `settle_hours` / `max_defer_hours` / `continuity_horizon_days` /
+  `backfill_since` are read from its committed conf, never copied. A failure
+  of any of these reads is caught and becomes both provenance detectors'
+  "not evaluated" reason — the rest of the report still renders.
 
 The same `github.py` serves the greenlight loop's trusted Select step (issue
 #443): `gather_greenlight_queue` lists the open `needs-decision` issues and
@@ -65,7 +87,7 @@ live in `pushthrough.py`, never here.
 
 ## The detectors
 
-Ten pure functions of one snapshot, deterministic order, byte-stable report:
+Twelve pure functions of one snapshot, deterministic order, byte-stable report:
 
 | Detector | Fires when |
 |---|---|
@@ -74,6 +96,8 @@ Ten pure functions of one snapshot, deterministic order, byte-stable report:
 | `routine-dead` | none of a watched workflow's last `routine_dead_runs` completed runs succeeded and at least one hard-failed (a pure-cancelled streak is queue noise) |
 | `agent-brief-queue` | an open forge brief is pending / parked `needs-decision` / `wright-declined` — the queue state beside `routine-dead`, so a forge death-streak shows as a backlog that stopped moving (#745; an armed brief is not flagged) |
 | `lock-leak` | an active 🚢 SHIP-LOCK is older than `lock_leak_hours` with no corroborating branch or closing PR — a killed run's ghost claim (issue #312) |
+| `provenance-foreign-tip` | either provenance data ref fails tip continuity — `foreign` (forged or rolled back, or a mark-order conflict), `deleted`, `unanchored`, or (armed) `bootstrap`; `provenance.continuity_verdict` ports the harvester's rule — marks ordered by upload time (`created_at`, the artifact id only for a tie), the evidence checkpoint's ancestry cross-checked through `GET /compare` — and runs every row of the shared `tools/provenance/tests/fixtures/continuity_cases.json` |
+| `provenance-lag` | a pending unit is past its anchor + `provenance_lag_hours` (`due_at`; `defer_until` for a unit deferred by design — an in-flight run or a pending deployment), the evidence ref is absent, or the STALL check: a PR closed more than `settle_hours + max_defer_hours + provenance_lag_hours` ago, last updated more than `provenance_lag_hours` ago and not before `backfill_since`, is in none of frozen / pending / skipped (the harvester stopped seeing PRs) |
 | `adoption-study` | an open study submission has no `disposition:*` label yet, or is flagged `disposition:worth-raising` |
 | `score-regression` | a part is below `score_floor`, or down ≥ `score_drop` vs the prior full-catalog run |
 | `walltime-regression` | a design's gate wall time rose ≥ `walltime_ratio`× (and past `walltime_min_seconds`) |
@@ -83,7 +107,10 @@ Ten pure functions of one snapshot, deterministic order, byte-stable report:
 Comparisons only use full-catalog (`designs=ALL`) runs — a scoped run gates
 fewer parts. A detector whose input is absent is reported **not evaluated** with
 a reason, never silently empty (the groomer's honesty rule); an offline run
-(no `--repo`) reports every run-health detector that way.
+(no `--repo`) reports every run-health detector that way, and the two
+provenance detectors also read "not evaluated" while the harvester is disarmed
+or when the armed gather failed (the failure is the reason) — once it is
+armed and gathered, an absent data ref is a finding, never a skip.
 
 ## Advisory-only, checkable
 
@@ -271,7 +298,8 @@ whose gate resolved (closed, or verdict-labeled by `decide.yml`):
 derive rule (one record per resolved-and-unrecorded round, idempotent, owner
 reaction from the decide.yml ledger row → the verdict label → inline owner
 replies → the honest "none observed"), and the capped context digest the
-drafter reads. Two CLI verbs compose it over the GET seam:
+drafter reads. Two CLI verbs compose it over the GET seam, and an offline
+third repairs the data branch's copy:
 
 - **`reeve greenlight-context`** — the *load* half. Renders the most recent
   `greenlight_precedent_cap` records plus the inline owner replies on their
@@ -290,6 +318,27 @@ drafter reads. Two CLI verbs compose it over the GET seam:
   neither builder can silently delete the other's records
   (`tests/test_learning_wiring.py` pins that parity, tamper negative
   included).
+- **`reeve greenlights-merge --tip T --seed S --out O`** — both builders'
+  *repair* step, run after they seed the log from the branch's tip. It puts
+  back any record of the default-branch seed whose `issue` the tip lacks,
+  BEFORE the tip records and in seed order (the seed's rounds are the older
+  ones), and keeps every tip record byte-for-byte: an empty tip yields exactly
+  the seed, a tip that already holds every seed issue yields exactly itself.
+  It exists because the builders used to seed with `git show <tip>:<path> >
+  <path>`, which truncates the seed before git looks the path up — a tip
+  without the file was pushed back as a 0-byte one, and plain re-seeding from
+  that tip kept it empty forever. A tip (or seed) that fails the strict parse
+  exits 1 having written nothing, and the builder keeps the tip's bytes and
+  warns. Offline and stdlib-only, so `ci.yml` runs it uninstalled
+  (`PYTHONPATH=tools/reeve/src python3 -m reeve greenlights-merge ...`).
+
+The data branch is a five-path tree, identical from both builders: the three
+`telemetry/` files plus a Vercel guard hashed from the committed
+`.github/data-branch-guard/` (a root `vercel.json` disabling git deployments,
+and a stub `scripts/vercel-ignore-build.sh` exiting 0 — the project's Ignored
+Build Step runs in the pushed tree, and without the script there it exits 127,
+which Vercel reads as "build"). Every seed read is guarded by `git cat-file -e`
+and lands through a temp file; the wiring tests forbid the truncating shape.
 
 Both halves share the loop's gates (`greenlight: true` + arming); a dry run
 builds the context but derives and pushes nothing.
@@ -322,6 +371,8 @@ reeve greenlight-poll --repo owner/name      # poll prior greenlights; push appr
                                              # --conf applies the standing modes, #446)
 reeve greenlight-context --repo owner/name   # the drafter's precedent digest (#445)
 reeve greenlight-append --repo owner/name    # records for newly-resolved rounds (#445)
+reeve greenlights-merge --tip T --seed S --out O  # restore seed records the data branch lost
+python3 -m reeve ...                          # the same CLI, uninstalled (PYTHONPATH=tools/reeve/src)
 ```
 
 `--repo` (on `gather` and `run`) attaches the run-health block; the token comes
@@ -356,7 +407,8 @@ bytes with exactly the banner line and its blank inserted once (released is
 asserted equal to the golden as the negative control);
 each detector has a positive case and a negative control, the precedent log has
 a golden round-trip against the committed seed, and `tests/test_learning_wiring.py`
-pins the workflow wiring (context channel, three-file branch parity, keyless
-observer). CI runs the suite when `tools/reeve/**`, `.github/reeve.conf`,
-`.github/workflows/reeve.yml` or the precedent-log seed changes
-(`scripts/ci-classify.sh`).
+pins the workflow wiring (context channel, five-path branch parity with a
+tamper negative per path, guarded non-truncating seed reads, the merge repair,
+keyless observer). CI runs the suite when `tools/reeve/**`, `.github/reeve.conf`,
+`.github/workflows/reeve.yml`, the precedent-log seed or
+`.github/data-branch-guard/` changes (`scripts/ci-classify.sh`).
