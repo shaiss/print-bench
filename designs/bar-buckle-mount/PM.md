@@ -43,11 +43,13 @@ bar diameter (use `bar_d`); guessing buckle geometry without a source.
 1. **Field-measure a named buckle** — replace Abbott 2014 defaults if the
    owner's buckle disagrees; keep parameters, retune coupon. Retention is
    the hot path (~400–1,000 buckle cycles a year). Proving-ride notes fold
-   in here: does the clamp rotate under a cantilevered camera bump, and
-   does the fin wall survive a sideways knock?
-2. **Blank-plate sibling** — same clamp, no receiver (brief non-blocking).
-3. **Slimmer plain half** — bore + flanges only (shorter bolts, less
+   in here: does the clamp rotate under a cantilevered camera bump, does
+   the fin wall survive a sideways knock, and click the fattest-backed
+   accessory in the drawer (does a deep body foul the bar before the
+   latch seats)?
+2. **Slimmer plain half** — bore + flanges only (shorter bolts, less
    glove-box bulk); re-derives the M5 length rule from `half_y`.
+3. **Blank-plate sibling** — same clamp, no receiver (brief non-blocking).
 4. **25.4 / 31.8 presets** — documented `bar_d` pairs, not new designs.
 5. **Tool-free lever variant** — explicit brief out-of-scope for v0.1.
 

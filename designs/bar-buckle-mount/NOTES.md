@@ -78,34 +78,41 @@ full clamp print.
 - **Orientation:** each half as the STL sits — end face on the bed, bore
   vertical, receiver channel opening upward. Do not auto-orient.
 - **Supports:** none.
-- **Material:** PLA for print #1 (bridged roof); PETG outdoors once the
-  buckle seats clean under the roof. Coupon in the same material as the
-  part.
+- **Material:** PLA is the tuning print; outdoor / sun on-bike keeper
+  halves get PETG (or ASA) tuned on a same-material coupon; re-snug after
+  the first hot week. PETG starts at `buckle_fit = 0.4`.
+- **Roof lips:** one-sided cantilever shelves — expect slight first-layer
+  droop on the retention ceiling; a slightly firm closed-strip click at
+  0.2 is expected, and a PETG dragger goes straight to 0.4.
 - **Layer height:** 0.2 mm; walls ≥ 1.2 mm (3 perimeters @ 0.4 nozzle).
 - **Infill:** 30–40 % on the clamp (vibration-loaded).
-- **Seam:** Back (or scarf) — keep the ridge off the bore wall.
+- **Seam:** Scarf (or Front) — keep the ridge off the bore wall, channel
+  walls, and the split faces.
 
 ## Print this first
 
 Print `bar-buckle-mount-coupon.scad` before the halves:
 
-1. Slide the bore section onto a real Ø22.2 grip (or a turned pin). Too
-   tight → raise `bore_clear` by 0.1; rattles → lower it.
+1. Drop the half-saddle bore section over a real Ø22.2 grip (or a turned
+   pin). Tight only at the very mouth is first-layer squish
+   (chamfer-kiss / scuff fix), not `bore_clear`. Too tight through the
+   whole bore → raise `bore_clear` by 0.1; rattles → lower it.
 2. Push a genuine two-finger buckle into each **open** trough (ordering
    tight → loose = 0.0 / 0.2 / 0.4). Too tight → raise `buckle_fit`.
    These troughs test width/height drag only — they have no latch.
 3. Click the buckle into the **closed** latch strip. No latch click →
-   lower `buckle_fit` or deepen `latch_depth` by 0.2.
+   lower `buckle_fit` or deepen `latch_depth` by 0.2. Rock the seated
+   buckle, then cycle it ~50× and re-check the click still holds before
+   trusting the fit.
 4. Only then print `clamp-receiver` + `clamp-plain`.
 
 ## Gate contract (design-run) — verified
 
 - [x] G1 — `render.sh bar-buckle-mount` + `--previews` complete, no CGAL errors
-- [x] G2 — `gate.sh bar-buckle-mount` exits 0 on the post-relief head
-      (local printcheck: clamp-receiver 100/100, clamp-plain 100/100,
-      coupon 92/100 — WARN degenerate faces on the closed latch strip;
-      `ci.plate` packs both halves; CI sticky after this push is the
-      source of truth for --slice timings)
+- [x] G2 — `gate.sh bar-buckle-mount` exits 0; CI sticky at `e941609`
+      (receiver 92/100, plain 92/100, coupon 100/100 — the halves' ⚠️ 92
+      rows are the by-design lip-underside class; `ci.plate` packs both
+      halves; sticky is the source of truth for --slice timings)
 - [x] G3 — `readme-gate.sh bar-buckle-mount` ok
 - [x] G4 — receiver envelope ~60.5 × 51.4 × 28.7 mm (pedestal extends Y past
       the bar crown); bore still `bar_d + bore_clear`
