@@ -21,7 +21,7 @@ from make_probe_models import (chamfered_prism, chamfered_slab, drilled_plate,
 from stylelift import measure
 from stylelift.cli import main
 from stylelift.emit import lift, render_style_md, render_tokens, sync
-from stylelift.measure import Config
+from stylelift.measure import Config, _walls
 from stylelift.report import measurement_text
 from stylelift.spec import (BRIDGE_MIN_WIDTHS, GLYPH_MIN_FRACTION,
                             LINE_WIDTH_MM, Status, StyleSpec, conform, derive,
@@ -265,6 +265,22 @@ def test_wall_thickness_of_a_shell(tmp_path):
     r = measure(save(tmp_path, shelled_tube(wall=2.4), "tube.stl"))
     assert r["walls"]["shelled"] is True
     assert r["walls"]["mode_mm"] == pytest.approx(2.4, abs=0.05)
+
+
+def test_wall_p05_is_invariant_under_face_order():
+    # Nightly 2026.12.x writes the same triangles in a different order.
+    # More faces than the sample, with uneven chords, so a draw that
+    # walked file order would report a different p05 for each permutation.
+    mesh = trimesh.creation.icosphere(subdivisions=4, radius=10.0)
+    rng = np.random.default_rng(0)
+    mesh.vertices = mesh.vertices + rng.normal(scale=0.2, size=mesh.vertices.shape)
+    assert len(mesh.faces) > Config().thickness_samples
+    base = _walls(mesh, Config())["p05_mm"]
+    for seed in (1, 2, 3):
+        perm = mesh.copy()
+        perm.faces = perm.faces[np.random.default_rng(seed).permutation(len(perm.faces))]
+        assert not np.array_equal(perm.faces, mesh.faces)
+        assert _walls(perm, Config())["p05_mm"] == base
 
 
 def test_a_solid_block_reports_no_wall(tmp_path):

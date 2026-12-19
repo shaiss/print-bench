@@ -117,10 +117,15 @@ PROVIDER_ESCALATION_MARKER = "<!-- provider-escalation:"
 # forge, so a forge death-streak was red in Actions but absent from the
 # bench-health report, and the growth board's sync lens (not itself an armed
 # routine, but a schedule whose GraphQL rate-limit failures reddened unseen
-# for days) was the live instance of exactly that hole. This tuple is the
-# single source of truth: nothing else in the package names the watched set.
+# for days) was the live instance of exactly that hole. provenance.yml (the
+# keyless who/how harvester, docs/provenance.md §Registration) joined with the
+# harvester itself: a schedule must be watched, and a disarmed schedule's runs
+# are all-skipped (conclusion `skipped`, never a hard failure), so it cannot
+# false-alarm before arming. This tuple is the single source of truth: nothing
+# else in the package names the watched set.
 ROUTINE_WORKFLOWS = ("design-run.yml", "backlog-burn.yml", "chunker.yml", "labeler.yml",
-                     "growth-twitter.yml", "wright.yml", "growth-board-sync.yml")
+                     "growth-twitter.yml", "wright.yml", "growth-board-sync.yml",
+                     "provenance.yml")
 
 # Completed runs fetched per workflow — one page, newest-first as the API
 # returns them. config.py caps `routine_dead_runs` at this value, since a
@@ -152,6 +157,20 @@ def _get(url: str, token: str) -> tuple[Any, str]:
         return json.load(resp), resp.headers.get("Link", "")
 
 
+def _require_api_host(url: str) -> None:
+    """Refuse a URL whose scheme+host differ from :data:`API_ROOT`.
+
+    Pagination follows ``Link: rel="next"`` with the same Bearer token; an
+    off-host next URL must not be requested (Cipher #898 LOW / issue #904).
+    """
+    parsed = urllib.parse.urlparse(url)
+    root = urllib.parse.urlparse(API_ROOT)
+    if (parsed.scheme, parsed.netloc) != (root.scheme, root.netloc):
+        raise ValueError(
+            f"refusing to follow Link next URL off API host {API_ROOT!r}: {url!r}"
+        )
+
+
 def _paged(url: str, token: str) -> list[Any]:
     """Every item from ``url``, following Link rel="next" up to the cap."""
     items: list[Any] = []
@@ -174,7 +193,12 @@ def _paged(url: str, token: str) -> list[Any]:
             )
         items.extend(body)
         match = _LINK_NEXT_RE.search(link)
-        next_url = match.group(1) if match else None
+        if match:
+            candidate = match.group(1)
+            _require_api_host(candidate)
+            next_url = candidate
+        else:
+            next_url = None
     return items
 
 
