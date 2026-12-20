@@ -236,6 +236,8 @@ Not reproduced:
 - the vent slots' round ends: here they are square-ended blind recesses, 1.2 mm deep, with a 45° top edge for the standing print. The original's read as round-ended through-holes;
 - exact scale and height (D9, D11 and the measurement table), and the roll's position along the well (D9).
 
+It reads as a hilt first and a tape dispenser second, on purpose (review round 7, from Drik's 16:21 review and the PM's triage of it). That double take is the look being copied, and N1 rules out the label text or marks that would announce the dispenser sooner. The working end is not hidden: the blade prints silver against the black shroud, so in the three-colour build the teeth stand out from the tower. Only the one-colour studio hero shows them dark on dark (`PM.md`, open decisions), and the page's cutter close-up sits beside the heroes. A later round should not add contrast geometry or markings to the cutter to make it read sooner.
+
 ## Bugs caught (and what caught them)
 
 - **Parts placed in the wrong frame.** The first assembly put the liner and the cutter tower on the wrong axes, a misreading of what `rotate([90, 0, 90])` maps where. Caught on the first preview. The liner, blade and trims are now placed with explicit matrices whose columns say which axis goes where.
