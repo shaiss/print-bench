@@ -1,0 +1,1020 @@
+// saber-tape-dispenser — a desk tape dispenser shaped like a sci-fi sword
+// hilt lying on a panelled slab. The roll drops into a well in the hilt's
+// silver label section, the tape runs forward over a toothed blade on the
+// emitter shroud, and the hilt pins to a ballasted base. Every part prints
+// without supports and the whole thing goes together with printed pins:
+// no glue, no screws.
+// Requirements and decisions: see NOTES.md next to this file.
+// All dimensions in millimeters.
+//
+// Frames. Assembly: X along the hilt from the pommel end face (X = 0) toward
+// the emitter, Y from the front (the label side, -Y) to the back, Z up from
+// the desk. Hilt frame, used by every part threaded on the tube: z along the
+// axis from the pommel end face, y up, x toward the back. alpha is the angle
+// round the axis: 0 front, 90 top, 180 back, 270 underside.
+
+/* [Part] */
+// What to render: the assembled preview, a printable part or print set, the
+// print-this-first coupon, or a boolean fit proof (ci.fitchecks, never
+// printed). Sets: spool = hub + hub pin, silver-trim = bolt + its dowel +
+// bubbles + stud + 2 rivets, black-trim = lever + button + emitter disc, base-pins = 2 pins.
+part = "assembly"; // [assembly, cutaway, kit, core, grip, clamp, shroud, liner, blade, base, cover, spool, silver-trim, black-trim, base-pins, hub, hub-pin, bolt, dowel, bubbles, stud, rivet, lever, button, emitter, base-pin, coupon, fit-sleeves, fit-sleeves-ctrl, fit-liner, fit-liner-ctrl, fit-liner-fwd-ctrl, fit-roll, fit-roll-ctrl, fit-spool, fit-spool-ctrl, fit-blade, fit-blade-ctrl, fit-base, fit-base-ctrl, fit-trims, fit-trims-ctrl]
+
+/* [Tape roll] */
+// Tape width (mm). 19.05 = 3/4 in.
+tape_w = 19.05;
+// Bore of the roll's cardboard core (mm). 25.4 = the common 1 in core.
+core_id = 25.4;
+// Largest roll the well takes (mm). A 3/4 in x 1000 in roll is about 53;
+// the 30 yd roll a commercial dispenser ships with is about 47.
+roll_od_max = 55;
+
+/* [Hilt] */
+// Tube diameter: the silver label section and the tube under the grip (mm).
+// Every radius round it (sleeves, pommel ring, shroud, cutter) follows with
+// the same wall thicknesses; the lengths below do not. The photos put it at
+// 47.8 +/- 5 %; 44.4 keeps the hilt near the published 9 in. Above 45.4,
+// raise axis_h too (the render names the value: 46 -> 29.8, 47.8 -> 30.7).
+label_d = 44.4;
+// Tube wall (mm).
+wall = 2.4;
+// Knurled end ring, from the pommel end face (mm).
+pommel_l = 9;
+// Ribbed neck in front of the ring (mm).
+neck_l = 17;
+// Grip: knurled ring to the collar ring (mm).
+grip_l = 88;
+// Collar ring between the fins and the clamp (mm).
+collar_l = 3;
+// Black clamp band (mm).
+clamp_l = 35.5;
+// Exposed silver label section (mm). The roll well lives here.
+label_l = 50.5;
+// Emitter shroud, rear face to the tip of its rim (mm).
+shroud_l = 37;
+// Emitter rim: how far its front (label-side) lip is cut back from the back
+// lip (mm). The back lip is the long one, as on the original. 19 to 20.5:
+// less, and a torn tape lays on the rim; more, and the cut reaches the flare.
+rim_cut = 20;
+
+/* [Base] */
+// Length along the hilt (mm). Fits a 250 x 210 bed lengthwise.
+base_l = 210;
+// Depth, front to back (mm). 88.9 = 3.5 in.
+base_w = 88.9;
+// Height of the slab (mm).
+base_h = 14;
+// Hilt axis above the top of the base (mm).
+axis_h = 29.5;
+// Hilt axis behind the base's centre line (mm).
+hilt_y = 4;
+// Pommel end face to the base's end (mm): the hilt overhangs both ends.
+base_x0 = 6;
+
+/* [Fits] */
+// Radial clearance of the sleeves (grip, clamp, shroud) on the tube (mm).
+// Tune on the coupon: the ring should slide on without rattling.
+sleeve_clear = 0.15;
+// Clearance of the liner in the well slot, each side (mm).
+liner_clear = 0.15;
+// Spool stub in its seat, on diameter (mm).
+stub_clear = 0.4;
+// Hub-pin socket oversize on diameter (mm). 0 prints a press fit on most
+// printers; tune on the coupon.
+hub_pin_fit = 0;
+// Trim sockets over their pegs and grooves (mm).
+trim_fit = 0.1;
+// Foot tenons in their base sockets, each side (mm).
+foot_clear = 0.3;
+// Base pins in the base's holes, on diameter (mm). The tenon holes take
+// them snug (0.1).
+pin_clear = 0.4;
+// Blade in its channel, each face (mm).
+blade_clear = 0.15;
+
+/* [Preview] */
+// Draw a tape roll and its tape on the assembled preview, to see how the
+// tape runs. Leave it off for any file you export: they are not parts.
+show_roll = false;
+// Outer diameter of the roll shown (mm).
+roll_od_shown = 50;
+
+/* [Quality] */
+// Curve resolution. Production 96; drop to 48 while iterating.
+$fn = 96;
+
+/* [Hidden] */
+r_t = label_d / 2;     // tube radius: the radii below are offsets from it
+eps = 0.01;
+ov = 0.4;              // overlap of unioned solids
+ef = 0.6;              // 45 degree relief on bed-face edges that lead a fit
+bed_ch = 0.6;          // 45 degree chamfer on outside bed edges
+
+// tube and shoulders
+sp_step = 1.0;         // shoulder the shroud seats on
+spigot_l = 12;         // tube inside the shroud collar
+bore_z0 = 3;           // solid end plate under the bore
+fin_gap = 2;           // fins stop this far short of the knurled ring
+
+// pommel, neck, fins
+r_knurl = r_t + 4.8; knurl_h = 0.7; knurl_n = 80;
+r_neck = r_t + 2.4; neck_groove = 0.9; neck_grooves = 5;
+fin_n = 6; fin_w = 12; flange_t = 2.2; web_w = 4.5; r_fin = r_t + 6.3;
+r_collar = r_t + 4.3;
+
+// clamp and control box
+r_clamp = r_t + 2.2; r_bead = r_t + 3.0; bead_l = 2.7;
+box_front = r_t + 12.25; box_top = 11.3; box_bot = -11.0; box_riser = 0.7; box_ledge = 3.7; box_l = 33.3;
+
+// shroud, cup and cutter tower
+r_col = r_t + 2.8; col_l = 10.5; r_cup = r_t + 5.3; cup_wall = 2.2; flare_deg = 40;
+tower_w = 27; tower_l = 19; teeth_y = r_t + 13.8; land_deg = 10; cheek_h = 1.5; bar_l = 3;
+land_w = 21.4; groove_d = 1.2; blade_t = 2.0; teeth_out = 1.6; funnel = 0.8;
+tooth_pitch = 1.8; tooth_deg = 60;
+disc_t = 2.0;
+
+// roll station
+roll_side = 1.0;       // roll to liner wall, each side
+roll_end_gap = 1.5;    // full roll to liner end wall
+roll_floor_gap = 0.8;  // full roll's lower corners to the bore
+liner_wall = 1.6; liner_tuck = 2; hook = 7; tongue_l = 8; ear_l = 3; ear_rise = 1.3;
+stub_d = 6;
+hub_grip = 0.4; hub_arms = 6; hub_arm_t = 1.2; hub_sweep = 75; hub_lead = 1.2;
+hub_barrel_r = 7.2; hub_socket_l = 8;
+
+// feet, base, cover, pins
+tenon_d = 9;           // tenon depth into the base
+pin_depth = 5;         // base pin below the base's top face
+base_pin_d = 4; base_pin_l = 22;
+top_t = 2.4; base_wall = 3.6; skin = 1.6; cover_t = 2.0; cover_gap = 0.2; rib_t = 1.6;
+groove_w = 1.0;         // panel-line groove width (V, 0.6 deep)
+// per foot: [front of the tenon (hilt z), tenon along z, tenon across, foot along z, foot across, radius it hangs from]
+// clamp and shroud tenons differ in both directions so they only go in one way round
+function feet() = [[z_clamp0, 11, 12, 15, 18, r_clamp], [z_s, 9, 14, 13, 20, r_col]];
+
+// trims
+bolt_flange_d = 9.0; bolt_flange_t = 1.2; bolt_head_d = 5.8; bolt_head_h = 4.5; dowel_d = 2.5; dowel_l = 3.6;
+bub_n = 5; bub_d = 6.2; bub_top = 6.3; bub_bot = 8.3; bub_t = 1.2;
+stud_d = 6; stud_head_d = 10.7; stud_head_h = 6;
+rivet_d = 3; rivet_head_d = 7.8; rivet_head_h = 1.6; rivet_l = 4.0;
+lever_w0 = 14.9; lever_w1 = 17.7; lever_t = 2.5;
+btn_d = 7; btn_ring_d = 10.4;
+
+// Derived -------------------------------------------------------------------
+r_b = r_t - wall;                        // bore radius
+r_sp = r_t - sp_step;                    // spigot radius
+r_in = r_t + sleeve_clear;               // sleeve bore radius
+z_fin0 = pommel_l + fin_gap;
+z_neck1 = pommel_l + neck_l;
+z_collar0 = pommel_l + grip_l;
+z_clamp0 = z_collar0 + collar_l;
+z_label0 = z_clamp0 + clamp_l;
+z_s = z_label0 + label_l;                // shroud rear face = tube shoulder
+z_core1 = z_s + spigot_l;                // front end of the tube
+z_tip = z_s + shroud_l;                  // overall length of the hilt
+z_led = z_core1 + 0.6;                   // ledge the emitter disc sits on
+fin_angles = [for (i = [0 : fin_n - 1]) 30 + i * 360 / fin_n];
+axis_z = base_h + axis_h;
+
+liner_in_w = tape_w + 2 * roll_side;
+liner_w = liner_in_w + 2 * liner_wall;
+well_w = liner_w + 2 * liner_clear;
+y_rim = sqrt(pow(r_t, 2) - pow(liner_w / 2, 2));               // liner rim: corners flush with the tube
+y_lbot = -sqrt(pow(r_b - 0.3, 2) - pow(liner_w / 2, 2));       // liner underside: corners 0.3 off the bore
+tongue_top = sqrt(pow(r_sp + sleeve_clear - 0.3, 2) - pow(liner_w / 2, 2));
+ear_top = sqrt(pow(r_t + ear_rise, 2) - pow(liner_w / 2, 2));
+axle_y = roll_od_max / 2 - sqrt(pow(r_b - roll_floor_gap, 2) - pow(liner_in_w / 2, 2));
+z_lin1 = z_s - liner_clear;                                    // liner front wall, outer face
+z_seat = z_lin1 - liner_wall - roll_end_gap - roll_od_max / 2; // spool axle, seated
+z_lin_in0 = z_seat - hook - roll_od_max / 2 - roll_end_gap;    // liner rear wall, inner face
+z_lin0 = z_lin_in0 - liner_wall - liner_tuck;                  // liner rear face, under the clamp ring
+z_notch0 = z_lin_in0 - 0.3;                                    // rear end of the clamp's notch
+z_well0 = z_lin0 - 0.3;                                        // rear end of the slot in the tube
+hub_l = liner_in_w - 0.6;
+liner_h = y_rim - y_lbot;                                      // liner rim above its underside
+seat_sw = stub_d + stub_clear;                                 // seat channel width
+seat_roof = axle_y - y_lbot - (seat_sw / 2) * tan(50) + (seat_sw / 2) / cos(50); // roof meets the seat's front wall
+stub_l = liner_wall + (liner_in_w - hub_l) / 2;
+tape_float = (liner_in_w - tape_w) / 2;                        // how far off centre the roll can sit
+n_teeth = floor((land_w - 0.4) / tooth_pitch);
+
+// tower land: y of the blade's top face at hilt z
+function land_y(z) = teeth_y + (z_s + tower_l + teeth_out - z) * tan(land_deg);
+
+// back trim stations
+x_lev = r_cup + 0.5;                    // lever inner face
+x_lev_out = x_lev + lever_t;
+z_lev0 = z_label0 + 9.3;
+lever_l = z_s + 18.8 - z_lev0;          // front end tied to the shroud, like the front rivet
+z_pin = z_s + 4.2;                      // stud: the shroud's retention pin
+z_r1 = z_lev0 + 4.5;
+z_r2 = z_s + 14.5;
+z_btn = z_label0 + 27.9;
+z_bolt = z_label0 - 18;
+// the bolt's flange sits on the box top, just clear of where the clamp band
+// rises out of it
+x_bolt = -(sqrt(pow(r_clamp, 2) - pow(box_top, 2)) + 0.15 + bolt_flange_d / 2);
+
+rim_slant = atan(rim_cut / (2 * r_cup));   // the rim plane's tilt, pivoting on the back lip
+
+// Tear stroke: the steepest a torn tape can be pulled down off the teeth
+// before it lays on the cup's rim, at hilt x across the tape (degrees).
+z_teeth = z_s + tower_l + teeth_out;
+function tear_deg(x) = atan2(teeth_y - sqrt(pow(r_cup, 2) - pow(x, 2)),
+                             z_tip - (r_cup - x) * tan(rim_slant) - z_teeth);
+tear_min = min([for (x = [-tape_w / 2, 0, tape_w / 2]) tear_deg(x)]);
+
+echo(str("hilt ", z_tip, " long, tube ", z_core1, " tall in print; axle ", axle_y,
+         " above the axis; full roll top ", axle_y + roll_od_max / 2, "; overall height ",
+         axis_z + land_y(z_s) + cheek_h, "; tear stroke ", tear_min, " deg"));
+
+assert(z_core1 <= 198, str("the tube prints ", z_core1, " mm tall; keep it under 198 (the slicer's 200 mm limit)"));
+assert(z_well0 >= z_clamp0 + 12, str("the roll well reaches ", z_label0 - z_notch0,
+       " mm into the clamp and leaves too little ring behind it: lower roll_od_max or lengthen label_l"));
+assert(r_fin <= axis_h - 0.5 && r_knurl <= axis_h - 1 && r_cup <= axis_h - 1,
+       str("a fin, the knurled ring or the emitter cup reaches the base: raise axis_h to ",
+           max(r_fin + 0.5, r_knurl + 1, r_cup + 1)));
+assert(teeth_y >= r_cup + 2, "the blade sits too low over the emitter cup");
+assert(base_l <= 248 && base_w <= 208, "the base no longer fits a 250 x 210 bed");
+assert(base_x0 + 5 < z_clamp0 && z_s + 14 < base_x0 + base_l - 5, "a foot falls off the end of the base");
+assert(axle_y - roll_od_max / 2 > -r_b, "the roll does not fit the bore");
+assert(roll_od_max >= core_id + 8, "roll_od_max is smaller than the core");
+assert(tape_w + 2 * tape_float + 0.25 <= land_w, str("tape wider than ", land_w - 0.25 - 2 * tape_float,
+       " mm can rub the cutter's cheeks"));
+assert(tape_w <= n_teeth * tooth_pitch, str("tape wider than ", n_teeth * tooth_pitch,
+       " mm runs past the blade's teeth"));
+assert(tear_min >= 45, str("the tape can only be torn ", tear_min,
+       " degrees down before it lays on the emitter rim: raise rim_cut"));
+assert(z_tip - rim_cut >= z_s + col_l + (r_cup - r_col) / tan(flare_deg) + 3,
+       "the rim's front lip cuts into the shroud's flare: lower rim_cut");
+assert(z_r2 + rivet_head_d / 2 + 0.2 <= z_lev0 + lever_l, "the front rivet falls off the lever");
+assert(liner_h - seat_roof >= 1.5, str("the spool rides ", liner_h - seat_roof,
+       " mm under the liner's rim, too high for its seats to hold it: raise label_d or lower roll_od_max"));
+
+// ---- helpers ---------------------------------------------------------------
+// Place a part modelled in the hilt frame into the assembly.
+module hilt() translate([0, hilt_y, axis_z]) rotate([90, 0, 90]) children();
+
+// Turn a feature modelled along +x to the hilt angle alpha.
+module round_to(a) rotate([0, 0, 180 - a]) children();
+
+// Sweep an (r, z) profile between two hilt angles.
+module sector(pts, a0, a1) rotate([0, 0, 180 - a1]) rotate_extrude(angle = a1 - a0) polygon(pts);
+
+// Prism from a profile drawn in (hilt z, hilt y), extruded across x, centred.
+module zy_prism(pts, w) multmatrix([[0, 0, 1, 0], [0, 1, 0, 0], [1, 0, 0, 0], [0, 0, 0, 1]])
+    linear_extrude(w, center = true) polygon(pts);
+
+// 45 degree relief round a bore mouth of radius r in the plane z, opening
+// toward dir (+1 or -1). It starts inside the bore so it never shares a
+// surface with it.
+module bore_relief(r, z, dir = 1)
+    translate([0, 0, z]) scale([1, 1, dir])
+        translate([0, 0, -ef - 0.3]) cylinder(r1 = r - 0.3, r2 = r + ef + 0.25, h = ef + 0.55);
+
+// Teardrop hole for a horizontal axis: axis along local y, roof toward +z.
+// The roof flanks are 50 degrees from horizontal, not 45: an exact 45 is a
+// coin-flip for the overhang check.
+module td_hole(d, l) rotate([90, 0, 0]) linear_extrude(l, center = true) {
+    r = d / 2; a = 40;
+    circle(r = r);
+    polygon([[r * cos(a) * 0.99, r * sin(a) * 0.99], [0, r / cos(50)], [-r * cos(a) * 0.99, r * sin(a) * 0.99]]);
+}
+// Axis along hilt x (front to back), roof toward +z: a horizontal hole in a
+// part that prints with the hilt axis vertical.
+module x_hole(d, x0, x1, z) translate([(x0 + x1) / 2, 0, z]) rotate([0, 0, 90]) td_hole(d, x1 - x0);
+// Hole for a trim pin of diameter d, depth deep from a face on the bed, with
+// the bed relief: trim_fit over the pin.
+module trim_hole(d, deep) {
+    translate([0, 0, -1]) cylinder(d = d + trim_fit, h = deep + 1);
+    bore_relief((d + trim_fit) / 2, 0, -1);
+}
+
+// V groove and cone dimple of width w for a face that prints on the bed:
+// 50 degree walls, so nothing to bridge and nothing a slicer will support.
+module v_ring(r, w = 1.2) {
+    hw = w / 2 + 0.2 / tan(50);
+    rotate_extrude() polygon([[r - hw, -0.2], [r + hw, -0.2], [r, hw * tan(50) - 0.2]]);
+}
+module v_dot(w = 2.0) let (r1 = w / 2 + 0.2 / tan(50))
+    translate([0, 0, -0.2]) cylinder(r1 = r1, r2 = 0, h = r1 * tan(50), $fn = 24);
+
+
+// ---- core: the silver tube with the pommel at its end ------------------------
+// Prints standing on the pommel end face; every step shrinks upward.
+module knurl() {
+    r0 = r_knurl - knurl_h;
+    pitch = 2 * PI * r0 / knurl_n;
+    for (i = [0 : knurl_n - 1]) rotate([0, 0, i * 360 / knurl_n]) hull() {
+        translate([r0 - ov, -0.36 * pitch, 1.0]) cube([ov, 0.72 * pitch, pommel_l - 2.0]);
+        translate([r_knurl - 0.01, -0.15 * pitch, 1.0 + knurl_h]) cube([0.01, 0.3 * pitch, pommel_l - 2.0 - 2 * knurl_h]);
+    }
+}
+module neck() {
+    step = (z_neck1 - z_fin0) / (neck_grooves + 1);
+    g = neck_groove;
+    difference() {
+        rotate_extrude() polygon(concat(
+            [[r_t - ov, pommel_l - ov], [r_neck, pommel_l - ov]],
+            [for (i = [1 : neck_grooves]) each [[r_neck, z_fin0 + i * step - g], [r_neck - g, z_fin0 + i * step], [r_neck, z_fin0 + i * step + g]]],
+            [[r_neck, z_neck1 - 0.8], [r_neck - 0.8, z_neck1], [r_t - ov, z_neck1]]));
+        // comb: one slot per fin, floored by the tube itself
+        for (a = fin_angles) round_to(a)
+            translate([r_t - 2, -(fin_w + 0.4) / 2, z_fin0]) cube([r_neck, fin_w + 0.4, neck_l]);
+    }
+}
+module core() {
+    r_pl = r_knurl - knurl_h;
+    difference() {
+        union() {
+            cylinder(r = r_t, h = z_s);
+            rotate_extrude() polygon([[r_t - ov, 0], [r_pl - bed_ch, 0], [r_pl, bed_ch],
+                [r_pl, pommel_l - 0.6], [r_pl - 0.6, pommel_l], [r_t - ov, pommel_l]]);
+            knurl();
+            neck();
+            translate([0, 0, z_s - ov]) hull() {
+                cylinder(r = r_sp, h = spigot_l + ov - 0.8);
+                cylinder(r = r_sp - 0.8, h = spigot_l + ov);
+            }
+        }
+        translate([0, 0, bore_z0]) cylinder(r = r_b, h = z_core1);
+        // roll well: a slot from its flat rear end out through the front end
+        translate([-well_w / 2, 0, z_well0]) cube([well_w, r_t + 10, z_core1]);
+        // blank label panel (the original's sticker), top edge 45 degrees
+        sector([[r_t - 0.4, z_label0 + 2.9], [r_t + 1, z_label0 + 2.9], [r_t + 1, z_s - 1.9 + 1.4], [r_t - 0.4, z_s - 1.9]], 20.9, 54.8);
+        // two vent slots, blind
+        for (dz = [7.2, 17.7])
+            sector([[r_t - 1.2, z_s - dz - 2.15], [r_t + 1, z_s - dz - 2.15], [r_t + 1, z_s - dz + 2.15 + 2.2], [r_t - 1.2, z_s - dz + 2.15]], -17.6, 13.6);
+        // stud hole: pins the shroud
+        x_hole(stud_d + 0.6, r_b - 2, r_sp + 1, z_pin);
+        // end-face art, on the bed: two rings, eight holes on each, one centre
+        v_ring(12.4); v_ring(6.6);
+        for (i = [0 : 7]) {
+            rotate([0, 0, i * 45]) translate([12.4, 0, 0]) v_dot();
+            rotate([0, 0, i * 45 + 22.5]) translate([6.6, 0, 0]) v_dot(1.8);
+        }
+        v_dot(2.4);
+    }
+}
+
+// ---- grip: collar ring and six fins, black ------------------------------------
+// The fins are inverted-T rails; their pommel ends slide into the neck's comb.
+// Prints standing on the collar's front face.
+module fin() {
+    x_ft = r_in + flange_t;
+    wr = r_fin - (r_collar - 0.3);
+    z0 = z_fin0 + 0.4;
+    translate([r_in - 3, -fin_w / 2, z0]) cube([3 + flange_t, fin_w, z_collar0 - z0 + ov]);
+    rotate([90, 0, 0]) linear_extrude(web_w, center = true) polygon([
+        [x_ft - ov, z0 + 0.2], [r_fin - 0.8, z0 + 0.2], [r_fin, z0 + 1.0], [r_fin, z_collar0 - wr],
+        [r_collar - 0.3, z_collar0], [r_collar - 0.3, z_collar0 + ov], [x_ft - ov, z_collar0 + ov]]);
+}
+module grip() {
+    difference() {
+        union() {
+            rotate_extrude() polygon([[r_in - 1, z_collar0], [r_collar - 0.7, z_collar0], [r_collar, z_collar0 + 0.7],
+                [r_collar, z_clamp0 - 0.7], [r_collar - 0.7, z_clamp0], [r_in - 1, z_clamp0]]);
+            for (a = fin_angles) round_to(a) fin();
+        }
+        translate([0, 0, z_fin0 - 1]) cylinder(r = r_in, h = z_clamp0 - z_fin0 + 2);
+        bore_relief(r_in, z_clamp0, 1);
+    }
+}
+module grip_print() translate([0, 0, z_clamp0]) rotate([180, 0, 0]) grip();
+
+// ---- feet: hang a sleeve on the base -------------------------------------------
+// Block from the sleeve down to the base's top face, tenon into a socket, a
+// snug cross hole for the base pin. Prints with its sleeve (axis vertical).
+module foot(f) {
+    z0 = f[0]; tz = f[1]; tx = f[2]; fl = f[3]; fw = f[4]; rr = f[5];
+    translate([-fw / 2, -axis_h, z0]) cube([fw, axis_h - rr + 3, fl]);
+    translate([-tx / 2, -axis_h - tenon_d, z0]) cube([tx, tenon_d + ov, tz]);
+}
+// The pin hole sits at pin_depth under the shoulder; x_hole works in the
+// x-z plane, so lift it to its height first.
+module foot_hole(f) translate([0, -axis_h - pin_depth, 0]) x_hole(base_pin_d + 0.1, -f[2] / 2 - 1, f[2] / 2 + 1, f[0] + f[1] / 2);
+
+// ---- clamp: band with the control box, black ------------------------------------
+module box_2d() {
+    hull() {
+        translate([-box_front + 2, box_bot + 2]) circle(r = 2, $fn = 24);
+        translate([-(r_t - 1.7), box_bot]) square([1, 1]);
+        translate([-box_front, box_top - box_riser - 1]) square([1, 1]);
+        translate([-(r_t - 1.7), box_top - box_riser - 1]) square([1, 1]);
+    }
+    translate([-(box_front - box_ledge), box_top - box_riser - 1]) square([box_front - box_ledge - (r_t - 2.7), box_riser + 1]);
+}
+// Dovetail groove for the bubbles strip in the box face, in the hilt's x-y
+// plane: narrow at the face, wide at the bottom, trim_fit all round.
+module bub_groove_2d() {
+    s = (bub_bot - bub_top) / 2 / bub_t;
+    m = bub_top / 2 + trim_fit;              // half-width at the face
+    d = bub_t + trim_fit;                    // depth
+    polygon([[-box_front - 0.5, -(m - 0.5 * s)], [-box_front + d, -(m + d * s)],
+             [-box_front + d, m + d * s], [-box_front - 0.5, m - 0.5 * s]]);
+}
+module clamp() {
+    zb0 = z_label0 - bead_l;
+    difference() {
+        union() {
+            // half a facet round, so no vertex of the band lands on a box plane
+            // at a round diameter (label_d = 42 put one exactly on box_top)
+            rotate([0, 0, 180 / $fn]) rotate_extrude() polygon([[r_in - 1, z_clamp0], [r_clamp - bed_ch, z_clamp0], [r_clamp, z_clamp0 + bed_ch],
+                [r_clamp, zb0 - (r_bead - r_clamp)], [r_bead, zb0], [r_bead, z_label0 - 0.6],
+                [r_bead - 0.6, z_label0], [r_in - 1, z_label0]]);
+            translate([0, 0, z_clamp0]) linear_extrude(box_l) box_2d();
+            foot(feet()[0]);
+        }
+        translate([0, 0, z_clamp0 - 1]) cylinder(r = r_in, h = clamp_l + 2);
+        bore_relief(r_in, z_clamp0, -1);
+        // the roll well continues into the clamp, open on top
+        translate([-(well_w + 0.6) / 2, 0, z_notch0]) cube([well_w + 0.6, r_bead + 5, clamp_l]);
+        // dovetail groove for the bubbles strip, open at the box's fore end
+        translate([0, 0, z_clamp0 + 1.5]) linear_extrude(box_l) bub_groove_2d();
+        foot_hole(feet()[0]);
+        // blind hole for the bolt's dowel, in the box's top face
+        translate([x_bolt, box_top, z_bolt]) td_hole(dowel_d + 0.1, 2 * (dowel_l / 2 + 0.3));
+    }
+}
+module clamp_print() translate([0, 0, -z_clamp0]) clamp();
+
+// ---- shroud: emitter cup and cutter tower, black -----------------------------------
+module land_frame() translate([0, land_y(z_s + tower_l), z_s + tower_l]) rotate([land_deg, 0, 0]) children();
+// The blade's channel through the tower and the cheek grooves its ears ride
+// in, in the land frame. Both open through the shroud's rear (bed) face.
+module blade_slot() {
+    translate([-land_w / 2, -blade_t - blade_clear, -tower_l - 5])
+        cube([land_w, blade_t + 2 * blade_clear, tower_l + 5 - 1.5]);
+    // cheek grooves: their front ends slope back at 52 degrees so the
+    // cheek above them prints without support
+    for (m = [0, 1]) mirror([m, 0, 0]) translate([0, -blade_t - blade_clear, 0]) rotate([-90, 0, 0])
+        linear_extrude(blade_t + 2 * blade_clear) polygon([
+            [land_w / 2 - 0.1, tower_l + 5], [land_w / 2 + groove_d, tower_l + 5],
+            [land_w / 2 + groove_d, 1.5 + groove_d * 1.3], [land_w / 2 - 0.1, 1.5 - 0.13]]);
+}
+// The slot's outline in the plane hilt z, and a relief round its mouth that
+// opens toward the bed, so a squashed first layer cannot close the blade's
+// way in. It rises 1 mm: the slot leans with the land, and 1 mm keeps both
+// flanks steeper than 50 degrees.
+module blade_mouth_2d(z) projection(cut = true) translate([0, 0, -z]) land_frame() blade_slot();
+module blade_mouth_relief() hull() {
+    translate([0, 0, z_s + 1]) linear_extrude(eps) blade_mouth_2d(z_s + 1);
+    translate([0, 0, z_s - 1]) linear_extrude(1 + eps) offset(delta = ef) blade_mouth_2d(z_s);
+}
+module shroud() {
+    flare_l = (r_cup - r_col) / tan(flare_deg);
+    difference() {
+        union() {
+            // collar, flare and cup
+            rotate_extrude() polygon([[r_sp - 1, z_s], [r_col - bed_ch, z_s], [r_col, z_s + bed_ch], [r_col, z_s + col_l],
+                [r_cup, z_s + col_l + flare_l], [r_cup, z_tip + 1], [r_sp - 1, z_tip + 1]]);
+            // cutter tower
+            zy_prism([[z_s, 8], [z_s, land_y(z_s) + cheek_h], [z_s + tower_l, land_y(z_s + tower_l) + cheek_h], [z_s + tower_l, 8]], tower_w);
+            // back pad for the lever, the stud and a rivet
+            translate([r_col - 2, -7.5, z_s]) cube([x_lev - r_col + 2, 15, 17]);
+            foot(feet()[1]);
+        }
+        // collar bore, ledge and cup
+        translate([0, 0, z_s - 1]) cylinder(r = r_sp + sleeve_clear, h = z_led - z_s + 1);
+        bore_relief(r_sp + sleeve_clear, z_s, -1);
+        translate([0, 0, z_led]) cylinder(r = r_cup - cup_wall, h = shroud_l);
+        // slanted rim, pivoting on the back lip: the label side is cut back
+        translate([r_cup, 0, z_tip]) rotate([0, -rim_slant, 0]) translate([-100, -50, 0]) cube([150, 100, 60]);
+        // blade channel, open land and cheek grooves, all on the land plane
+        land_frame() {
+            l0 = -(tower_l / cos(land_deg) - bar_l);
+            translate([-land_w / 2, 0, l0]) cube([land_w, 10, tower_l + 5]);
+            blade_slot();
+            translate([-land_w / 2, -blade_t - blade_clear, -3]) cube([land_w, blade_t + 2 * blade_clear, 8]);
+            // funnel on the cheeks' inner top edges: a tape edge that lands
+            // on a cheek slides off it into the channel
+            for (m = [0, 1]) mirror([m, 0, 0]) translate([0, 0, l0]) linear_extrude(tower_l + 5)
+                polygon([[land_w / 2 - 1, cheek_h - funnel - 1], [land_w / 2 + funnel + 1, cheek_h + 1], [land_w / 2 - 1, cheek_h + 1]]);
+        }
+        blade_mouth_relief();
+        // stud through pad and collar; blind rivet hole in the pad
+        x_hole(stud_d + 0.2, r_sp - 1, x_lev + 1, z_pin);
+        x_hole(rivet_d + 0.2, x_lev_out - rivet_l - 0.3, x_lev + 1, z_r2);
+        foot_hole(feet()[1]);
+    }
+    // disc snap ridge inside the cup, 45 degree flanks
+    translate([0, 0, z_led + disc_t + 0.25]) rotate_extrude()
+        polygon([[r_cup - cup_wall + ov, -0.8], [r_cup - cup_wall - 0.4, 0], [r_cup - cup_wall + ov, 0.8]]);
+}
+module shroud_print() translate([0, 0, -z_s]) shroud();
+
+// ---- roll station -------------------------------------------------------------
+// Liner: an open tub that slides into the well from the tube's front end. It
+// is caught under the clamp ring at the back and under the shroud collar at
+// the front, and its two ears stop the clamp sliding forward.
+// Local frame: X along the hilt from its rear face, Y across, Z up from its
+// underside. Prints as it stands.
+module liner() {
+    l = z_lin1 - z_lin0;
+    lt = z_s + tongue_l - z_lin0;
+    h = y_rim - y_lbot;
+    ht = tongue_top - y_lbot;
+    he = ear_top - y_lbot;
+    za = axle_y - y_lbot;
+    xs = z_seat - z_lin0;
+    xi0 = z_lin_in0 - z_lin0;
+    xi1 = l - liner_wall;
+    sw = stub_d + stub_clear;
+    difference() {
+        union() {
+            translate([0, -liner_w / 2, 0]) cube([l, liner_w, h]);
+            translate([l - ov, -liner_w / 2, 0]) cube([lt - l + ov, liner_w, ht]);
+            for (s = [-1, 1]) translate([xi0, s > 0 ? liner_in_w / 2 : -liner_w / 2, h - ov])
+                cube([ear_l, liner_wall, he - h + ov]);
+        }
+        translate([xi0, -liner_in_w / 2, liner_wall]) cube([xi1 - xi0, liner_in_w, h]);
+        translate([l, -liner_in_w / 2, liner_wall]) cube([lt, liner_in_w, h]);
+        // window under the roll
+        translate([xi0 + 5, -liner_in_w / 2, -1]) cube([xi1 - xi0 - 10, liner_in_w, liner_wall + 2]);
+        // hooked spool seats: the stub drops down a channel, rolls forward
+        // `hook` along the floor and wedges under a roof that rises toward
+        // the rear at 50 degrees (prints without support). The tape pulls
+        // it forward, into the corner; it leaves only back and up.
+        for (s = [-1, 1]) translate([0, s * (liner_w / 2 - liner_wall / 2), 0]) rotate([90, 0, 0])
+            linear_extrude(liner_wall + 2, center = true) let (
+                zr = za - (sw / 2) * tan(50) + (sw / 2) / cos(50))    // roof meets the front wall
+            polygon([
+                [xs - hook - sw / 2, h + 1], [xs - hook - sw / 2, za - sw / 2], [xs + sw / 2, za - sw / 2],
+                [xs + sw / 2, zr], [xs + sw / 2 - (h + 1 - zr) / tan(50), h + 1]]);
+    }
+}
+module liner_use() multmatrix([[0, 1, 0, 0], [0, 0, 1, y_lbot], [1, 0, 0, z_lin0], [0, 0, 0, 1]]) liner();
+
+// Spool: a hub whose spiral arms grip the roll's core, an integral stub on
+// one end and a pressed-in pin for the other. Prints standing on the socket
+// end. The arms are chamfered at both ends to lead the core on.
+function arm_pt(k, n) = let (a = hub_sweep * k / n,
+    r = hub_barrel_r - ov + (core_id / 2 + hub_grip - hub_arm_t / 2 - hub_barrel_r + ov) * k / n) [r * cos(a), r * sin(a)];
+module arm_post(p, z0, z1) translate([p[0], p[1], z0]) cylinder(d = hub_arm_t, h = z1 - z0, $fn = 16);
+// Socket for the hub pin, with a cone roof and a lead-in on the bed face.
+module hub_socket() let (sd = stub_d + hub_pin_fit) {
+    translate([0, 0, -1]) cylinder(d = sd, h = hub_socket_l + 1);
+    translate([0, 0, hub_socket_l - eps]) cylinder(d1 = sd, d2 = 0, h = sd / 2);
+    translate([0, 0, -0.3]) cylinder(d1 = sd + 1.6, d2 = sd - 0.1, h = 0.9);
+}
+module hub() {
+    n = 10;
+    tip = let (a = hub_sweep + 4, r = core_id / 2 + hub_grip - hub_arm_t / 2) [r * cos(a), r * sin(a)];
+    r_arm = core_id / 2 + hub_grip;                  // the arms' outer face, free
+    difference() {
+        union() {
+            cylinder(r = hub_barrel_r, h = hub_l);
+            for (i = [0 : hub_arms - 1]) rotate([0, 0, i * 360 / hub_arms]) {
+                for (k = [0 : n - 1]) hull() { arm_post(arm_pt(k, n), 0, hub_l); arm_post(arm_pt(k + 1, n), 0, hub_l); }
+                hull() { arm_post(arm_pt(n, n), 0, hub_l); arm_post(tip, hub_lead, hub_l - hub_lead); }
+            }
+            translate([0, 0, hub_l - ov]) cylinder(d = stub_d, h = stub_l + ov);
+        }
+        hub_socket();
+        // lead-ins: at each end the arms start 0.2 under the core's bore and
+        // reach full grip 1.5 in
+        let (r0 = core_id / 2 - 0.2, k = (r_arm + 0.1 - r0) / 1.5, R = r_arm + 2)
+            for (e = [0, 1]) translate([0, 0, e * hub_l]) mirror([0, 0, e])
+                rotate_extrude() polygon([[r0 - k, -1], [R, -1], [R, (R - r0) / k]]);
+    }
+}
+hub_pin_l = hub_socket_l - 0.5 + stub_l;
+module hub_pin() hull() {
+    cylinder(d = stub_d - 0.8, h = hub_pin_l);
+    translate([0, 0, 0.4]) cylinder(d = stub_d, h = hub_pin_l - 0.8);
+}
+module spool() { hub(); translate([20, 0, 0]) hub_pin(); }
+module spool_use(z = z_seat, dy = 0) translate([0, axle_y + dy, z]) rotate([0, 90, 0]) translate([0, 0, -hub_l / 2]) {
+    hub();
+    translate([0, 0, -stub_l]) hub_pin();
+}
+
+// ---- blade: silver plate with teeth, slides into the tower from behind ---------
+// Local frame: X across, -Y toward the teeth, Z thickness. Prints flat.
+module blade() {
+    l = tower_l / cos(land_deg) - 0.5;
+    n = floor((land_w - 1) / tooth_pitch);
+    th = (tooth_pitch / 2) / tan(tooth_deg / 2);
+    linear_extrude(blade_t) {
+        let (e = land_w / 2 + groove_d - 0.15, i = land_w / 2 - 0.2)
+            polygon([[-e, l], [e, l], [e, 1.7 + 1.3 * (e - i)], [i, 1.7], [-i, 1.7], [-e, 1.7 + 1.3 * (e - i)]]);
+        translate([-(land_w - 0.4) / 2, -teeth_out + th - eps]) square([land_w - 0.4, 2 + teeth_out - th]);
+        for (i = [0 : n - 1]) translate([(i - (n - 1) / 2) * tooth_pitch, -teeth_out])
+            polygon([[-tooth_pitch / 2, th], [-0.22, 0], [0.22, 0], [tooth_pitch / 2, th]]);
+    }
+}
+module blade_use() land_frame() multmatrix([[1, 0, 0, 0], [0, 0, 1, -blade_t], [0, -1, 0, 0], [0, 0, 0, 1]]) blade();
+
+// ---- small parts ------------------------------------------------------------------
+// Emitter disc: closes the cup over the tube's open end, clicks past a ridge.
+module emitter() let (r = r_cup - cup_wall - 0.25) difference() {
+    cylinder(r = r, h = disc_t);
+    translate([0, 0, -1]) cylinder(d = 6, h = disc_t + 2);
+    translate([0, 0, disc_t]) mirror([0, 0, 1]) v_ring(14, 1.0);
+    // its leading (bed) edge, chamfered so a first-layer lip can't snag the cup
+    rotate_extrude() polygon([[r - 0.4 - 1, -1], [r + 1, -1], [r + 1, 0.4 + 1]]);
+}
+module emitter_use() translate([0, 0, z_led]) emitter();
+
+// Bolt: round flange and tapered head on the control box. Prints flange-down;
+// a dowel joins it to the box (a blind hole in each, the bolt's with a cone
+// roof so nothing bridges).
+module bolt() difference() {
+    union() {
+        cylinder(d = bolt_flange_d, h = bolt_flange_t);
+        translate([0, 0, bolt_flange_t - ov]) cylinder(d1 = bolt_head_d, d2 = bolt_head_d - 1.2, h = bolt_head_h + ov);
+    }
+    let (d = dowel_d + trim_fit, dp = dowel_l / 2 + 0.3) {
+        translate([0, 0, -1]) cylinder(d = d, h = dp + 1);
+        translate([0, 0, dp - eps]) cylinder(d1 = d, d2 = 0, h = (d / 2) * tan(55));
+        bore_relief(d / 2, 0, -1);
+    }
+    translate([0, 0, bolt_flange_t + bolt_head_h - 1]) cylinder(d = 2.6, h = 2, $fn = 6);
+}
+module bolt_use() translate([x_bolt, box_top, z_bolt]) rotate([-90, 0, 0]) bolt();
+module dowel() hull() {
+    cylinder(d = dowel_d - 0.6, h = dowel_l);
+    translate([0, 0, 0.3]) cylinder(d = dowel_d, h = dowel_l - 0.6);
+}
+module dowel_use() translate([x_bolt, box_top - dowel_l / 2, z_bolt]) rotate([-90, 0, 0]) dowel();
+
+// Bubbles: a strip of five domes that slides into the box face's dovetail.
+// Local frame: X along the strip, Y across, Z out of the box face. Prints flat.
+bub_len = bub_n * bub_d + 0.6;
+module bubbles() {
+    // the base corners lose 0.5 at 45 degrees, so the first layer (laid as
+    // a prism of its mid-height width) stays inside the dovetail
+    c = 0.5; zc = c / (1 + (bub_bot - bub_top) / 2 / bub_t); xc = bub_bot / 2 - c + zc;
+    rotate([90, 0, 90]) linear_extrude(bub_len) polygon([[-bub_bot / 2 + c, 0], [bub_bot / 2 - c, 0], [xc, zc],
+        [bub_top / 2, bub_t], [-bub_top / 2, bub_t], [-xc, zc]]);
+    for (i = [0 : bub_n - 1]) translate([0.3 + bub_d / 2 + i * bub_d, 0, bub_t - eps])
+        intersection() { sphere(d = bub_d - 0.2, $fn = 48); translate([-5, -5, 0]) cube(10); }
+}
+z_bub0 = z_clamp0 + 1.5 + 0.2;
+module bubbles_use() multmatrix([[0, 0, -1, -box_front + bub_t], [0, 1, 0, 0], [1, 0, 0, z_bub0], [0, 0, 0, 1]]) bubbles();
+
+// Stud: the silver post on the shroud's back. Its shank is the pin that
+// holds the shroud on the tube and the lever on the shroud. Prints head-down.
+stud_shank = x_lev_out - (r_b + 0.1);
+module stud() difference() {
+    union() {
+        cylinder(d1 = stud_head_d - 2 * bed_ch, d2 = stud_head_d, h = bed_ch + eps);
+        translate([0, 0, bed_ch]) cylinder(d = stud_head_d, h = stud_head_h - bed_ch - 1.6);
+        translate([0, 0, stud_head_h - 1.6 - eps]) cylinder(d1 = stud_head_d, d2 = stud_head_d - 2.4, h = 1.2);
+        translate([0, 0, stud_head_h - ov - 0.4]) cylinder(d = stud_head_d - 2.4, h = 0.4 + ov);
+        translate([0, 0, stud_head_h - ov]) cylinder(d = stud_d, h = stud_shank + ov - 0.5);
+        translate([0, 0, stud_head_h + stud_shank - 0.5 - eps]) cylinder(d1 = stud_d, d2 = stud_d - 1, h = 0.5);
+    }
+    v_ring(3.2, 1.0);
+    translate([0, 0, 2.4]) rotate_extrude() polygon([[stud_head_d / 2 + 0.5, -1.35], [stud_head_d / 2 - 0.6, 0], [stud_head_d / 2 + 0.5, 1.35]]);
+}
+module stud_use() translate([x_lev_out + stud_head_h, 0, z_pin]) rotate([0, -90, 0]) stud();
+
+// Rivet: decorative, pressed through the lever. Prints head-down.
+module rivet() difference() {
+    union() {
+        cylinder(d1 = rivet_head_d - 0.8, d2 = rivet_head_d, h = 0.4 + eps);
+        translate([0, 0, 0.4]) cylinder(d = rivet_head_d, h = rivet_head_h - 0.4);
+        translate([0, 0, rivet_head_h - ov]) cylinder(d = rivet_d, h = rivet_l + ov - 0.4);
+        translate([0, 0, rivet_head_h + rivet_l - 0.4 - eps]) cylinder(d1 = rivet_d, d2 = rivet_d - 0.8, h = 0.4);
+    }
+    v_ring(2.4, 0.9);
+    v_dot(1.4);
+}
+module rivet_use(z) translate([x_lev_out + rivet_head_h, 0, z]) rotate([0, -90, 0]) rivet();
+
+// Lever: black plate on the back, from the label section to over the cup,
+// standing off the tube on a boss at its rear end.
+// Local frame: X along the hilt from its rear end, Y across, Z inward from
+// its outer face. Prints outer face down.
+module lever() {
+    difference() {
+        union() {
+            linear_extrude(lever_t) hull() {
+                translate([lever_w0 / 2, 0]) circle(d = lever_w0);
+                translate([lever_l - lever_w1 / 2, 0]) circle(d = lever_w1);
+            }
+            // stand-off boss, saddled to the tube
+            difference() {
+                translate([z_r1 - z_lev0, 0, lever_t - ov]) cylinder(d = 9, h = x_lev - r_t + ov);
+                translate([-1, 0, x_lev_out]) rotate([0, 90, 0]) cylinder(r = r_t + 0.25, h = 20, $fn = 192);
+            }
+        }
+        for (z = [z_r1, z_r2]) translate([z - z_lev0, 0, 0]) trim_hole(rivet_d, rivet_l + 0.3);
+        translate([z_pin - z_lev0, 0, 0]) {
+            translate([0, 0, -1]) cylinder(d = stud_d + 0.4, h = lever_t + 2);
+            bore_relief((stud_d + 0.4) / 2, 0, -1);
+        }
+        translate([z_btn - z_lev0, 0, 0]) trim_hole(3, lever_t + 1);
+        // two V grooves across the outer face, on the bed
+        for (z = [z_btn - 9, z_btn + 9]) translate([z - z_lev0, 0, 0]) rotate([90, 0, 0])
+            linear_extrude(lever_w1 + 2, center = true) polygon([[-0.75, -0.2], [0.75, -0.2], [0, 0.75 * tan(50) - 0.2]]);
+    }
+}
+module lever_use() multmatrix([[0, 0, -1, x_lev_out], [0, 1, 0, 0], [1, 0, 0, z_lev0], [0, 0, 0, 1]]) lever();
+
+// Button: flat cap on a coned ring, pin through the lever. Prints cap-down.
+btn_h = 2.5;
+module button() {
+    cylinder(d1 = btn_d - 1.0, d2 = btn_d, h = 0.5 + eps);
+    translate([0, 0, 0.5]) cylinder(d = btn_d, h = btn_h - 0.5 + eps);
+    translate([0, 0, btn_h]) cylinder(d1 = btn_d, d2 = btn_ring_d, h = (btn_ring_d - btn_d) / 2);
+    translate([0, 0, btn_h + (btn_ring_d - btn_d) / 2 - eps]) cylinder(d = btn_ring_d, h = 0.3);
+    translate([0, 0, btn_h + (btn_ring_d - btn_d) / 2 + 0.3 - ov]) cylinder(d = 3, h = lever_t + ov - 0.2);
+}
+btn_total = btn_h + (btn_ring_d - btn_d) / 2 + 0.3;
+module button_use() translate([x_lev_out + btn_total, 0, z_btn]) rotate([0, -90, 0]) button();
+
+// ---- base: ballasted slab with sockets for the feet -------------------------------
+// Local frame: X from the base's pommel end, Y across, Z up from its
+// underside. Prints top face down. The cover snaps into the open underside.
+module base_outline(d = 0) offset(r = 6 + d) offset(delta = -6) translate([0, -base_w / 2]) square([base_l, base_w]);
+function sock(f) = [f[0] - base_x0 - foot_clear, hilt_y - f[2] / 2 - foot_clear, f[1] + 2 * foot_clear, f[2] + 2 * foot_clear];
+// Panel-line paths on the base's top face: the inset border, two rows of
+// panels along the front edge and one along the back, seven to a row, each
+// joint a short Z with a jog at both ends (the second row's joints fall
+// half a panel along), and a cross line near each end of the middle field.
+// Everything stays clear of the socket mouths.
+function zjog(x, ya, yb, j) = [[x - j, ya], [x - j, ya + j], [x, ya + j], [x, yb - j], [x + j, yb - j], [x + j, yb]];
+function panel_paths() = let (L = base_l, W = base_w, p = (L - 10) / 7, j = 2.5,
+        y0 = -W / 2 + 5, yA = -W / 2 + 20, yB = -W / 2 + 32, yC = W / 2 - 18, y1 = W / 2 - 5) concat(
+    [[[5, y0], [L - 5, y0], [L - 5, y1], [5, y1], [5, y0]],
+     [[5, yA], [L - 5, yA]], [[5, yB], [L - 5, yB]], [[5, yC], [L - 5, yC]]],
+    [for (k = [1 : 6]) zjog(5 + k * p, y0, yA, j)],
+    [for (k = [1 : 7]) zjog(5 + (k - 0.5) * p, yA, yB, j)],
+    [for (k = [1 : 6]) zjog(5 + k * p, yC, y1, j)],
+    [for (x = [12, L - 12]) [[x, yB], [x, yC]]]);
+// V groove of width w along a path, cut down from the plane z = z0: 50
+// degree walls, so on a face that prints on the bed nothing bridges.
+module v_path(pts, w, z0) let (hw = w / 2 + 0.2 / tan(50), d = hw * tan(50))
+    for (i = [0 : len(pts) - 2]) hull() for (p = [pts[i], pts[i + 1]])
+        translate([p[0], p[1], z0 - d + 0.2]) cylinder(r1 = 0, r2 = hw, h = d, $fn = 16);
+module base() {
+    zr = cover_t + 0.1;                    // ribs and walls stop here: the cover rests on them
+    difference() {
+        union() {
+            difference() {
+                hull() {
+                    translate([0, 0, 0.6]) linear_extrude(base_h - 0.6 - 1.0) base_outline();
+                    linear_extrude(base_h - 1.0) base_outline(-0.6);
+                    linear_extrude(base_h) base_outline(-1.0);
+                }
+                translate([0, 0, -1]) linear_extrude(base_h - top_t + 1) base_outline(-base_wall);
+                translate([0, 0, -1]) linear_extrude(zr + 1) base_outline(-skin);
+            }
+            // ribs and socket boxes
+            intersection() {
+                translate([0, 0, zr]) linear_extrude(base_h - top_t - zr + ov) base_outline(-base_wall + ov);
+                union() {
+                    for (x = [45, 148]) translate([x - rib_t / 2, -base_w / 2, zr]) cube([rib_t, base_w, base_h]);
+                    for (f = feet()) let (s = sock(f)) translate([s[0] - 2, s[1] - 2, zr]) cube([s[2] + 4, s[3] + 4, base_h]);
+                }
+            }
+        }
+        for (f = feet()) let (s = sock(f)) {
+            translate([s[0], s[1], -1]) cube([s[2], s[3], base_h + 2]);
+            // mouth chamfer, on the bed in print
+            hull() {
+                translate([s[0], s[1], base_h - 0.6]) cube([s[2], s[3], eps]);
+                translate([s[0] - 0.8, s[1] - 0.8, base_h + 0.2]) cube([s[2] + 1.6, s[3] + 1.6, eps]);
+            }
+            // pin hole across the socket box, roof toward the underside (up in print)
+            translate([f[0] + f[1] / 2 - base_x0, hilt_y, base_h - pin_depth]) rotate([0, 180, 0])
+                td_hole(base_pin_d + pin_clear, s[3] + 8);
+        }
+        // panel lines, V grooves on the bed in print
+        for (pp = panel_paths()) v_path(pp, groove_w, base_h);
+        // cover snap groove along both long walls
+        for (s = [-1, 1]) translate([base_l / 2, s * (base_w / 2 - skin), cover_t / 2]) rotate([0, 90, 0])
+            linear_extrude(base_l - 24, center = true) polygon([[-0.5, 0], [0, -s * 0.5], [0.5, 0], [0, s * 0.5]]);
+        // pry slot for the cover at the emitter end
+        translate([base_l - skin - 1, -7, -1]) cube([skin + 2, 14, cover_t + 1]);
+    }
+}
+module base_use() translate([base_x0, 0, 0]) base();
+module base_print() translate([0, 0, base_h]) rotate([180, 0, 0]) base();
+
+// Cover: closes the ballast bays, snaps in on four flexure tabs.
+// Local frame as the base's. Prints inner face down.
+module cover() {
+    tabs = [base_l * 0.27, base_l * 0.73];
+    difference() {
+        linear_extrude(cover_t) difference() {
+            base_outline(-skin - cover_gap);
+            for (x = tabs, s = [-1, 1])
+                translate([x - 10, s * (base_w / 2 - skin - cover_gap - 1.5) - (s > 0 ? 1.0 : 0)]) square([20, 1.0]);
+        }
+        // stick-on bumper recesses
+        for (x = [14, base_l - 14], y = [-base_w / 2 + 14, base_w / 2 - 14]) translate([x, y, -1]) cylinder(d = 10.5, h = 1.5);
+    }
+    for (x = tabs, s = [-1, 1]) translate([x, s * (base_w / 2 - skin - cover_gap), 0]) rotate([0, 90, 0])
+        linear_extrude(5, center = true)
+            polygon([[-0.4, -s * ov], [-0.4, 0], [-cover_t / 2, s * 0.6], [-(cover_t - 0.4), 0], [-(cover_t - 0.4), -s * ov]]);
+}
+module cover_print() translate([0, 0, cover_t]) rotate([180, 0, 0]) cover();
+
+// Base pin: D section so it prints lying on its flat. Pushed in from the
+// open underside, through the socket box and the tenon.
+module base_pin() {
+    f = 0.4;
+    intersection() {
+        translate([0, 0, base_pin_d / 2 - f]) rotate([0, 90, 0]) union() {
+            cylinder(d = base_pin_d, h = base_pin_l);
+            // head: 0.1 under the base's top skin, whichever way the pin turns
+            translate([0, 0, -1.5]) cylinder(d = base_pin_d + 1, h = 1.5 + eps);
+        }
+        translate([-5, -10, 0]) cube([base_pin_l + 10, 20, 10]);
+    }
+}
+module base_pin_use(f) let (s = sock(f))
+    translate([f[0] + f[1] / 2, hilt_y - s[3] / 2 - 2, base_h - pin_depth])
+        rotate([0, 0, 90]) translate([0, 0, -base_pin_d / 2 + 0.4]) base_pin();
+
+// ---- print sets -------------------------------------------------------------------
+module silver_trim() {
+    bolt();
+    translate([0, -9, 0]) dowel();
+    translate([14, -6, 0]) bubbles();
+    translate([0, 16, 0]) stud();
+    translate([16, 18, 0]) rivet();
+    translate([27, 18, 0]) rivet();
+}
+module black_trim() {
+    lever();
+    translate([10, 24, 0]) button();
+    translate([lever_l + 30, 0, 0]) emitter();
+}
+module base_pins() { base_pin(); translate([0, 10, 0]) base_pin(); }
+
+// ---- assembly -------------------------------------------------------------------
+c_silver = "#c3c7cc"; c_black = "#222326"; c_grey = "#8e9296"; c_tape = "#ddd6c1";
+module roll(od) difference() {
+    cylinder(d = od, h = tape_w, center = true);
+    cylinder(d = core_id, h = tape_w + 1, center = true);
+}
+module roll_use(od, z = z_seat) translate([0, axle_y, z]) rotate([0, 90, 0]) roll(od);
+// Tape tail: roll top, over the rear bar and the land, over the teeth.
+module tape_tail(od) {
+    t = 0.15;
+    y0 = axle_y + od / 2;
+    p = [[z_seat, y0], [z_s, land_y(z_s) + cheek_h], [z_s + tower_l + teeth_out, teeth_y], [z_s + tower_l + teeth_out + 1.5, teeth_y - 5]];
+    for (i = [0 : len(p) - 2]) hull() for (q = [p[i], p[i + 1]])
+        translate([-tape_w / 2, q[1], q[0]]) cube([tape_w, t, t]);
+}
+module cutter(on) if (on) intersection() { children(); translate([0, -250, -50]) cube([250, 500, 500]); } else children();
+module hilt_parts(cut = false) {
+    cutter(cut) color(c_silver) core();
+    cutter(cut) color(c_black) { grip(); clamp(); shroud(); liner_use(); emitter_use(); lever_use(); button_use(); }
+    cutter(cut) color(c_silver) { blade_use(); bolt_use(); dowel_use(); bubbles_use(); stud_use(); rivet_use(z_r1); rivet_use(z_r2); }
+    cutter(cut) color("#3a3b3e") spool_use();
+    if (show_roll) cutter(cut) color(c_tape) { roll_use(roll_od_shown); tape_tail(roll_od_shown); }
+}
+module assembly(cut = false) {
+    hilt() hilt_parts(cut);
+    module bc() if (cut) intersection() { children(); translate([-10, hilt_y, -10]) cube([400, 200, 100]); } else children();
+    bc() color(c_grey) { base_use(); translate([base_x0, 0, 0]) cover(); }
+    bc() color(c_grey) for (f = feet()) base_pin_use(f);
+}
+
+// Every printable part in its print orientation, grouped by filament colour
+// (preview only: the plate is the file to slice).
+module kit() {
+    color(c_grey) {
+        translate([0, -55, 0]) base_print();
+        translate([0, 50, 0]) cover_print();
+        translate([215, -100, 0]) base_pins();
+    }
+    color(c_silver) {
+        translate([268, 140, 0]) core();
+        translate([345, -75, 0]) blade();
+        translate([375, -100, 0]) silver_trim();
+    }
+    color(c_black) {
+        translate([345, 140, 0]) grip_print();
+        translate([432, 140, 0]) clamp_print();
+        translate([505, 140, 0]) shroud_print();
+        translate([245, -30, 0]) liner();
+        translate([248, -95, 0]) spool();
+        translate([345, 15, 0]) black_trim();
+    }
+}
+
+// ---- print this first ------------------------------------------------------------
+// The three fits a printer decides: a sleeve on the tube, the hub pin in its
+// socket, and a trim pin in its hole. The tube ring has the tube's radius,
+// relieved on its outside at the bed (the production tube never meets the
+// bed there), and the sleeve ring the sleeves' bore with their relief: it
+// stands in for the grip's collar and the clamp. The socket and the trim
+// hole are the production modules' own.
+module coupon() {
+    difference() {
+        cylinder(r = r_t, h = 12);
+        translate([0, 0, -1]) cylinder(r = r_b, h = 14);
+        rotate_extrude() polygon([[r_t - ef - 1, -1], [r_t + 1, -1], [r_t + 1, ef + 1]]);
+    }
+    translate([2 * r_t + 6, 0, 0]) difference() {
+        cylinder(r = r_in + 2.4, h = 6);
+        translate([0, 0, -1]) cylinder(r = r_in, h = 8);
+        bore_relief(r_in, 0, -1);
+    }
+    translate([0, r_t + 14, 0]) difference() {
+        cylinder(r = hub_barrel_r, h = hub_socket_l + 3);
+        hub_socket();
+    }
+    translate([20, r_t + 14, 0]) hub_pin();
+    // a lever-thick tab with the rivet's hole, and a rivet
+    translate([-26, r_t + 14, 0]) difference() {
+        translate([-6, -6, 0]) cube([12, 12, lever_t]);
+        trim_hole(rivet_d, lever_t + 1);
+    }
+    translate([-26, r_t + 30, 0]) rivet();
+}
+
+// ---- fit proofs (ci.fitchecks): each pair intersected on its own -----------------
+module fit_sleeves(grow = 1) for (s = [0 : 2]) intersection() {
+    scale([grow, grow, 1]) core();
+    if (s == 0) grip(); else if (s == 1) clamp(); else translate([0, 0, 0.05]) shroud();
+}
+module fit_liner(dz = 0) for (s = [0 : 2]) intersection() {
+    translate([0, 0, dz]) liner_use();
+    if (s == 0) core(); else if (s == 1) clamp(); else shroud();
+}
+module fit_roll(od = roll_od_max) for (s = [0 : 3], z = [z_seat, z_seat - hook]) intersection() {
+    roll_use(od, z);
+    if (s == 0) core(); else if (s == 1) clamp(); else if (s == 2) shroud(); else liner_use();
+}
+module fit_spool(dy = 0) intersection() { liner_use(); spool_use(dy = dy); }
+module fit_blade(dy = 0) intersection() { shroud(); translate([0, dy, 0]) blade_use(); }
+// The pins' heads against the base too (each pin 0.05 off the socket box it
+// stops on); pz lifts the pins, into the base's top skin.
+module fit_base(dx = 0, pz = 0) for (f = feet()) {
+    intersection() { base_use(); translate([dx, 0, 0.05]) hilt() { clamp(); shroud(); } }
+    intersection() { base_pin_use(f); translate([dx, 0, 0.05]) hilt() { clamp(); shroud(); } }
+    intersection() { base_use(); translate([0, -0.05, pz]) base_pin_use(f); }
+}
+// Every trim against the parts it sits on or passes through, each moved o
+// away from the face it seats on (o < 0 pushes it in: the control).
+module fit_trims(o = 0.05) {
+    for (h = [0 : 1]) intersection() {
+        translate([o, 0, 0]) lever_use();
+        if (h == 0) core(); else shroud();
+    }
+    for (g = [0 : 3], h = [0 : 2]) intersection() {
+        translate([o, 0, 0]) if (g == 0) stud_use(); else if (g == 1) rivet_use(z_r1);
+            else if (g == 2) rivet_use(z_r2); else button_use();
+        if (h == 0) lever_use(); else if (h == 1) core(); else shroud();
+    }
+    intersection() { clamp(); translate([0, o, 0]) bolt_use(); }
+    intersection() { clamp(); translate([0, o, 0]) dowel_use(); }
+    intersection() { bolt_use(); translate([0, -o, 0]) dowel_use(); }
+    intersection() { clamp(); translate([0, 0, o]) bubbles_use(); }
+    for (h = [0 : 1]) intersection() {
+        translate([0, 0, o]) emitter_use();
+        if (h == 0) core(); else shroud();
+    }
+}
+
+// ---- dispatcher ----------------------------------------------------------------
+if (part == "core") color(c_silver) core();
+else if (part == "grip") color(c_black) grip_print();
+else if (part == "clamp") color(c_black) clamp_print();
+else if (part == "shroud") color(c_black) shroud_print();
+else if (part == "liner") color(c_black) liner();
+else if (part == "blade") color(c_silver) blade();
+else if (part == "base") color(c_grey) base_print();
+else if (part == "cover") color(c_grey) cover_print();
+else if (part == "spool") color(c_black) spool();
+else if (part == "silver-trim") color(c_silver) silver_trim();
+else if (part == "black-trim") color(c_black) black_trim();
+else if (part == "base-pins") color(c_grey) base_pins();
+else if (part == "hub") color(c_black) hub();
+else if (part == "hub-pin") color(c_black) hub_pin();
+else if (part == "bolt") color(c_silver) bolt();
+else if (part == "dowel") color(c_silver) dowel();
+else if (part == "bubbles") color(c_silver) bubbles();
+else if (part == "stud") color(c_silver) stud();
+else if (part == "rivet") color(c_silver) rivet();
+else if (part == "lever") color(c_black) lever();
+else if (part == "button") color(c_black) button();
+else if (part == "emitter") color(c_black) emitter();
+else if (part == "base-pin") color(c_grey) base_pin();
+else if (part == "coupon") coupon();
+else if (part == "fit-sleeves") fit_sleeves();
+else if (part == "fit-sleeves-ctrl") fit_sleeves(1.012);
+else if (part == "fit-liner") fit_liner();
+else if (part == "fit-liner-ctrl") fit_liner(-0.8);
+else if (part == "fit-liner-fwd-ctrl") fit_liner(0.8);
+else if (part == "fit-roll") fit_roll();
+else if (part == "fit-roll-ctrl") fit_roll(roll_od_max + 6);
+else if (part == "fit-spool") fit_spool();
+else if (part == "fit-spool-ctrl") fit_spool(0.6);
+else if (part == "fit-blade") fit_blade();
+else if (part == "fit-blade-ctrl") fit_blade(0.5);
+else if (part == "fit-base") fit_base();
+else if (part == "fit-base-ctrl") fit_base(1.2, 0.5);
+else if (part == "fit-trims") fit_trims();
+else if (part == "fit-trims-ctrl") fit_trims(-0.5);
+else if (part == "cutaway") assembly(cut = true);
+else if (part == "kit") kit();
+else if (part == "assembly") assembly();
+else assert(false, str("unknown part: ", part));

@@ -1,0 +1,4 @@
+# Hold every part to a 250 x 210 x 220 mm build volume (printcheck's default,
+# stated so a parameter change cannot quietly outgrow it): the base is
+# 210 mm long and lies along X, the tube prints 198 mm tall.
+--build-volume 250x210x220

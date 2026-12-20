@@ -1,0 +1,23 @@
+# Production parts for the multi-object 3MF plate deliverable,
+# build/saber-tape-dispenser-plate.3mf (scripts/plate.sh, gate.sh --check).
+#
+# The parts print SEPARATELY, in three filament colours, and assemble by
+# hand. A single STL of the assembly imports into a slicer as one fused body
+# and prints welded, so the plate (twelve distinct objects) is the
+# deliverable and the assembled render stays a preview. The 3MF stacks the
+# objects at the origin: arrange them per colour in the slicer (silver: core,
+# blade, silver-trim; black: grip, clamp, shroud, liner, spool, black-trim;
+# grey: base, cover, base-pins). The coupon and the fit proofs are not plate
+# parts.
+core
+grip
+clamp
+shroud
+liner
+blade
+base
+cover
+spool
+silver-trim
+black-trim
+base-pins

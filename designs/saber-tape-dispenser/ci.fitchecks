@@ -1,0 +1,49 @@
+# Boolean fit checks: rendered by gate.sh, never printed or sliced.
+# Each `empty` proof is real clearance, not a surface kiss, and every proof
+# has a control that must interfere, or the proof proves nothing. Each pair
+# is intersected on its own, so a seam between two other parts can never
+# count.
+#
+# fit-sleeves: grip, clamp and shroud on the tube as assembled (the shroud
+#   0.05 mm off the shoulder it seats on). Zero facets = sleeve_clear of air
+#   round the tube and the fin rails clear of the neck's comb.
+# fit-sleeves-ctrl: the tube grown 1.2 % on diameter, past the clearance.
+fit-sleeves        empty
+fit-sleeves-ctrl   interferes
+# fit-liner: the liner in the well against the tube, the clamp and the
+#   shroud. Zero facets = it clears the slot, the clamp's notch, the shroud
+#   collar it tucks under, and the slot's rear end.
+# fit-liner-ctrl: the liner pushed 0.8 mm aft, into the slot's end.
+# fit-liner-fwd-ctrl: pushed 0.8 mm forward, into the shroud's collar: the
+#   aft control never reaches the shroud, so this one keeps that term honest.
+fit-liner          empty
+fit-liner-ctrl     interferes
+fit-liner-fwd-ctrl interferes
+# fit-roll: the largest roll (roll_od_max) seated and at its drop-in
+#   position, against the tube, clamp, shroud and liner.
+# fit-roll-ctrl: a roll 6 mm larger, which must hit the bore.
+fit-roll           empty
+fit-roll-ctrl      interferes
+# fit-spool: the spool's stubs in the liner's hooked seats.
+# fit-spool-ctrl: the spool lifted 0.6 mm, into the seat's roof.
+fit-spool          empty
+fit-spool-ctrl     interferes
+# fit-blade: the blade in its channel in the cutter tower.
+# fit-blade-ctrl: the blade lifted 0.5 mm, into the rear bar and grooves.
+fit-blade          empty
+fit-blade-ctrl     interferes
+# fit-base: the feet's tenons in the base sockets, the base pins through
+#   the tenons (hilt 0.05 mm above the shoulders it rests on), and the pins'
+#   heads under the base's top skin (each 0.05 mm off its socket box).
+# fit-base-ctrl: the hilt slid 1.2 mm along its axis, into the socket walls,
+#   and the pins lifted 0.5 mm, into the skin.
+fit-base           empty
+fit-base-ctrl      interferes
+# fit-trims: every trim against what it sits on or passes through: the
+#   lever on the tube and the shroud; the stud, both rivets and the button
+#   against the lever, tube and shroud; the bolt and dowel on the clamp and
+#   each other; the bubbles strip in its groove; the emitter disc in the cup.
+#   Each is 0.05 mm off the face it seats on.
+# fit-trims-ctrl: every trim pushed 0.5 mm in, onto its seat.
+fit-trims          empty
+fit-trims-ctrl     interferes
