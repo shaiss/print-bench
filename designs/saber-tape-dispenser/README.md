@@ -35,7 +35,7 @@ Grey:
 Plus `saber-tape-dispenser-coupon`, the print-this-first fit coupon (68 minutes, 11 g).
 
 **You will also need:**
-- a roll of 3/4 in tape on a 1 in core, up to 55 mm across. Labels give the length, not the size across, so measure across the roll if you can. By calculation, a 1000 in desk roll is about 53 mm and fits. A 36 yd (1296 in) roll is 53 to 58 mm, depending on how thick the tape is: over 55, print with `roll_od_max` 58. Masking tape and the long 72 yd (2592 in) rolls usually come on a 3 in core, which this dispenser can't take at any setting: the hub can't grip a core that size;
+- a roll of 3/4 in tape on a 1 in core, up to 55 mm across: clear or invisible office tape, which is about 2 to 2.4 mil (0.05 to 0.06 mm) thick. Labels give the length, not the size across, so measure across the roll if you can. By calculation, a 1000 in desk roll is 50 to 55 mm and fits. A 36 yd (1296 in) roll is 54 to 60 mm, depending on how thick the tape and its core are: over 55, print with `roll_od_max` 58. A 36 yd roll of the thickest office tape can still come out over 58 and may not fit even at `roll_od_max` 58. Masking tape won't fit: at about 5 to 7 mil (0.13 to 0.17 mm) thick, even 1000 in of it is 70 mm or more across. It and the long 72 yd (2592 in) rolls also usually come on a 3 in core, which the hub can't grip;
 - ballast for the base: about 0.7 kg of steel shot, or coins or washers (these fill the bays at less weight), in small bags so it can't rattle. Without it the dispenser slides when you pull;
 - four stick-on rubber bumper feet, 10 mm (3/8 in) across. The cover's recesses are 10.5 mm, so 1/2 in feet won't sit in them.
 
@@ -54,7 +54,7 @@ Assembled it is 223 × 88.9 × 84.6 mm: the hilt overhangs the base at both ends
 - **Perimeters:** 3. The tube's wall is 2.4 mm, so it prints as all perimeter
 - **Infill:** 15–20 %
 - **Supports:** none, on every part. Every part was sliced with automatic supports switched on as a check, and none asked for any
-- **Brim:** on the small sets (`spool`, `silver-trim`, `black-trim`, `base-pins`) and on the coupon. Their parts have small footprints, and PrusaSlicer warns about bed adhesion without one
+- **Brim:** on the small sets (`spool`, `silver-trim`, `black-trim`, `base-pins`) and on the coupon: their parts have small footprints, and PrusaSlicer warns about bed adhesion without one. Also on the grip, though PrusaSlicer doesn't ask for one: it stands 88.6 mm tall on a collar ring 3 mm wide. The tube needs none, but it stands 198 mm tall on its pommel's end face, 52 mm across: start it on a clean bed with a good first layer, and don't knock the printer while it prints. Whichever parts you brim, keep PrusaSlicer's default brim type, Outer brim only, which stays outside the part's edge. Outer and inner brim also lays brim in the rings and dimples on the pommel's end face and inside the grip's bore
 - **Orientation:** as exported:
   - the tube stands on its pommel, 198 mm tall;
   - the grip, clamp and shroud stand on end;
@@ -106,7 +106,7 @@ Measure the core of your tape roll as well: `core_id` assumes 25.4 mm (1 in).
 
 | Parameter | Default | What it does |
 |---|---|---|
-| `roll_od_max` | 55 mm | largest roll the well takes. 40 to 58 are gated clean; 59 and up the render stops (the well would reach too far into the clamp). A 3/4 in × 1000 in roll is about 53 mm. A smaller roll sits lower, and the spool's drop channel moves back to stay open |
+| `roll_od_max` | 55 mm | largest roll the well takes. 40 to 58 are gated clean; 59 and up the render stops (the well would reach too far into the clamp). A 3/4 in × 1000 in roll of office tape is 50 to 55 mm. A smaller roll sits lower, and the spool's drop channel moves back to stay open |
 | `tape_w` | 19.05 mm | tape width. 12.7 (1/2 in) to 19.1. A roll can sit up to 1 mm off centre, and wider tape could then rub the cutter's cheeks, so the render stops |
 | `core_id` | 25.4 mm | bore of the roll's cardboard core. The hub's arms grip 0.4 mm past it. 20.4 up to `roll_od_max` − 8 (47 with the default 55 mm roll). Smaller, and the arms are too short to grip; past either end the render stops and names the value it needs |
 | `label_d` | 44.4 mm | tube diameter. Every radius round it follows with the same walls; the lengths don't. 41 to 45.4 are gated clean at the default `axis_h`. Above that, raise `axis_h` to the value the render names (46 → 29.8, 47 → 30.3, 47.8 → 30.7); those are gated clean too. 47.8 is what the photos measured. Under 41 the render stops |
