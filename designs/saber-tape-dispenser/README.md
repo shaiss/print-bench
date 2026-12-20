@@ -54,7 +54,8 @@ Assembled it is 223 × 88.9 × 84.6 mm: the hilt overhangs the base at both ends
 - **Perimeters:** 3. The tube's wall is 2.4 mm, so it prints as all perimeter
 - **Infill:** 15–20 %
 - **Supports:** none, on every part. Every part was sliced with automatic supports switched on as a check, and none asked for any
-- **Brim:** on the small sets (`spool`, `silver-trim`, `black-trim`, `base-pins`) and on the coupon: their parts have small footprints, and PrusaSlicer warns about bed adhesion without one. Also on the grip, though PrusaSlicer doesn't ask for one: it stands 88.6 mm tall on a collar ring 3 mm wide. The tube needs none, but it stands 198 mm tall on its pommel's end face, 52 mm across: start it on a clean bed with a good first layer, and don't knock the printer while it prints. Whichever parts you brim, keep PrusaSlicer's default brim type, Outer brim only, which stays outside the part's edge. Outer and inner brim also lays brim in the rings and dimples on the pommel's end face and inside the grip's bore
+- **Brim:** on the small sets (`spool`, `silver-trim`, `black-trim`, `base-pins`) and on the coupon: their parts have small footprints, and PrusaSlicer warns about bed adhesion without one. Also on the grip, though PrusaSlicer doesn't ask for one: it stands 88.6 mm tall on a collar ring 3 mm wide. The tube doesn't need one, and PrusaSlicer doesn't ask, but it prints for almost six hours standing 198 mm tall on its pommel's end face, 52 mm across, so a brim there is optional insurance. Either way, start it on a clean bed with a good first layer, stay nearby while it prints, and don't knock the printer. Whichever parts you brim, keep PrusaSlicer's default brim type, Outer brim only, which stays outside the part's edge: on the tube it lands about 12 mm clear of the rings and dimples on the pommel's end face. Outer and inner brim also lays brim in those rings and dimples and inside the grip's bore
+- **Drafts:** print the long flat parts (the base, 210 mm long, and the cover) out of drafts, with the enclosure closed if your printer has one. A long flat part that cools unevenly lifts at its corners
 - **Orientation:** as exported:
   - the tube stands on its pommel, 198 mm tall;
   - the grip, clamp and shroud stand on end;
@@ -79,7 +80,7 @@ Nothing here has been printed yet. Every part passes the repo's printability gat
 
 Four fits depend on your printer, and the coupon tests all four. The rings carry the tube's radius and the sleeves' bore; the socket, the rivet hole and the block's side hole are the production parts' own.
 
-1. Print `saber-tape-dispenser-coupon.scad`. You get a 12 mm ring of the tube, a sleeve ring, a hub-pin socket and a hub pin, a tab with a rivet hole and a rivet, and a standing block with a hole through its side and a pin for it.
+1. Print `saber-tape-dispenser-coupon.scad`. You get a 12 mm ring of the tube, a sleeve ring, a hub-pin socket and a hub pin, a tab with a rivet hole and a rivet, and a standing block with a hole through its side and a pin for it. Pop the pieces off over a tray: the hub pin, the rivet and the block's pin are small, and one will try to roll away.
 2. Stand both rings on their bed faces and drop the sleeve ring over the top of the tube ring. It should go on by hand and not rattle.
    - Won't go on, or binds: raise `sleeve_clear` by 0.05 and reprint.
    - Rattles: lower it by 0.05.
@@ -154,7 +155,7 @@ All parameters are at the top of `saber-tape-dispenser.scad`, grouped in Customi
 
 ![Inside the base, as it prints: the three ballast bays, the ribs and the two socket boxes](previews/base-inside.png)
 
-**Set it down** with the lever plate to the wall, so the label panel and the control box (the show face) face you. There is no mirrored build. With the show face toward you the cutter is at the right-hand end, which suits a right-handed pull; left-handed, you pull across the show face, or turn the lever side toward you.
+**Set it down** with the lever plate to the wall, so the label panel and the control box (the show face) face you. There is no mirrored build. With the show face toward you the cutter is at the right-hand end, which suits a right-handed pull; left-handed, you pull across the show face, or turn the lever side toward you, though the show face then turns away from you.
 
 **Load a roll.** Push the spool into the roll's core, either end first: the arms are chamfered at both ends, and the hub's spiral arms grip the core. Centre the roll on the hub. Hold the roll so the tape comes off the **top**, heading toward the cutter, sticky side down. Lower the spool's stubs into the two channels at the back of the liner's seats, then roll it forward until it stops. Lead the tape forward over the cutter's land and down over the teeth.
 
@@ -166,7 +167,7 @@ All parameters are at the top of `saber-tape-dispenser.scad`, grouped in Customi
 
 **What it will not do.**
 - No light or sound: the original's electronics are not reproduced, and the emitter disc is a plain cap.
-- The cutter is printed plastic. Whether its teeth tear your tape as cleanly as a steel blade has not been tested. It has eleven teeth across 19.8 mm, so a roll pushed to one end of the hub runs up to 0.6 mm of tape past the last tooth. Step 7 of Print this first has you tear your own tape over it before you print the long parts. Printed teeth also dull long before anything else wears: when tearing gets ragged, reprint the blade alone (1 g, 6 minutes).
+- The cutter is printed plastic. Whether its teeth tear your tape as cleanly as a steel blade has not been tested. It has eleven teeth across 19.8 mm, so a roll pushed to one end of the hub runs up to 0.6 mm of tape past the last tooth. Step 7 of Print this first has you tear your own tape over it before you print the long parts. Printed teeth also dull long before anything else wears, and a ragged tear can mean dull teeth or tape glue built up on the land and the teeth over weeks. When tearing gets ragged, wipe the land and the teeth with isopropyl alcohol first; if it still tears ragged, reprint the blade alone (1 g, 6 minutes).
 - The hub grips the roll's core by keeping its arms bent, and PLA creeps under a constant load. After months with a roll on it the grip may relax and the roll turn loose. The spool set is a 6 g reprint; raise `hub_grip` to 0.5 for it if the grip was marginal from the start.
 - It takes tape up to 19 mm wide, on a 1 in core, on rolls up to 55 mm across (58 mm if you print with `roll_od_max` 58).
 - A full roll stands higher out of the hilt than on the original, because the tube is narrower than the roll, and it sits further forward, almost against the cutter tower.
