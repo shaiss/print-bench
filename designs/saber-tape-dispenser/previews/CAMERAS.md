@@ -43,5 +43,11 @@ review rounds must align).
   tube standing on its pommel; the black grip, clamp and shroud standing on
   end; the liner, spool and black trim set; and the silver blade and trim
   set.
-- **coupon** — the print-this-first coupon: a 12 mm ring of the tube, a
-  sleeve ring at `sleeve_clear`, and the hub-pin socket block with its pin.
+- **coupon** — the print-this-first coupon from nearly overhead, every
+  piece clear of the others: the 12 mm ring of the tube (front left) and the
+  sleeve ring at `sleeve_clear` (front right), so the sleeve ring's wall reads
+  on its own; behind them the rivet tab and rivet, the hub-pin socket block,
+  the hub pin, and the standing block with the stud's side hole facing the
+  camera, with its gauge pin. Size cue: the tube ring is 44.4 mm across at the default
+  `label_d`, and the whole coupon spans about 107 × 81 mm. Reframed in place
+  in review round 1 (NOTES.md, Preview history); frozen from there.

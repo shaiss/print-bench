@@ -13,7 +13,7 @@ A desk tape dispenser that is also a desk object: a sci-fi sword hilt lying on a
 | N3 | No glue, no screws: printed pins, a dowel, a dovetail and snaps | 0 hardware beyond the ballast (needed for one-handed use) and stick-on feet | design choice (NOTES, D2) | a field test shows a joint that will not hold |
 | N4 | Takes the rolls people buy: 3/4 in tape on a 1 in core, up to 55 mm across | `tape_w` 19.05, `core_id` 25.4, `roll_od_max` 55; asserts guard each | retail roll sizes | never smaller; larger only by lengthening the label section |
 | N5 | Fits a 250 × 210 × 220 printer | tube 198 mm tall, base 210 mm long; asserted, and `printcheck.args` holds it | design choice (NOTES, D10) | the owner names a smaller printer |
-| N6 | The tuned fits have a print-this-first coupon | `sleeve_clear` 0.15, `hub_pin_fit` 0, `trim_fit` 0.1; coupon 53 min, 10 g | repo convention | never |
+| N6 | The tuned fits have a print-this-first coupon | `sleeve_clear` 0.15, `hub_pin_fit` 0, `trim_fit` 0.1, `side_fit` 0.1; coupon 68 min, 11 g | repo convention | never |
 | N7 | The deliverable is the multi-object plate, never the assembled render | 12 objects in `build/saber-tape-dispenser-plate.3mf` | the multi-part-fuse field test | never |
 | N8 | The page claims only what was measured: the printed blade is untested, the roll stands higher and further forward than the original's, it is taller than the published height, and there are no electronics | stated in Print settings and Assembly & use | NOTES, D6, D9 and D11 | a field test supports a stronger claim |
 
@@ -26,10 +26,10 @@ A desk tape dispenser that is also a desk object: a sci-fi sword hilt lying on a
 ## v1 — definition of done
 
 - [x] `gate.sh --slice saber-tape-dispenser` green on the nightly Manifold backend CI uses: twelve parts and the coupon 100/100 and sliced
-- [x] Seven fit proofs empty, each with a control that interferes (eight controls)
+- [x] Eight fit proofs empty, each with a control that interferes (ten controls)
 - [x] `build/saber-tape-dispenser-plate.3mf` builds as 12 distinct objects
 - [x] Every part sliced again with automatic supports on, and none asks for any
-- [x] The tuned knobs tried off-default (tube 41–45.4 mm, and to 47.8 with `axis_h` raised; tape 12.7–19.1 mm; rolls 45–58 mm; rim cut 19–20.5 mm) and guarded past their ranges
+- [x] The tuned knobs tried off-default (tube 41–45.4 mm, and to 47.8 with `axis_h` raised; tape 12.7–19.1 mm; rolls 40–58 mm; rim cut 19–20.5 mm) and guarded past their ranges
 - [x] "Print this first" procedure in NOTES and on the page
 - [x] Frozen previews committed and `readme-gate.sh` green
 - [x] An independent review of the built geometry (printability, use, fidelity, code), each finding re-measured by a second agent, with every surviving should-fix item closed (NOTES, Bugs caught)

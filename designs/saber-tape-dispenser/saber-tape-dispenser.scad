@@ -18,7 +18,7 @@
 // print-this-first coupon, or a boolean fit proof (ci.fitchecks, never
 // printed). Sets: spool = hub + hub pin, silver-trim = bolt + its dowel +
 // bubbles + stud + 2 rivets, black-trim = lever + button + emitter disc, base-pins = 2 pins.
-part = "assembly"; // [assembly, cutaway, kit, core, grip, clamp, shroud, liner, blade, base, cover, spool, silver-trim, black-trim, base-pins, hub, hub-pin, bolt, dowel, bubbles, stud, rivet, lever, button, emitter, base-pin, coupon, fit-sleeves, fit-sleeves-ctrl, fit-liner, fit-liner-ctrl, fit-liner-fwd-ctrl, fit-roll, fit-roll-ctrl, fit-spool, fit-spool-ctrl, fit-blade, fit-blade-ctrl, fit-base, fit-base-ctrl, fit-trims, fit-trims-ctrl]
+part = "assembly"; // [assembly, cutaway, kit, core, grip, clamp, shroud, liner, blade, base, cover, spool, silver-trim, black-trim, base-pins, hub, hub-pin, bolt, dowel, bubbles, stud, rivet, lever, button, emitter, base-pin, coupon, fit-sleeves, fit-sleeves-ctrl, fit-liner, fit-liner-ctrl, fit-liner-fwd-ctrl, fit-roll, fit-roll-ctrl, fit-spool, fit-spool-ctrl, fit-spool-drop, fit-spool-drop-ctrl, fit-blade, fit-blade-ctrl, fit-base, fit-base-ctrl, fit-base-cover-ctrl, fit-trims, fit-trims-ctrl]
 
 /* [Tape roll] */
 // Tape width (mm). 19.05 = 3/4 in.
@@ -84,6 +84,10 @@ stub_clear = 0.4;
 hub_pin_fit = 0;
 // Trim sockets over their pegs and grooves (mm).
 trim_fit = 0.1;
+// The stud and the front rivet in their holes through the shroud's side, on
+// diameter (mm). Those holes print lying on their side, which prints a
+// little differently from a hole standing up: tune on the coupon's block.
+side_fit = 0.1;
 // Foot tenons in their base sockets, each side (mm).
 foot_clear = 0.3;
 // Base pins in the base's holes, on diameter (mm). The tenon holes take
@@ -137,7 +141,7 @@ disc_t = 2.0;
 roll_side = 1.0;       // roll to liner wall, each side
 roll_end_gap = 1.5;    // full roll to liner end wall
 roll_floor_gap = 0.8;  // full roll's lower corners to the bore
-liner_wall = 1.6; liner_tuck = 2; hook = 7; tongue_l = 8; ear_l = 3; ear_rise = 1.3;
+liner_wall = 1.6; liner_tuck = 2; hook_min = 7; tongue_l = 8; ear_l = 3; ear_rise = 1.3;
 stub_d = 6;
 hub_grip = 0.4; hub_arms = 6; hub_arm_t = 1.2; hub_sweep = 75; hub_lead = 1.2;
 hub_barrel_r = 7.2; hub_socket_l = 8;
@@ -186,14 +190,19 @@ ear_top = sqrt(pow(r_t + ear_rise, 2) - pow(liner_w / 2, 2));
 axle_y = roll_od_max / 2 - sqrt(pow(r_b - roll_floor_gap, 2) - pow(liner_in_w / 2, 2));
 z_lin1 = z_s - liner_clear;                                    // liner front wall, outer face
 z_seat = z_lin1 - liner_wall - roll_end_gap - roll_od_max / 2; // spool axle, seated
+liner_h = y_rim - y_lbot;                                      // liner rim above its underside
+seat_sw = stub_d + stub_clear;                                 // seat channel width
+seat_roof = axle_y - y_lbot - (seat_sw / 2) * tan(50) + (seat_sw / 2) / cos(50); // roof meets the seat's front wall
+// How far the stubs roll forward from the drop channel to the seat. The seat's
+// 50 degree roof leans back over the channel, further the lower the axle sits
+// (a smaller roll, narrower tape or a fatter tube), so the channel is moved
+// back far enough that it is still a full seat_sw wide at the rim, plus 0.3.
+hook = max(hook_min, (liner_h - seat_roof) / tan(50) + 0.3);
 z_lin_in0 = z_seat - hook - roll_od_max / 2 - roll_end_gap;    // liner rear wall, inner face
 z_lin0 = z_lin_in0 - liner_wall - liner_tuck;                  // liner rear face, under the clamp ring
 z_notch0 = z_lin_in0 - 0.3;                                    // rear end of the clamp's notch
 z_well0 = z_lin0 - 0.3;                                        // rear end of the slot in the tube
 hub_l = liner_in_w - 0.6;
-liner_h = y_rim - y_lbot;                                      // liner rim above its underside
-seat_sw = stub_d + stub_clear;                                 // seat channel width
-seat_roof = axle_y - y_lbot - (seat_sw / 2) * tan(50) + (seat_sw / 2) / cos(50); // roof meets the seat's front wall
 stub_l = liner_wall + (liner_in_w - hub_l) / 2;
 tape_float = (liner_in_w - tape_w) / 2;                        // how far off centre the roll can sit
 n_teeth = floor((land_w - 0.4) / tooth_pitch);
@@ -222,37 +231,89 @@ rim_slant = atan(rim_cut / (2 * r_cup));   // the rim plane's tilt, pivoting on 
 // minimum can fall inside the tape, not at an edge, and the roll can sit
 // tape_float off centre either way, so it is sampled across that whole span.
 z_teeth = z_s + tower_l + teeth_out;
-function tear_deg(x) = atan2(teeth_y - sqrt(pow(r_cup, 2) - pow(x, 2)),
-                             z_tip - (r_cup - x) * tan(rim_slant) - z_teeth);
+function tear_at(x, rc) = atan2(teeth_y - sqrt(pow(r_cup, 2) - pow(x, 2)),
+                               z_tip - (r_cup - x) * rc / (2 * r_cup) - z_teeth);
+function tear_deg(x) = tear_at(x, rim_cut);
 tear_span = tape_w / 2 + tape_float;
 tear_min = min([for (i = [0 : 400]) tear_deg(-tear_span + i * tear_span / 200)]);
+// the deepest rim_cut that still clears the shroud's flare, and its tear
+// stroke, for a hilt whose tip is at zt; a shorter shroud always tears steeper
+shroud_min = col_l + (r_cup - r_col) / tan(flare_deg) + 3;   // shortest shroud with room for a rim cut
+function rc_max_at(zt) = zt - z_s - shroud_min;
+function best_at(zt) = min([for (i = [0 : 400]) let (x = -tear_span + i * tear_span / 200)
+    atan2(teeth_y - sqrt(pow(r_cup, 2) - pow(x, 2)), zt - (r_cup - x) * rc_max_at(zt) / (2 * r_cup) - z_teeth)]);
+rim_cut_max = rc_max_at(z_tip);
+tear_best = best_at(z_tip);
+// only searched when the shroud is too long: the longest shroud_l that works
+shroud_fits = tear_best >= 45 || shroud_l <= shroud_min ? [shroud_l]
+    : [for (k = [1 : ceil((shroud_l - shroud_min) * 10)]) let (sl = floor(shroud_l * 10) / 10 - 0.1 * k)
+          if (sl >= shroud_min && best_at(z_s + sl) >= 45) sl];
+// and when the rim is cut too shallow, the shallowest cut that works
+function tear_min_at(rc) = min([for (i = [0 : 400]) tear_at(-tear_span + i * tear_span / 200, rc)]);
+function first_rc(rc) = rc > rim_cut_max + 1e-6 ? undef : tear_min_at(rc) >= 45 ? rc : first_rc(rc + 0.01);
 
 echo(str("hilt ", z_tip, " long, tube ", z_core1, " tall in print; axle ", axle_y,
          " above the axis; full roll top ", axle_y + roll_od_max / 2, "; overall height ",
          axis_z + land_y(z_s) + cheek_h, "; tear stroke ", tear_min, " deg"));
 
-assert(z_core1 <= 198, str("the tube prints ", z_core1, " mm tall; keep it under 198 (the slicer's 200 mm limit)"));
-assert(z_well0 >= z_clamp0 + 12, str("the roll well reaches ", z_label0 - z_notch0,
-       " mm into the clamp and leaves too little ring behind it: lower roll_od_max or lengthen label_l"));
-assert(r_fin <= axis_h - 0.5 && r_knurl <= axis_h - 1 && r_cup <= axis_h - 1,
+// remedies the messages name, rounded the safe way to 0.01 mm
+function r_up(x) = ceil(x * 100 - 1e-6) / 100;
+function r_dn(x) = floor(x * 100 + 1e-6) / 100;
+function r_grid(x) = ceil(x * 2 - 1e-6) / 2;          // up, onto the 0.5 mm station grid
+// B. the clamp and the shroud print translated down by these stations; off a
+// 0.5 mm grid the bed plane lands a hair off z = 0 and the part exports open
+function on_grid(z) = abs(z * 2 - round(z * 2)) < 1e-6;
+assert(on_grid(z_clamp0) && on_grid(z_s), str("keep pommel_l, grip_l, collar_l, clamp_l and label_l to ",
+       "multiples of 0.5 mm: the clamp and the shroud print from those stations"));
+assert(wall >= 2.0, "wall under 2.0 mm thins the vent recesses' floors and the spigot under 0.8 mm");
+assert((neck_l - fin_gap) / (neck_grooves + 1) >= 2 * neck_groove + 0.1,
+       str("the neck's grooves overlap: neck_l at least ", fin_gap + (neck_grooves + 1) * (2 * neck_groove + 0.1)));
+assert(clamp_l >= box_l + 0.2, str("the control box (", box_l, " mm) runs past the clamp band into the tube: clamp_l at least ",
+       r_grid(box_l + 0.2)));
+assert(z_core1 <= 198, str("the tube prints ", z_core1, " mm tall; keep it under 198 (the slicer's 200 mm limit): shorten grip_l, ",
+       "or the other sections, by ", r_grid(z_core1 - 198)));
+assert(z_well0 >= z_clamp0 + 12, str("the roll well leaves only ", z_well0 - z_clamp0,
+       " mm of clamp ring behind it (12 needed): lower roll_od_max, or lengthen label_l and shorten grip_l as much"));
+// compared with a hair of slack: the value the message names must pass
+assert(r_fin <= axis_h - 0.5 + 1e-6 && r_knurl <= axis_h - 1 + 1e-6 && r_cup <= axis_h - 1 + 1e-6,
        str("a fin, the knurled ring or the emitter cup reaches the base: raise axis_h to ",
-           max(r_fin + 0.5, r_knurl + 1, r_cup + 1)));
+           r_up(max(r_fin + 0.5, r_knurl + 1, r_cup + 1))));
 assert(teeth_y >= r_cup + 2, "the blade sits too low over the emitter cup");
 assert(base_l <= 248 && base_w <= 208, "the base no longer fits a 250 x 210 bed");
+// the long panel lines either side of the sockets leave a 0.8 mm land, the
+// feature floor, between their grooves and the sockets' chamfered mouths, on
+// the top face (the face on the bed in print): there the groove is groove_w
+// wide and the mouth chamfer 0.6 mm
+let (sy = max([for (f = feet()) f[2]]) / 2 + foot_clear + 0.6, land = groove_w / 2 + 0.8,
+     w_min = max(2 * (32 + land - (hilt_y - sy)), 2 * (18 + land + hilt_y + sy)))
+    assert(base_w >= w_min - 1e-6, str("the base's panel lines come within 0.8 mm of the feet's sockets: base_w at least ", r_up(w_min)));
 assert(base_h - tenon_d >= cover_t + 0.5, str("the feet's tenons reach the cover: raise base_h to ",
        tenon_d + cover_t + 0.5));
+assert(pin_clear <= 0.8, "pin_clear over 0.8 mm: the base pins' heads would sit on under 0.1 mm a side of their holes' rim");
 assert(base_x0 + 5 < z_clamp0 && z_s + 14 < base_x0 + base_l - 5, "a foot falls off the end of the base");
 assert(axle_y - roll_od_max / 2 > -r_b, "the roll does not fit the bore");
 assert(roll_od_max >= core_id + 8, "roll_od_max is smaller than the core");
+assert(core_id / 2 - hub_barrel_r >= 3 - 1e-6, str("a core under ", 2 * (hub_barrel_r + 3),
+       " mm leaves the hub's spring arms too short to grip"));
+assert(hub_l >= hub_socket_l + 1, str("tape narrower than ", tape_w + hub_socket_l + 1 - hub_l,
+       " mm makes the hub shorter than its pin's socket"));
 assert(tape_w + 2 * tape_float + 0.25 <= land_w, str("tape wider than ", land_w - 0.25 - 2 * tape_float,
        " mm can rub the cutter's cheeks"));
 assert(tape_w <= n_teeth * tooth_pitch, str("tape wider than ", n_teeth * tooth_pitch,
        " mm runs past the blade's teeth"));
+assert(rim_cut_max >= 0, str("shroud_l under ", r_up(shroud_min), " leaves the emitter rim no room for its cut"));
+assert(tear_best >= 45, str("no rim_cut gives a 45 degree tear and still clears the shroud's flare (the best is ",
+       tear_best, " at ", r_dn(rim_cut_max), "): the rim sits too far forward of the teeth, so shorten shroud_l",
+       len(shroud_fits) > 0 ? str(" to ", max(shroud_fits)) : ""));
 assert(tear_min >= 45, str("the tape can only be torn ", tear_min,
-       " degrees down before it lays on the emitter rim: raise rim_cut"));
-assert(z_tip - rim_cut >= z_s + col_l + (r_cup - r_col) / tan(flare_deg) + 3,
-       "the rim's front lip cuts into the shroud's flare: lower rim_cut");
-assert(z_r2 + rivet_head_d / 2 + 0.2 <= z_lev0 + lever_l, "the front rivet falls off the lever");
+       " degrees down before it lays on the emitter rim: raise rim_cut to ",
+       tear_min >= 45 ? rim_cut : r_up(first_rc(ceil(rim_cut * 100) / 100)), " (up to ", r_dn(rim_cut_max), ")"));
+assert(rim_cut <= rim_cut_max + 1e-6, str("the rim's front lip cuts into the shroud's flare: lower rim_cut to ",
+       r_dn(rim_cut_max)));
+// the button hangs off the label section and the stud off the shroud, so a
+// short label section walks one into the other
+assert(z_pin - stud_head_d / 2 - (z_btn + btn_ring_d / 2) >= 0.5, str("the lever's button reaches the stud's head: label_l at least ",
+       r_grid(label_l - (z_pin - stud_head_d / 2 - (z_btn + btn_ring_d / 2)) + 0.5)));
 assert(liner_h - seat_roof >= 1.5, str("the spool rides ", liner_h - seat_roof,
        " mm under the liner's rim, too high for its seats to hold it: raise label_d or lower roll_od_max"));
 
@@ -498,8 +559,8 @@ module shroud() {
         }
         blade_mouth_relief();
         // stud through pad and collar; blind rivet hole in the pad
-        x_hole(stud_d + 0.2, r_sp - 1, x_lev + 1, z_pin);
-        x_hole(rivet_d + 0.2, x_lev_out - rivet_l - 0.3, x_lev + 1, z_r2);
+        x_hole(stud_d + side_fit, r_sp - 1, x_lev + 1, z_pin);
+        x_hole(rivet_d + side_fit, x_lev_out - rivet_l - 0.3, x_lev + 1, z_r2);
         foot_hole(feet()[1]);
     }
     // disc snap ridge inside the cup, 45 degree flanks
@@ -659,7 +720,9 @@ z_bub0 = z_clamp0 + 1.5 + 0.2;
 module bubbles_use() multmatrix([[0, 0, -1, -box_front + bub_t], [0, 1, 0, 0], [1, 0, 0, z_bub0], [0, 0, 0, 1]]) bubbles();
 
 // Stud: the silver post on the shroud's back. Its shank is the pin that
-// holds the shroud on the tube and the lever on the shroud. Prints head-down.
+// holds the shroud on the tube, its head bears on the lever and holds the
+// lever's front end down, and nothing covers the head: it stays in by its
+// side_fit friction fit through the shroud's collar and pad. Prints head-down.
 stud_shank = x_lev_out - (r_b + 0.1);
 module stud() difference() {
     union() {
@@ -675,7 +738,8 @@ module stud() difference() {
 }
 module stud_use() translate([x_lev_out + stud_head_h, 0, z_pin]) rotate([0, -90, 0]) stud();
 
-// Rivet: decorative, pressed through the lever. Prints head-down.
+// Rivet: pressed through the lever. The front one goes on into the shroud's
+// pad, a second hold on the lever beside the stud's head. Prints head-down.
 module rivet() difference() {
     union() {
         cylinder(d1 = rivet_head_d - 0.8, d2 = rivet_head_d, h = 0.4 + eps);
@@ -790,7 +854,8 @@ module base() {
         // panel lines, V grooves on the bed in print
         for (pp = panel_paths()) v_path(pp, groove_w, base_h);
         // cover snap groove along both long walls
-        for (s = [-1, 1]) translate([base_l / 2, s * (base_w / 2 - skin), cover_t / 2]) rotate([0, 90, 0])
+        // (0.05 into the wall, so no vertex of it lands on the wall's inner face)
+        for (s = [-1, 1]) translate([base_l / 2, s * (base_w / 2 - skin + 0.05), cover_t / 2]) rotate([0, 90, 0])
             linear_extrude(base_l - 24, center = true) polygon([[-0.5, 0], [0, -s * 0.5], [0.5, 0], [0, s * 0.5]]);
         // pry slot for the cover at the emitter end
         translate([base_l - skin - 1, -7, -1]) cube([skin + 2, 14, cover_t + 1]);
@@ -905,12 +970,13 @@ module kit() {
 }
 
 // ---- print this first ------------------------------------------------------------
-// The three fits a printer decides: a sleeve on the tube, the hub pin in its
-// socket, and a trim pin in its hole. The tube ring has the tube's radius,
+// The four fits a printer decides: a sleeve on the tube, the hub pin in its
+// socket, a trim pin in its hole, and the stud in the shroud's side hole,
+// which prints lying on its side. The tube ring has the tube's radius,
 // relieved on its outside at the bed (the production tube never meets the
 // bed there), and the sleeve ring the sleeves' bore with their relief: it
-// stands in for the grip's collar and the clamp. The socket and the trim
-// hole are the production modules' own.
+// stands in for the grip's collar and the clamp. The socket, the trim hole
+// and the side hole are the production modules' own.
 module coupon() {
     difference() {
         cylinder(r = r_t, h = 12);
@@ -933,6 +999,16 @@ module coupon() {
         trim_hole(rivet_d, lever_t + 1);
     }
     translate([-26, r_t + 30, 0]) rivet();
+    // a block standing as the shroud prints, with the stud's side hole
+    // through the 6.6 mm the stud grips in the shroud, and a stud-size gauge pin
+    translate([40, r_t + 14, 0]) difference() {
+        translate([-6, -3.3, 0]) cube([12, 6.6, 13]);
+        translate([0, 0, 6.5]) td_hole(stud_d + side_fit, 6.6 + 2);
+    }
+    translate([56, r_t + 14, 0]) hull() {
+        cylinder(d = stud_d - 1, h = 10);
+        translate([0, 0, 0.5]) cylinder(d = stud_d, h = 9);
+    }
 }
 
 // ---- fit proofs (ci.fitchecks): each pair intersected on its own -----------------
@@ -949,17 +1025,34 @@ module fit_roll(od = roll_od_max) for (s = [0 : 3], z = [z_seat, z_seat - hook])
     if (s == 0) core(); else if (s == 1) clamp(); else if (s == 2) shroud(); else liner_use();
 }
 module fit_spool(dy = 0) intersection() { liner_use(); spool_use(dy = dy); }
+// The spool's way in: each stub lowered down its channel from above the rim,
+// then rolled forward onto the seat. Only the stubs ride in the liner's walls
+// (the roll clears the tub at both stations: fit-roll). back = 0 drops it
+// straight onto the seat, into the roof: the control.
+module stub_use(e, z, dy) translate([0, axle_y + dy, z]) rotate([0, 90, 0])
+    translate([0, 0, e * (hub_l + stub_l) / 2]) cylinder(d = stub_d, h = stub_l, center = true);
+module fit_spool_drop(back = hook) let (lift = y_rim - axle_y + stub_d / 2 + 1)
+    for (e = [-1, 1]) intersection() {
+        liner_use();
+        union() {
+            hull() { stub_use(e, z_seat - back, 0); stub_use(e, z_seat - back, lift); }
+            hull() { stub_use(e, z_seat - back, 0); stub_use(e, z_seat, 0); }
+        }
+    }
 module fit_blade(dy = 0) intersection() { shroud(); translate([0, dy, 0]) blade_use(); }
 // The pins' heads against the base too (each pin 0.05 off the socket box it
-// stops on); pz lifts the pins, into the base's top skin.
-module fit_base(dx = 0, pz = 0) for (f = feet()) {
+// stops on); pz lifts the pins, into the base's top skin, and cz the cover,
+// 0.5 into the feet's tenons.
+module fit_base(dx = 0, pz = 0, cz = 0) for (f = feet()) {
     intersection() { base_use(); translate([dx, 0, 0.05]) hilt() { clamp(); shroud(); } }
-    intersection() { translate([base_x0, 0, 0]) cover(); translate([dx, 0, 0.05]) hilt() { clamp(); shroud(); } }
+    intersection() { translate([base_x0, 0, cz]) cover(); translate([dx, 0, 0.05]) hilt() { clamp(); shroud(); } }
     intersection() { base_pin_use(f); translate([dx, 0, 0.05]) hilt() { clamp(); shroud(); } }
     intersection() { base_use(); translate([0, -0.05, pz]) base_pin_use(f); }
 }
 // Every trim against the parts it sits on or passes through, each moved o
-// away from the face it seats on (o < 0 pushes it in: the control).
+// away from the face it seats on (o < 0 pushes it in: the control). The
+// dowel moves 2o against the bolt: its blind hole leaves it 0.3 of end play,
+// which a 0.5 push alone would not take up.
 module fit_trims(o = 0.05) {
     for (h = [0 : 1]) intersection() {
         translate([o, 0, 0]) lever_use();
@@ -972,7 +1065,7 @@ module fit_trims(o = 0.05) {
     }
     intersection() { clamp(); translate([0, o, 0]) bolt_use(); }
     intersection() { clamp(); translate([0, o, 0]) dowel_use(); }
-    intersection() { bolt_use(); translate([0, -o, 0]) dowel_use(); }
+    intersection() { bolt_use(); translate([0, -2 * o, 0]) dowel_use(); }
     intersection() { clamp(); translate([0, 0, o]) bubbles_use(); }
     for (h = [0 : 1]) intersection() {
         translate([0, 0, o]) emitter_use();
@@ -1009,15 +1102,18 @@ else if (part == "fit-sleeves") fit_sleeves();
 else if (part == "fit-sleeves-ctrl") fit_sleeves(1 + (sleeve_clear + 0.1) / r_sp);
 else if (part == "fit-liner") fit_liner();
 else if (part == "fit-liner-ctrl") fit_liner(-0.8);
-else if (part == "fit-liner-fwd-ctrl") fit_liner(0.8);
+else if (part == "fit-liner-fwd-ctrl") fit_liner(0.8 + liner_clear - 0.15);
 else if (part == "fit-roll") fit_roll();
 else if (part == "fit-roll-ctrl") fit_roll(roll_od_max + 6);
 else if (part == "fit-spool") fit_spool();
-else if (part == "fit-spool-ctrl") fit_spool(0.6);
+else if (part == "fit-spool-ctrl") fit_spool(0.6 + (stub_clear - 0.4) / (2 * cos(50)));
+else if (part == "fit-spool-drop") fit_spool_drop();
+else if (part == "fit-spool-drop-ctrl") fit_spool_drop(0);
 else if (part == "fit-blade") fit_blade();
-else if (part == "fit-blade-ctrl") fit_blade(0.5);
+else if (part == "fit-blade-ctrl") fit_blade(0.5 + (blade_clear - 0.15) / cos(land_deg));
 else if (part == "fit-base") fit_base();
 else if (part == "fit-base-ctrl") fit_base(1.2, 0.5);
+else if (part == "fit-base-cover-ctrl") fit_base(0, 0, base_h - tenon_d - cover_t + 0.55);
 else if (part == "fit-trims") fit_trims();
 else if (part == "fit-trims-ctrl") fit_trims(-0.5);
 else if (part == "cutaway") assembly(cut = true);

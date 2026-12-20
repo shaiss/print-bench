@@ -30,7 +30,7 @@ Grey:
 - `cover` — closes the bays, snaps in
 - `base-pins` — the two pins that lock the hilt to the base
 
-Plus `saber-tape-dispenser-coupon`, the print-this-first fit coupon (53 minutes, 10 g).
+Plus `saber-tape-dispenser-coupon`, the print-this-first fit coupon (68 minutes, 11 g).
 
 The parts print separately. The file to slice is the multi-object plate, `build/saber-tape-dispenser-plate.3mf`: twelve separate objects, each in its print orientation. Split it by colour in your slicer (silver: core, blade, silver-trim; black: grip, clamp, shroud, liner, spool, black-trim; grey: base, cover, base-pins). Press **Arrange** on each plate.
 
@@ -53,6 +53,8 @@ Assembled it is 223 × 88.9 × 84.6 mm: the hilt overhangs the base at both ends
   - the grip, clamp and shroud stand on end;
   - the base prints top face down;
   - the cover prints inner face down
+- **Seam:** keep it off the show faces. An aligned seam stacks into one ridge the height of the part, 198 mm on the tube. As exported, the tube, clamp and shroud stand with their tops toward the back of the bed and the grip with its top toward the front. Turn the tube, clamp and shroud 180° on the bed and set the seam to Rear (Back in Bambu Studio): on all four it then runs down the underside, toward the base. A scarf seam, or painting the seam onto that side, works too
+- **Knurling:** the pommel ring's 80 ribs are about 0.6 mm across at the crest, with 0.6 mm between them at the root, close to a 0.4 mm nozzle's line width. Expect soft reeding, rounder and shallower than the renders show
 - **Printer:** a 250 × 210 × 220 mm build volume or larger. The tube needs 198 mm of height and the base 210 mm of bed. A 180 mm printer is too small
 - **Filament and time:** about 279 g and 26 h 41 m on PrusaSlicer's own slow defaults (3 perimeters, 20 % infill):
   - silver: 80 g, of which the tube is 77 g and 5 h 46 m;
@@ -60,15 +62,15 @@ Assembled it is 223 × 88.9 × 84.6 mm: the hilt overhangs the base at both ends
   - grey: 102 g
 - **Print the coupon first** (below)
 
-Nothing here has been printed yet. Every part passes the repo's printability gate and a test-slice. Seven fit proofs show the parts clear each other as assembled, and each proof has a control that fails, so the proof can fail. The fits are calculated, not field-tested.
+Nothing here has been printed yet. Every part passes the repo's printability gate and a test-slice. Eight fit proofs show the parts clear each other as assembled and the spool's way into its seats is open, and each proof has a control that fails, so the proof can fail. The fits are calculated, not field-tested.
 
 ## Print this first: the coupon
 
 ![The coupon: a ring of the tube, a sleeve ring, the hub-pin socket and a pin, a rivet tab and a rivet](previews/coupon.png)
 
-Three fits depend on your printer, and the coupon tests all three. The rings carry the tube's radius and the sleeves' bore; the socket and the rivet hole are the production parts' own.
+Four fits depend on your printer, and the coupon tests all four. The rings carry the tube's radius and the sleeves' bore; the socket, the rivet hole and the block's side hole are the production parts' own.
 
-1. Print `saber-tape-dispenser-coupon.scad`. You get a 12 mm ring of the tube, a sleeve ring, a hub-pin socket and a hub pin, and a tab with a rivet hole and a rivet.
+1. Print `saber-tape-dispenser-coupon.scad`. You get a 12 mm ring of the tube, a sleeve ring, a hub-pin socket and a hub pin, a tab with a rivet hole and a rivet, and a standing block with a hole through its side and a pin for it.
 2. Stand both rings on their bed faces and drop the sleeve ring over the top of the tube ring. It should go on by hand and not rattle.
    - Won't go on, or binds: raise `sleeve_clear` by 0.05 and reprint.
    - Rattles: lower it by 0.05.
@@ -77,8 +79,14 @@ Three fits depend on your printer, and the coupon tests all three. The rings car
    - Falls out: lower it by 0.05. It can go below zero.
 4. Push the rivet into the tab from the tab's bed face. It should go in with a thumb and hold.
    - Won't go in: raise `trim_fit` by 0.05.
+   - Falls out: lower it by 0.05. At 0 and below it is a press fit.
+5. Push the pin through the standing block's side hole. That is the stud's hole in the shroud, the pin that holds the shroud on, printed lying on its side as the shroud prints it. It should go in with a firm push and hold.
+   - Won't go in: raise `side_fit` by 0.05.
    - Falls out: lower it by 0.05.
-5. Print the rest at the values that worked.
+6. Print the `spool` set too (40 min, 6 g) and push the hub into the roll you will actually load: cardboard cores vary more than printers do. It should go in with a firm push and turn the roll with it.
+   - Spins loose in the core: raise `hub_grip` by 0.1 (0.4 → 0.5; it is in the file's Hidden section) and reprint the spool set.
+   - Won't go in: lower it by 0.1.
+7. Print the rest at the values that worked.
 
 The grip slides 88 mm along the tube, and a short ring can't show whether a long sleeve binds partway. If the grip sticks on the real tube, go one step looser on `sleeve_clear`.
 
@@ -88,9 +96,9 @@ Measure the core of your tape roll as well: `core_id` assumes 25.4 mm (1 in).
 
 | Parameter | Default | What it does |
 |---|---|---|
-| `roll_od_max` | 55 mm | largest roll the well takes. 45 to 58 are gated clean; 59 and up the render stops (the well would reach too far into the clamp). A 3/4 in × 1000 in roll is about 53 mm |
+| `roll_od_max` | 55 mm | largest roll the well takes. 40 to 58 are gated clean; 59 and up the render stops (the well would reach too far into the clamp). A 3/4 in × 1000 in roll is about 53 mm. A smaller roll sits lower, and the spool's drop channel moves back to stay open |
 | `tape_w` | 19.05 mm | tape width. 12.7 (1/2 in) to 19.1. A roll can sit up to 1 mm off centre, and wider tape could then rub the cutter's cheeks, so the render stops |
-| `core_id` | 25.4 mm | bore of the roll's cardboard core. The hub's arms grip 0.4 mm past it |
+| `core_id` | 25.4 mm | bore of the roll's cardboard core. The hub's arms grip 0.4 mm past it. 20.4 and up; smaller, and the arms are too short to grip, so the render stops |
 | `label_d` | 44.4 mm | tube diameter. Every radius round it follows with the same walls; the lengths don't. 41 to 45.4 are gated clean at the default `axis_h`. Above that, raise `axis_h` to the value the render names (46 → 29.8, 47 → 30.3, 47.8 → 30.7); those are gated clean too. 47.8 is what the photos measured. Under 41 the render stops |
 | `sleeve_clear` | 0.15 mm | radial clearance of the grip, clamp and shroud on the tube. The coupon tunes it |
 | `hub_pin_fit` | 0 mm | oversize of the hub-pin socket. The coupon tunes it |
@@ -98,11 +106,16 @@ Measure the core of your tape roll as well: `core_id` assumes 25.4 mm (1 in).
 | `stub_clear` | 0.4 mm | spool stub in its seat, on diameter |
 | `blade_clear` | 0.15 mm | blade in its channel, each face |
 | `foot_clear` | 0.3 mm | the feet's tenons in their base sockets, each side |
-| `pin_clear` | 0.4 mm | the base pins in the base's holes, on diameter. The tenons hold them snug |
-| `trim_fit` | 0.1 mm | the trim pins in their holes and the bubbles in its groove, on diameter. A friction fit on most printers; the coupon's rivet tunes it |
-| `rim_cut` | 20 mm | how far the emitter rim's label-side lip is cut back from its back lip. 19 to 20.5; below that a torn tape lays on the rim, above it the cut reaches the shroud's flare, and either way the render stops |
+| `pin_clear` | 0.4 mm | the base pins in the base's holes, on diameter. The tenons hold them snug. Up to 0.8, which leaves the pins' heads 0.1 mm a side on the hole's rim |
+| `trim_fit` | 0.1 mm | the trim pins in their holes, on diameter, and the bubbles strip in its groove, on each side. A friction fit on most printers; the coupon's rivet tunes it |
+| `side_fit` | 0.1 mm | the stud and the front rivet in their holes through the shroud's side, on diameter. Those holes print lying on their side; the coupon's standing block tunes it |
+| `rim_cut` | 20 mm | how far the emitter rim's label-side lip is cut back from its back lip. 19 to 20.5; below that a torn tape lays on the rim, above it the cut reaches the shroud's flare, and either way the render stops and names a value that works |
 | `axis_h` | 29.5 mm | hilt axis above the base's top face |
 | `base_h` | 14 mm | the base's height. Down to 11.5; lower and the feet's tenons reach the cover, so the render stops |
+| `base_w` | 88.9 mm | the base's depth, front to back. 74.4 to 200 are gated clean. Narrower, and the panel lines come within 0.8 mm of the feet's sockets, so the render stops and names the width it needs |
+| `pommel_l` … `shroud_l` | 9 / 88 / 3 / 35.5 / 50.5 / 37 mm | the section lengths along the hilt (pommel ring, grip, collar, clamp, label, shroud), measured from the photos. Keep the first five to multiples of 0.5 mm: the clamp and the shroud print standing on those stations, and the render stops otherwise. It also names the minimum for `clamp_l` (33.5) and what the well needs from `label_l` |
+| `neck_l` | 17 mm | the ribbed neck the fins key into, from the pommel ring. 13.4 to 36 are gated clean; at 37 and over, the comb's slot edges thin and printcheck warns |
+| `wall` | 2.4 mm | the tube's wall. Down to 2.0 |
 | `show_roll` | false | draws a 50 mm roll and its tape on the assembled preview. Leave it off for any file you export: they are not parts |
 
 All parameters are at the top of `saber-tape-dispenser.scad`, grouped in Customizer sections. You can also override them on the command line, for example `-D roll_od_max=50`. Single parts, the print sets, the fit proofs and the cutaway are chosen with `part`.
@@ -113,11 +126,11 @@ All parameters are at the top of `saber-tape-dispenser.scad`, grouped in Customi
 
 **Assemble the hilt.** Everything slides onto the tube from its front end, the end with the slot.
 
-1. **Grip:** fins first, toward the pommel. Turn it until the fins' ends slide into the slots of the ribbed neck, then push it home.
+1. **Grip:** fins first, toward the pommel. Turn it until the fins' ends slide into the slots of the ribbed neck, then push it home. Start it square and push it straight: all six fins enter the neck's slots at once, and rocking it jams them. The fit is snug by design.
 2. **Clamp:** control box on the same side as the label panel, foot down. Slide it up against the grip's collar.
 3. **Liner:** slide it into the slot from the front end, floor down. Its back end tucks under the clamp, and its two ears drop into the clamp's notch. The ears are what stop the clamp sliding forward.
 4. **Shroud:** slide it on, cutter tower up, until it seats on the tube's shoulder. Its collar holds the liner's front tongue down.
-5. **Back trim:** lay the lever plate on the shroud's back pad, its boss against the tube. Push the stud through the lever, the pad and the shroud's collar into the tube: this pin holds the shroud on. Push one rivet through the lever's front hole into the pad, and the other into the rear hole, in the lever's boss. Then push the button in. The pins are a friction fit; if one is loose, lower `trim_fit` (the coupon says by how much) and reprint that set.
+5. **Back trim:** lay the lever plate on the shroud's back pad, its boss against the tube. Push the stud through the lever, the pad and the shroud's collar into the tube: this pin holds the shroud on, and its head holds the lever's front end down. It is a friction fit in the shroud, the one the coupon's block tunes with `side_fit`; if it won't go in, open that hole with a 6 mm drill. Push one rivet through the lever's front hole into the pad, a second hold on the lever. Push the other into the rear hole, in the lever's boss. Then push the button in. The pins are a friction fit; if one is loose, lower `trim_fit` (the coupon says by how much) and reprint the part with its hole, the lever for the rivets and the button.
 6. **Blade:** slide it into the cutter tower from behind, teeth first, until it stops against the front.
 7. **Bolt:** press the dowel into the hole on top of the control box, then the bolt onto it.
 8. **Bubbles:** slide the strip into the box face's groove from the label end.
@@ -134,7 +147,7 @@ All parameters are at the top of `saber-tape-dispenser.scad`, grouped in Customi
 
 ![The well from above with no roll: the liner, the spool in its seats, and the cutter tower](previews/well.png)
 
-**Use.** Pull the tape forward and up, then tear it down across the teeth, at up to about 45° below level: steeper, and the tape lays on the cup's rim. The pull drives the spool forward into its seats. It can only come out by going back and up, which is how you change a roll: roll the spool back 7 mm and lift it out.
+**Use.** Pull the tape forward and up, then tear it down across the teeth, at up to about 45° below level: steeper, and the tape lays on the cup's rim. The pull drives the spool forward into its seats. It can only come out by going back and up, which is how you change a roll: roll the spool back to its channel (7 mm) and lift it out.
 
 ![The cutter: the blade in the tower, its eleven teeth just past the land](previews/cutter.png)
 
@@ -142,7 +155,8 @@ All parameters are at the top of `saber-tape-dispenser.scad`, grouped in Customi
 
 **What it will not do.**
 - No light or sound: the original's electronics are not reproduced, and the emitter disc is a plain cap.
-- The cutter is printed plastic. Whether its teeth tear your tape as cleanly as a steel blade has not been tested. It has eleven teeth across 19.8 mm, so a roll pushed to one end of the hub runs up to 0.6 mm of tape past the last tooth.
+- The cutter is printed plastic. Whether its teeth tear your tape as cleanly as a steel blade has not been tested. It has eleven teeth across 19.8 mm, so a roll pushed to one end of the hub runs up to 0.6 mm of tape past the last tooth. Printed teeth also dull long before anything else wears: when tearing gets ragged, reprint the blade alone (1 g, 5 minutes).
+- The hub grips the roll's core by keeping its arms bent, and PLA creeps under a constant load. After months with a roll on it the grip may relax and the roll turn loose. The spool set is a 6 g reprint; raise `hub_grip` to 0.5 for it if the grip was marginal from the start.
 - It takes tape up to 19 mm wide, on a 1 in core, on rolls up to 55 mm across.
 - A full roll stands higher out of the hilt than on the original, because the tube is narrower than the roll, and it sits further forward, almost against the cutter tower.
 - It stands 84.6 mm tall, against the 3 in (76 mm) published for the original. Its cutter tower stands over the cup as the photos show, which the published height cannot fit.

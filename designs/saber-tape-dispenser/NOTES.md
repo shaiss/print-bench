@@ -39,7 +39,7 @@ One entry file, `saber-tape-dispenser.scad`, with a `part` selector. The default
 - Single parts are also selectable on their own (`hub`, `bolt`, `rivet`, …).
 - Deliverable: the twelve as one multi-object plate, `build/saber-tape-dispenser-plate.3mf` (`ci.plate`). The parts print separately and in three colours, so the plate is a parts list to arrange per colour, not one print.
 - Coupon: `saber-tape-dispenser-coupon.scad` sets `part = "coupon"`.
-- Fit proofs, never printed (`ci.fitchecks`): `fit-sleeves`, `fit-liner`, `fit-roll`, `fit-spool`, `fit-blade`, `fit-base`, `fit-trims`, their `-ctrl` twins, and `fit-liner-fwd-ctrl`.
+- Fit proofs, never printed (`ci.fitchecks`): `fit-sleeves`, `fit-liner`, `fit-roll`, `fit-spool`, `fit-spool-drop`, `fit-blade`, `fit-base`, `fit-trims`, their `-ctrl` twins, `fit-liner-fwd-ctrl` and `fit-base-cover-ctrl`.
 - `cutaway` and `kit` exist only for the preview cameras, and so do `show_roll` and `roll_od_shown`.
 
 ## Key decisions
@@ -47,16 +47,16 @@ One entry file, `saber-tape-dispenser.scad`, with a `part` selector. The default
 **D1 — Silver core, sleeves slide on.** The silver of the original is one tube: the pommel, the ribbed neck, the exposed tube between the fins and the label section. It prints as one part, standing on the pommel's end face, so every step of it shrinks upward. The black pieces slide onto it from the front, in order: the grip (a collar ring and six fins), the clamp band, and the shroud. The fins are inverted-T rails. Their pommel ends slide into a comb cut in the neck, which keys the grip's rotation. The clamp's foot and the shroud's foot both stand in sockets in the base, which keys the hilt's rotation. Radial clearance on the tube is one parameter, `sleeve_clear`.
 
 **D2 — Pins, not glue or screws.** Nothing in the assembly is bonded:
-- The shroud is held on the tube by the stud. The stud's 6 mm shank passes through the lever plate, the shroud's back pad and its collar into a hole in the tube.
-- The lever is held by the stud and by a rivet into the back pad, both at its front end. Its rear end rests on the tube on a boss; the rivet there is trim.
+- The shroud is held on the tube by the stud. The stud's 6 mm shank passes through the lever plate, the shroud's back pad and its collar into a hole in the tube. Nothing covers its head, so it stays in by its own fit: a `side_fit` friction fit over the 6.6 mm it runs through the collar and pad. It is a slip fit in the lever (0.4 mm over) and the tube (0.6 mm over), which leaves room to line the holes up.
+- The lever's front end is held down by the stud's head, which bears on its outer face, and by its front rivet, a friction fit in both the lever (`trim_fit`) and the pad (`side_fit`). That rivet only reaches 1.5 mm into the pad, so it is the second hold, not the first. The lever's rear end rests on the tube on a boss; the rivet there is trim.
 - The bolt sits on a printed dowel in two blind holes, and the bubbles strip slides into a dovetail groove in the control box.
-- The trim pins (rivets, button, dowel) go into holes `trim_fit` (0.1 mm) over them on diameter. Small printed holes usually come out a little under size, so that is a friction fit on most printers, and it is untested. The coupon carries one rivet and its hole to tune it. The stud is a slip fit (0.4–0.6 mm over); on the base, the feet hold the shroud anyway.
+- The trim pins (rivets, button, dowel) go into holes `trim_fit` (0.1 mm) over them on diameter. Small printed holes usually come out a little under size, so that is a friction fit on most printers, and it is untested. The coupon carries one rivet and its hole to tune it. That hole stands vertical in a flat tab. The stud's and the front rivet's holes in the shroud are teardrops lying on their side, and a horizontal hole prints a little differently, so they have their own knob, `side_fit`, and the coupon a standing block with the stud's hole to tune it. On the base, the feet hold the shroud anyway.
 - The hilt is held on the base by two D-section pins, pushed in from the open underside through each socket box and the tenon inside it. Their round heads stop 0.1 mm under the base's top skin whichever way a pin turns.
 - The cover snaps in last, on four flexure tabs.
 
 **D3 — The roll well is a slot, the liner is a tub.** The well is a slot cut down through the top of the label section. It runs from its flat rear end, just inside the clamp, out through the tube's front end. The liner is an open tub that slides into the slot from the front before the shroud goes on. Its rear end tucks under the clamp ring and its front tongue under the shroud's collar, so it cannot lift out. Its two ears sit in the clamp's notch, so the clamp cannot slide forward off its station either. The liner gives the roll smooth walls and a floor, and it carries the spool seats.
 
-**D4 — Hooked spool seats.** The spool's stubs drop down a channel in each liner wall, roll forward `hook` (7 mm) along its floor, and wedge under a roof that rises toward the rear at 50°. The tape pulls the roll forward and up, into that corner. To come out, the spool has to go back 7 mm and then up, which a pull on the tape never does. The roof's 50° slope also prints without support.
+**D4 — Hooked spool seats.** The spool's stubs drop down a channel in each liner wall, roll forward `hook` (7 mm at the defaults) along its floor, and wedge under a roof that rises toward the rear at 50°. The tape pulls the roll forward and up, into that corner. To come out, the spool has to go back `hook` and then up, which a pull on the tape never does. The roof's 50° slope also prints without support. The roof leans back over the channel, and further the lower the axle sits, so `hook` is derived: 7 mm, or more when a smaller roll, narrower tape or a fatter tube lowers the axle, enough that the channel is still a full stub wide at the rim. `fit-spool-drop` proves the way in.
 
 **D5 — A spring hub.** The hub's six spiral arms reach 0.4 mm past the core's bore (`hub_grip`), so a roll is gripped, not loose. Both ends of the arms are chamfered: they start 0.2 mm under the bore and reach full grip 1.5 mm in, so a core pushed straight on rides up them. Lugs to stop the core with the roll centred were tried and dropped: the only room for them is a 0.7 mm flare at the top of the print, which printcheck reads as a thin wall (92/100). The cutter is made wide enough for the roll anywhere on the hub instead (D6). One stub is moulded on the hub. The other is a pin pressed into a socket at the other end, because a hub with a stub at each end has no flat face to stand on. `hub_pin_fit` tunes that press fit on the coupon.
 
@@ -108,12 +108,13 @@ The 50° (not 45°) is deliberate: an exactly 45° face is a coin-flip for print
 
 ## Print this first
 
-`saber-tape-dispenser-coupon.scad` prints the three fits a printer decides (53 minutes, 10 g):
+`saber-tape-dispenser-coupon.scad` prints the four fits a printer decides (68 minutes, 11 g):
 
 - a 12 mm ring of the tube, relieved on its outside at the bed (the real tube never meets the bed there, so a first-layer lip on the ring would test a fit production does not have);
 - a sleeve ring at `sleeve_clear`, with the sleeves' bore relief. It stands in for the grip's collar and the clamp; the shroud has the same clearance on a 1 mm smaller radius;
 - the hub-pin socket (the hub's own `hub_socket()` module) and a hub pin;
-- a lever-thick tab with a rivet hole (the lever's own `trim_hole()`), and a rivet.
+- a lever-thick tab with a rivet hole (the lever's own `trim_hole()`), and a rivet;
+- a 13 mm block standing as the shroud prints, with the stud's side hole (the shroud's own `td_hole()` at `side_fit`) through the 6.6 mm the stud grips in the shroud, and a stud-size gauge pin.
 
 `gate.sh` renders and gates it automatically.
 
@@ -125,27 +126,37 @@ The 50° (not 45°) is deliberate: an exactly 45° face is a coin-flip for print
    - Falls out → lower it by 0.05; it may go negative.
 3. Push the rivet into the tab's hole from the tab's bed face, as it goes into the lever. It should go in with a thumb and hold.
    - Will not go in → raise `trim_fit` by 0.05.
-   - Falls out → lower it by 0.05.
+   - Falls out → lower it by 0.05; at 0 and below it is a press fit (and `fit-trims` then reports interference, by design).
+4. Push the gauge pin through the standing block's side hole. It is the stud's hole in the shroud, printed lying on its side as there. It should go in with a firm push and hold.
+   - Will not go in → raise `side_fit` by 0.05.
+   - Falls out → lower it by 0.05. (Added in review round 1, from the diff review: the stud's friction fit holds the shroud on, and the rivet tab's vertical hole cannot predict it.)
+5. Print the `spool` set as well (40 min, 6 g) and push the hub into the roll the owner will actually load. The coupon tunes the printer; nothing tunes the cardboard, and core bores vary more from brand to brand than printers do. Spins loose → raise `hub_grip` by 0.1 (it is in Hidden); will not go in → lower it by 0.1. (Added in review round 1, from Jane's review.)
 
 `./scripts/render.sh saber-tape-dispenser --sweep sleeve_clear=0.10:0.30:0.05` prints a ladder of the sleeve fit in one go.
 
 The coupon cannot show the long sleeves' straightness. The grip is 88 mm long over the tube, and a tube that leans or bows a little will be tighter than a short ring says. If the grip binds partway on, go up one more step.
 
+## Preview history
+
+- **Round 1 (PR #1155): the `coupon` camera was reframed in place**, from `26,9,6,50,0,25,200` to `21,12,3,22,0,0,225`. At the old 50° tilt the small pieces overlapped the tube ring and the socket block, so the sleeve ring's wall, the one thing the shot exists to show, was hard to read. Jane raised it while the freeze window was still open and the PM ruled it act-now for that round only. From here the camera is frozen: a new view of the coupon needs a new line.
+- **Engineering note, not taken: deeper knurl flutes.** Jane expects the 80 ribs to print as soft reeding on a 0.4 mm nozzle. Opening the flutes to about 0.45 of the pitch (a 0.9 mm gap at the root) would print crisper, but the 80-rib count is photo-measured, and wider flutes at that count mean narrower ribs. Considered and not taken in round 1; the page sets the expectation instead.
+
 ## Fit proofs (what CI renders, never prints)
 
 Each pair is intersected on its own, so a seam between two other parts can never count. Every `empty` has a `-ctrl` that must interfere.
 
-- `fit-sleeves` — grip, clamp and shroud on the tube, the shroud 0.05 mm off the shoulder it seats on: empty. `-ctrl`: the tube grown until its spigot, the smallest radius a sleeve rides on, stands `sleeve_clear` + 0.1 mm proud of its bore: interferes at any `sleeve_clear`.
-- `fit-liner` — the liner in the well, against the tube, the clamp and the shroud: empty. `-ctrl`: pushed 0.8 mm aft: interferes. `fit-liner-fwd-ctrl`: pushed 0.8 mm forward, into the shroud's collar: interferes. The aft control never reaches the shroud, so without it the shroud term could break unnoticed.
+- `fit-sleeves` — grip, clamp and shroud on the tube, the shroud 0.05 mm off the shoulder it seats on: empty. `-ctrl`: the tube grown by `sleeve_clear` + 0.1 mm at its spigot, the smallest radius a sleeve rides on, so it stands 0.1 mm into every sleeve's bore: interferes at any `sleeve_clear`.
+- `fit-liner` — the liner in the well, against the tube, the clamp and the shroud: empty. `-ctrl`: pushed 0.8 mm aft: interferes. `fit-liner-fwd-ctrl`: pushed 0.8 mm forward, plus any `liner_clear` over 0.15, into the shroud's collar: interferes. The aft control never reaches the shroud, so without it the shroud term could break unnoticed.
 - `fit-roll` — a 55 mm roll seated and at its drop-in position, against the tube, clamp, shroud and liner: empty. `-ctrl`: a 61 mm roll: interferes.
-- `fit-spool` — the spool's stubs in the liner's seats: empty. `-ctrl`: lifted 0.6 mm into the roof: interferes.
-- `fit-blade` — the blade in its channel: empty. `-ctrl`: lifted 0.5 mm: interferes.
-- `fit-base` — the feet's tenons in the base sockets and clear of the cover, with the base pins through them, the hilt 0.05 mm above its shoulders, and the pins' heads under the base's top skin: empty. `-ctrl`: slid 1.2 mm along the axis, and the pins lifted 0.5 mm: interferes.
-- `fit-trims` — every trim against what it sits on or passes through (lever, stud, rivets, button, bolt, dowel, bubbles, emitter disc), each 0.05 mm off its seat: empty. `-ctrl`: each pushed 0.5 mm onto its seat: interferes.
+- `fit-spool` — the spool's stubs in the liner's seats: empty. `-ctrl`: lifted 0.6 mm into the roof, more as `stub_clear` grows: interferes.
+- `fit-spool-drop` — the way in: each stub swept down its channel from above the rim, then forward along the floor onto the seat: empty. `-ctrl`: dropped straight onto the seat, into the roof that holds it: interferes.
+- `fit-blade` — the blade in its channel: empty. `-ctrl`: lifted 0.5 mm, more as `blade_clear` grows: interferes.
+- `fit-base` — the feet's tenons in the base sockets and clear of the cover, with the base pins through them, the hilt 0.05 mm above its shoulders, and the pins' heads under the base's top skin: empty. `-ctrl`: slid 1.2 mm along the axis, and the pins lifted 0.5 mm: interferes. `fit-base-cover-ctrl`: the cover lifted until it stands 0.5 mm into the tenons' ends (3.55 mm at the defaults), because the first control never reaches the cover term: interferes.
+- `fit-trims` — every trim against what it sits on or passes through (lever, stud, rivets, button, bolt, dowel, bubbles, emitter disc), each 0.05 mm off its seat (the dowel 0.1 off the bolt): empty. `-ctrl`: each pushed 0.5 mm onto its seat, the dowel 1 mm into the bolt, past its blind hole's 0.3 mm of end play: interferes. It needs `trim_fit` and `side_fit` above 0: at 0 the pins are line-on-line in their holes, a press fit, and the proof itself fails.
 
 ## Gate evidence
 
-`OPENSCAD_BIN=openscad-nightly OPENSCAD_ARGS=--backend=manifold ./scripts/gate.sh --slice saber-tape-dispenser` exits 0 in about 35 s, the same backend as CI's render gate. Thirteen parts score 100/100, and each slices:
+`OPENSCAD_BIN=openscad-nightly OPENSCAD_ARGS=--backend=manifold ./scripts/gate.sh --slice saber-tape-dispenser` exits 0 in about 37 s, the same backend as CI's render gate. Thirteen parts score 100/100, and each slices:
 
 | Part | Size (mm) | Test-slice, PrusaSlicer defaults |
 |---|---|---|
@@ -161,17 +172,17 @@ Each pair is intersected on its own, so a seam between two other parts can never
 | `silver-trim` | 51 × 32 × 17 | 22 m, 2.2 g |
 | `black-trim` | 115 × 54 × 8 | 45 m, 7.0 g |
 | `base-pins` | 24 × 15 × 4 | 4 m, 0.8 g |
-| `saber-tape-dispenser-coupon` | 107 × 81 × 12 | 53 m, 9.9 g |
+| `saber-tape-dispenser-coupon` | 107 × 81 × 13 | 1 h 08 m, 11.3 g |
 
-The seven fit proofs are empty, and their eight controls interfere (fit-sleeves 2632, fit-liner 96 aft and 48 forward, fit-roll 298, fit-spool 118, fit-blade 44, fit-base 1960, fit-trims 7692 facets). The plate holds 12 separate objects, as declared.
+The eight fit proofs are empty, and their ten controls interfere (fit-sleeves 2632, fit-liner 96 aft and 48 forward, fit-roll 298, fit-spool 118, fit-spool-drop 16, fit-blade 44, fit-base 1960 and its cover control 24, fit-trims 8668 facets). The plate holds 12 separate objects, as declared.
 
 **Support-free, checked, not assumed.** printcheck reads face angles. A feature that starts in mid-air can still score 100/100. So every part was also sliced a second time with PrusaSlicer's automatic supports switched on. The pass mark is zero support material in the G-code. Every part passes. Five did not on the first try; see Bugs caught.
 
-**Off-default parameters, tried.** A parameter that only works at its default is not a parameter. The knobs on the page were rendered off-default, and each part was printchecked, with all fifteen fit proofs and controls run:
+**Off-default parameters, tried.** A parameter that only works at its default is not a parameter. The knobs on the page were rendered off-default, and each part was printchecked, with all eighteen fit proofs and controls run:
 
 | Override | Result |
 |---|---|
-| `label_d` 41, 42, 43, 45, 45.4 | 100/100 on every hilt part and the base; the seven fits empty, the eight controls interfere |
+| `label_d` 41, 42, 43, 45, 45.4 | 100/100 on every part; the eight fits empty, the ten controls interfere |
 | `label_d` 46, 47, 47.8 (the photo measurement) with `axis_h` 29.8, 30.3, 30.7 | the same |
 | `label_d` 45.5 at the default `axis_h` | the render stops and names the `axis_h` it needs (the fins would reach the base) |
 | `label_d` 40 | the render stops: the spool would ride 0.3 mm under the liner's rim |
@@ -179,7 +190,13 @@ The seven fit proofs are empty, and their eight controls interfere (fit-sleeves 
 | `tape_w` 19.2 | the render stops: a roll 1 mm off centre could rub the cheeks |
 | `roll_od_max` 45, 50, 58 | clean |
 | `roll_od_max` 59 | the render stops: the well would reach too far into the clamp |
-| `rim_cut` 18.9 / 20.6 | the render stops: a 44.9° tear lays on the rim / the front lip reaches the flare (19 and 20.5 pass) |
+| `rim_cut` 18.9 / 20.6 | the render stops: a 44.9° tear lays on the rim / the front lip reaches the flare, and each names a value that passes (18.99 / 20.52; 19 and 20.5 pass) |
+| `label_d` 47.8, `axis_h` 30.7, `tape_w` 12.7 and `roll_od_max` 45 together; `tape_w` 12.7 with `roll_od_max` 40 | clean (the first was a 75/100 liner before `hook` was derived) |
+| `sleeve_clear` 0.10, 0.30; `liner_clear` 0.3; `stub_clear` 0.6; `blade_clear` 0.3; `trim_fit` 0.05, 0.2 | clean, every control still interferes |
+| `shroud_l` 20, 22, 25, 27, 30, 33, each with `rim_cut` inside its window; `neck_l` 36 | clean (at `neck_l` 37 the core warns of thin comb edges, 92/100) |
+| `base_w` 80, 100, 115, 130, 160, 200; `grip_l` 87.5 | clean |
+| `base_w` 74.4; `base_h` 11.5; `clamp_l` 33.5; `neck_l` 13.4; `wall` 2.0; `core_id` 20.4; `pin_clear` 0.8; `tape_w` 7.6; `grip_l` 88; `label_l` 35 with `roll_od_max` 34; `shroud_l` 37.7 with `rim_cut` 21.2; `shroud_l` 16.49 with `rim_cut` 0 | clean: each is a guard's boundary. One step past it the render stops, and the message names this value (for `wall` and `pin_clear`, the limit crossed; for `grip_l`, how much to shorten it) |
+| `grip_l` 87.9, or any lengths that put the clamp's or the shroud's station off the 0.5 mm grid | the render stops and states the rule (lengths whose sum lands on the grid pass, and export clean) |
 
 ## Fidelity to the photos
 
@@ -241,6 +258,16 @@ Not reproduced:
   - *`base_h` had no guard against the cover.* At 10 mm the feet's 9 mm tenons reached 1 mm into the cover and stopped it closing, and `fit-base` never looked at the cover. It does now, and an assert names the height it needs (11.5 mm with the default cover).
   - *The clamp's dowel socket was a fixed 0.1 mm over the dowel,* while the bolt's followed `trim_fit`. Loosening `trim_fit` after the coupon would only have loosened one end. Both follow it now.
   - *`fit-sleeves-ctrl` grew the tube a fixed 1.2 %,* about 0.25 mm at the spigot. At `sleeve_clear` 0.30, the top of the documented sweep, it went blind and CI would have failed a valid fit. Its growth now follows `sleeve_clear`.
+- **Seventeen more from a parameter sweep,** run on the reasoning behind Copilot's four: a guard that holds at the default can still miss off it. Eight agents each took a class of parameter, tried to break the design, and a second pass re-measured every finding before it counted. Fixed:
+  - *The spool's drop channel closed on a low axle.* The seat's roof leans back over the channel, further the lower the axle sits, and `hook` was a fixed 7 mm. With a 45 mm roll the channel's mouth was 4.4 mm wide for a 6 mm stub; with `label_d` 47.8, `axis_h` 30.7, `tape_w` 12.7 and that roll, the liner itself came out open (75/100). Nothing proved the way in. `hook` is now derived (D4), and `fit-spool-drop` sweeps the stubs down the channel and onto the seat.
+  - *Off-grid section lengths.* `grip_l` 87.9 put the clamp's and shroud's bed planes a rounding error off zero, and both exported open (67/100): the shroud bug of the first build, reachable again from the page. An assert now holds the stations to 0.5 mm.
+  - *Any `base_w` but 88.9 or 76.2 exported the base open (67/100).* The cover's snap groove had a vertex on the wall's inner face. It sits 0.05 mm into the wall now; 74.4 to 200 are clean.
+  - *Nothing held the stud.* It is the pin that holds the shroud on the tube, and its head holds the lever's front end down, but it was a slip fit in every hole and nothing covers its head. Its hole through the shroud's collar and pad is now a friction fit, 6.6 mm long. The pad's front-rivet hole, a fixed 0.2 mm over, is one too, as a second hold on the lever. Both holes print lying on their side, so they take a knob of their own, `side_fit`, and the coupon carries the stud's hole to tune it (D2). A first pass got this backwards, reading the stud's head as under the lever; the diff review caught it by sweeping the stud out along its axis against everything near it and finding nothing in the way.
+  - *Guards that were missing:* `clamp_l` under 33.5 ran the control box into the tube; `neck_l` under 12.8 overlapped the neck's grooves (75/100), and the guard stops at 13.4 to keep a 0.1 mm land between them; `wall` under 2.0 thinned the vent recesses (92/100); `tape_w` under 7.6 made the hub shorter than its pin's socket; `core_id` under 20.4 left the hub's arms too short to grip; `pin_clear` over 0.8 left the pins' 5 mm heads under 0.1 mm a side on their holes' rim (from 1.0 they pass through); a short `label_l` walked the button into the stud's head; under 74.4 mm, `base_w` brought the panel lines within the 0.8 mm feature floor of the feet's socket mouths, and from 72.7 merged them, which no gate saw (printcheck still scored 100); and a `shroud_l` under 16.48 left the emitter rim no room for its cut. Each now stops the render and names the value it needs. The button's assert replaces the lever-length assert, which no exposed parameter could make fail.
+  - *Guards that misled:* the `axis_h` assert refused the value its own message named (a float compare); the well's message named a number that was not the one it tested, and told you to lengthen `label_l` without saying the hilt grows; and on a long `shroud_l` no `rim_cut` at all gives a 45° tear, while the message said to raise it. Each now names a value that passes, rounded the safe way and onto the 0.5 mm grid where the grid applies: a shallow rim cut names the shallowest one that works, a long shroud the longest `shroud_l` that works. The grid and well messages, where no single number fits, say what to change. The rim's window is checked first.
+  - *Controls that went blind off the default:* `fit-spool-ctrl`, `fit-blade-ctrl` and `fit-liner-fwd-ctrl` moved a fixed distance, which a looser `stub_clear`, `blade_clear` or `liner_clear` swallows; each now moves past its clearance. `fit-base-ctrl` never reached the cover term, so `fit-base-cover-ctrl` does, and the dowel's term in `fit-trims-ctrl` now pushes past the blind hole's end play.
+  - Documented: `fit-trims` fails at `trim_fit` or `side_fit` 0 (the pins line-on-line, a press fit, by design), and the page now says `trim_fit` is on diameter for the pins and on each side for the bubbles' groove.
+  - Refuted on re-measurement and not changed: a coarse-`$fn` grip, the shroud's shoulder, and the tooth-count assert (sound, just never the binding one).
 - **"Long bridging extrusions" on the base.** The panel lines were square 1 × 0.6 mm channels on a face that prints on the bed. The layer over each channel bridged it along its whole length. PrusaSlicer's stability alert caught it; it neither failed the gate nor asked for support. The lines are now 50° V grooves, the same as the pommel's end face.
 
 ## Session-resume context
@@ -254,7 +281,7 @@ Not reproduced:
   4. does the printed blade tear the tape cleanly, and does the tape catch on the cheeks or lay on the cup's rim when torn. If the blade fails, that is the steel-blade backlog item;
   5. with ballast in the base, does the dispenser stay put when you pull tape one-handed;
   6. does the cover stay snapped in with the ballast's weight on it;
-  7. do the trim pins hold at `trim_fit` 0.1, as the coupon's rivet says.
+  7. do the trim pins hold at `trim_fit` 0.1, as the coupon's rivet says, and does the stud hold in the shroud at the `side_fit` the coupon's block says.
 - Open, for the owner: whether this look-alike of a licensed commercial product belongs in the public catalog and on the site (`PM.md`, Open decisions).
 
 ## Field test log
