@@ -102,6 +102,7 @@ Measure the core of your tape roll as well: `core_id` assumes 25.4 mm (1 in).
 | `trim_fit` | 0.1 mm | the trim pins in their holes and the bubbles in its groove, on diameter. A friction fit on most printers; the coupon's rivet tunes it |
 | `rim_cut` | 20 mm | how far the emitter rim's label-side lip is cut back from its back lip. 19 to 20.5; below that a torn tape lays on the rim, above it the cut reaches the shroud's flare, and either way the render stops |
 | `axis_h` | 29.5 mm | hilt axis above the base's top face |
+| `base_h` | 14 mm | the base's height. Down to 11.5; lower and the feet's tenons reach the cover, so the render stops |
 | `show_roll` | false | draws a 50 mm roll and its tape on the assembled preview. Leave it off for any file you export: they are not parts |
 
 All parameters are at the top of `saber-tape-dispenser.scad`, grouped in Customizer sections. You can also override them on the command line, for example `-D roll_od_max=50`. Single parts, the print sets, the fit proofs and the cutaway are chosen with `part`.

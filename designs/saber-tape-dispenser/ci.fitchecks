@@ -7,7 +7,9 @@
 # fit-sleeves: grip, clamp and shroud on the tube as assembled (the shroud
 #   0.05 mm off the shoulder it seats on). Zero facets = sleeve_clear of air
 #   round the tube and the fin rails clear of the neck's comb.
-# fit-sleeves-ctrl: the tube grown 1.2 % on diameter, past the clearance.
+# fit-sleeves-ctrl: the tube grown until its spigot, the smallest radius a
+#   sleeve rides on, is sleeve_clear + 0.1 mm proud of its bore, so the
+#   control stays past the clearance at any sleeve_clear the coupon tunes.
 fit-sleeves        empty
 fit-sleeves-ctrl   interferes
 # fit-liner: the liner in the well against the tube, the clamp and the
@@ -32,9 +34,10 @@ fit-spool-ctrl     interferes
 # fit-blade-ctrl: the blade lifted 0.5 mm, into the rear bar and grooves.
 fit-blade          empty
 fit-blade-ctrl     interferes
-# fit-base: the feet's tenons in the base sockets, the base pins through
-#   the tenons (hilt 0.05 mm above the shoulders it rests on), and the pins'
-#   heads under the base's top skin (each 0.05 mm off its socket box).
+# fit-base: the feet's tenons in the base sockets and clear of the cover,
+#   the base pins through the tenons (hilt 0.05 mm above the shoulders it
+#   rests on), and the pins' heads under the base's top skin (each 0.05 mm
+#   off its socket box).
 # fit-base-ctrl: the hilt slid 1.2 mm along its axis, into the socket walls,
 #   and the pins lifted 0.5 mm, into the skin.
 fit-base           empty

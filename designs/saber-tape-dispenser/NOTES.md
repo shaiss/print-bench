@@ -77,7 +77,7 @@ The 50° (not 45°) is deliberate: an exactly 45° face is a coin-flip for print
 
 **D10 — Sizes held to a 250 × 210 × 220 printer.** The tube is 198 mm tall and the base 210 mm long. Both are asserted, and `printcheck.args` holds every part to a 250 × 210 × 220 build volume. A printer with a 180 mm bed is too small for the tube and the base.
 
-**D11 — The cutter tower stands tall, past the published height.** The original's tower is its highest point, standing well over the emitter cup (photos 02 and 10, about 20 mm over it at this scale). The first build had it 8.6 mm over the cup, to stay near the published 3 in height. The rim moved it. The first build cut the rim the wrong way (see Bugs caught), and once the label side is cut back as on the original, the top of the rim comes forward toward the teeth. A tape torn down past the rim's edge lays its sticky side on it. The tower now stands 13.6 mm over the cup, so a tear can go 46° down before it meets the rim, over the whole width of the tape. That is asserted (`tear_min` ≥ 45°). Overall height is 84.6 mm. The published 3 in cannot hold with the photos' proportions in any case: a tower 20 mm over the cup, on a cup big enough for the tube, puts the axis about 29 mm above the desk, and the fins, which reach 28.5 mm below the axis, would sit inside a 14 mm base.
+**D11 — The cutter tower stands tall, past the published height.** The original's tower is its highest point, standing well over the emitter cup (photos 02 and 10, about 20 mm over it at this scale). The first build had it 8.6 mm over the cup, to stay near the published 3 in height. The rim moved it. The first build cut the rim the wrong way (see Bugs caught), and once the label side is cut back as on the original, the top of the rim comes forward toward the teeth. A tape torn down past the rim's edge lays its sticky side on it. The tower now stands 13.6 mm over the cup, so a tear can go 46° down before it meets the rim, anywhere across the tape, with the roll up to 1 mm off centre either way. That is asserted (`tear_min` ≥ 45°), sampled densely across that span: the lowest point falls inside the tape, not at an edge. Overall height is 84.6 mm. The published 3 in cannot hold with the photos' proportions in any case: a tower 20 mm over the cup, on a cup big enough for the tube, puts the axis about 29 mm above the desk, and the fins, which reach 28.5 mm below the axis, would sit inside a 14 mm base.
 
 ## Print orientations
 
@@ -135,12 +135,12 @@ The coupon cannot show the long sleeves' straightness. The grip is 88 mm long ov
 
 Each pair is intersected on its own, so a seam between two other parts can never count. Every `empty` has a `-ctrl` that must interfere.
 
-- `fit-sleeves` — grip, clamp and shroud on the tube, the shroud 0.05 mm off the shoulder it seats on: empty. `-ctrl`: the tube grown 1.2 % on diameter: interferes.
+- `fit-sleeves` — grip, clamp and shroud on the tube, the shroud 0.05 mm off the shoulder it seats on: empty. `-ctrl`: the tube grown until its spigot, the smallest radius a sleeve rides on, stands `sleeve_clear` + 0.1 mm proud of its bore: interferes at any `sleeve_clear`.
 - `fit-liner` — the liner in the well, against the tube, the clamp and the shroud: empty. `-ctrl`: pushed 0.8 mm aft: interferes. `fit-liner-fwd-ctrl`: pushed 0.8 mm forward, into the shroud's collar: interferes. The aft control never reaches the shroud, so without it the shroud term could break unnoticed.
 - `fit-roll` — a 55 mm roll seated and at its drop-in position, against the tube, clamp, shroud and liner: empty. `-ctrl`: a 61 mm roll: interferes.
 - `fit-spool` — the spool's stubs in the liner's seats: empty. `-ctrl`: lifted 0.6 mm into the roof: interferes.
 - `fit-blade` — the blade in its channel: empty. `-ctrl`: lifted 0.5 mm: interferes.
-- `fit-base` — the feet's tenons in the base sockets with the base pins through them, the hilt 0.05 mm above its shoulders, and the pins' heads under the base's top skin: empty. `-ctrl`: slid 1.2 mm along the axis, and the pins lifted 0.5 mm: interferes.
+- `fit-base` — the feet's tenons in the base sockets and clear of the cover, with the base pins through them, the hilt 0.05 mm above its shoulders, and the pins' heads under the base's top skin: empty. `-ctrl`: slid 1.2 mm along the axis, and the pins lifted 0.5 mm: interferes.
 - `fit-trims` — every trim against what it sits on or passes through (lever, stud, rivets, button, bolt, dowel, bubbles, emitter disc), each 0.05 mm off its seat: empty. `-ctrl`: each pushed 0.5 mm onto its seat: interferes.
 
 ## Gate evidence
@@ -236,6 +236,11 @@ Not reproduced:
   - *Fits that start on the bed had no first-layer relief:* the blade's way into the tower, and the trim holes in the lever and the bolt. Each now opens through a relief, the emitter disc's leading edge is chamfered, and the bubbles strip's base corners are cut back 0.5 mm, because its first layer, laid as a prism of its mid-height width, was 0.05 mm a side wider than the groove at that depth.
   - *`fit-liner-ctrl` never reached the shroud,* so the shroud term of `fit-liner` was untested. `fit-liner-fwd-ctrl` pushes the liner forward into it.
   - Smaller: the arms of the hub got lead-ins, the base's panels a regular rhythm, the pommel's end face the photo's 17 holes, the docs the real `label_d` threshold (45.4 at the default `axis_h`), the true tooth span, and the coupon on the brim list. A dead variable went.
+- **Four findings from the PR's automated code review,** each reproduced before it was fixed:
+  - *The tear guard sampled three points on a centred tape.* The roll can sit 1 mm off centre, and the lowest tear angle falls inside the tape. At `label_d` 41, `tape_w` 12.7 and `rim_cut` 19 it passed at 45.2° while the true minimum was 44.9°. It is now sampled densely over the whole span the tape can reach. The default stays at 45.97°, and `rim_cut` 19 drops from 45.03° to 45.02°, so the documented ranges hold.
+  - *`base_h` had no guard against the cover.* At 10 mm the feet's 9 mm tenons reached 1 mm into the cover and stopped it closing, and `fit-base` never looked at the cover. It does now, and an assert names the height it needs (11.5 mm with the default cover).
+  - *The clamp's dowel socket was a fixed 0.1 mm over the dowel,* while the bolt's followed `trim_fit`. Loosening `trim_fit` after the coupon would only have loosened one end. Both follow it now.
+  - *`fit-sleeves-ctrl` grew the tube a fixed 1.2 %,* about 0.25 mm at the spigot. At `sleeve_clear` 0.30, the top of the documented sweep, it went blind and CI would have failed a valid fit. Its growth now follows `sleeve_clear`.
 - **"Long bridging extrusions" on the base.** The panel lines were square 1 × 0.6 mm channels on a face that prints on the bed. The layer over each channel bridged it along its whole length. PrusaSlicer's stability alert caught it; it neither failed the gate nor asked for support. The lines are now 50° V grooves, the same as the pommel's end face.
 
 ## Session-resume context

@@ -62,7 +62,7 @@ rim_cut = 20;
 base_l = 210;
 // Depth, front to back (mm). 88.9 = 3.5 in.
 base_w = 88.9;
-// Height of the slab (mm).
+// Height of the slab (mm). 11.5 or more: the feet's tenons must clear the cover.
 base_h = 14;
 // Hilt axis above the top of the base (mm).
 axis_h = 29.5;
@@ -218,11 +218,14 @@ x_bolt = -(sqrt(pow(r_clamp, 2) - pow(box_top, 2)) + 0.15 + bolt_flange_d / 2);
 rim_slant = atan(rim_cut / (2 * r_cup));   // the rim plane's tilt, pivoting on the back lip
 
 // Tear stroke: the steepest a torn tape can be pulled down off the teeth
-// before it lays on the cup's rim, at hilt x across the tape (degrees).
+// before it lays on the cup's rim, at hilt x across the tape (degrees). The
+// minimum can fall inside the tape, not at an edge, and the roll can sit
+// tape_float off centre either way, so it is sampled across that whole span.
 z_teeth = z_s + tower_l + teeth_out;
 function tear_deg(x) = atan2(teeth_y - sqrt(pow(r_cup, 2) - pow(x, 2)),
                              z_tip - (r_cup - x) * tan(rim_slant) - z_teeth);
-tear_min = min([for (x = [-tape_w / 2, 0, tape_w / 2]) tear_deg(x)]);
+tear_span = tape_w / 2 + tape_float;
+tear_min = min([for (i = [0 : 400]) tear_deg(-tear_span + i * tear_span / 200)]);
 
 echo(str("hilt ", z_tip, " long, tube ", z_core1, " tall in print; axle ", axle_y,
          " above the axis; full roll top ", axle_y + roll_od_max / 2, "; overall height ",
@@ -236,6 +239,8 @@ assert(r_fin <= axis_h - 0.5 && r_knurl <= axis_h - 1 && r_cup <= axis_h - 1,
            max(r_fin + 0.5, r_knurl + 1, r_cup + 1)));
 assert(teeth_y >= r_cup + 2, "the blade sits too low over the emitter cup");
 assert(base_l <= 248 && base_w <= 208, "the base no longer fits a 250 x 210 bed");
+assert(base_h - tenon_d >= cover_t + 0.5, str("the feet's tenons reach the cover: raise base_h to ",
+       tenon_d + cover_t + 0.5));
 assert(base_x0 + 5 < z_clamp0 && z_s + 14 < base_x0 + base_l - 5, "a foot falls off the end of the base");
 assert(axle_y - roll_od_max / 2 > -r_b, "the roll does not fit the bore");
 assert(roll_od_max >= core_id + 8, "roll_od_max is smaller than the core");
@@ -433,7 +438,7 @@ module clamp() {
         translate([0, 0, z_clamp0 + 1.5]) linear_extrude(box_l) bub_groove_2d();
         foot_hole(feet()[0]);
         // blind hole for the bolt's dowel, in the box's top face
-        translate([x_bolt, box_top, z_bolt]) td_hole(dowel_d + 0.1, 2 * (dowel_l / 2 + 0.3));
+        translate([x_bolt, box_top, z_bolt]) td_hole(dowel_d + trim_fit, 2 * (dowel_l / 2 + 0.3));
     }
 }
 module clamp_print() translate([0, 0, -z_clamp0]) clamp();
@@ -949,6 +954,7 @@ module fit_blade(dy = 0) intersection() { shroud(); translate([0, dy, 0]) blade_
 // stops on); pz lifts the pins, into the base's top skin.
 module fit_base(dx = 0, pz = 0) for (f = feet()) {
     intersection() { base_use(); translate([dx, 0, 0.05]) hilt() { clamp(); shroud(); } }
+    intersection() { translate([base_x0, 0, 0]) cover(); translate([dx, 0, 0.05]) hilt() { clamp(); shroud(); } }
     intersection() { base_pin_use(f); translate([dx, 0, 0.05]) hilt() { clamp(); shroud(); } }
     intersection() { base_use(); translate([0, -0.05, pz]) base_pin_use(f); }
 }
@@ -1000,7 +1006,7 @@ else if (part == "emitter") color(c_black) emitter();
 else if (part == "base-pin") color(c_grey) base_pin();
 else if (part == "coupon") coupon();
 else if (part == "fit-sleeves") fit_sleeves();
-else if (part == "fit-sleeves-ctrl") fit_sleeves(1.012);
+else if (part == "fit-sleeves-ctrl") fit_sleeves(1 + (sleeve_clear + 0.1) / r_sp);
 else if (part == "fit-liner") fit_liner();
 else if (part == "fit-liner-ctrl") fit_liner(-0.8);
 else if (part == "fit-liner-fwd-ctrl") fit_liner(0.8);
