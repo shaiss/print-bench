@@ -33,7 +33,7 @@ A desk tape dispenser that is also a desk object: a sci-fi sword hilt lying on a
 - [x] "Print this first" procedure in NOTES and on the page
 - [x] Frozen previews committed and `readme-gate.sh` green
 - [x] An independent review of the built geometry (printability, use, fidelity, code), each finding re-measured by a second agent, with every surviving should-fix item closed (NOTES, Bugs caught)
-- [ ] One real print recorded in NOTES: the eight questions under Session-resume context (post-merge; nothing has been printed)
+- [ ] One real print recorded in NOTES: the nine questions under Session-resume context (post-merge; nothing has been printed)
 - [ ] The owner's publish decision (Open decisions)
 
 ## Product page & shots (art direction)
@@ -54,11 +54,13 @@ A desk tape dispenser that is also a desk object: a sci-fi sword hilt lying on a
 
 ## Backlog, ranked by user value
 
-| # | Item | Why this rank | Cost |
+Rows are in rank order; the IDs are stable labels.
+
+| ID | Item | Why this rank | Cost |
 |---|---|---|---|
-| B1 | A pocket for a steel blade (a cut-down hacksaw blade or a commercial dispenser blade) as an option to the printed one | the cut is the product's one job, and a printed tooth is untested on polypropylene tape | a second channel depth and a coupon |
-| B2 | Crush ribs inside the sleeves, to take up the ~1 mm of axial float | the grip and clamp can shuffle a little along the tube | three bores, retuned on the coupon |
-| B3 | A ballast insert sized for coins or washers, paired with a cover that can't drop (a deeper latch or a sliding lip) | the ballast is not optional, most drawers have coins and few have steel shot, and lifted by the hilt the ballast hangs on the cover's four snap tabs | a tray part, a cover latch change and a cover retest |
+| B1 | A pocket for a steel blade (a cut-down hacksaw blade or a commercial dispenser blade) as an option to the printed one | the cut is the product's one job, and a printed tooth is untested on polypropylene tape. A wider-tipped printed blade is the cheaper first try (NOTES, queued engineering notes) | a second channel depth and a coupon |
+| B3 | A ballast insert sized for coins or washers, paired with a cover that can't drop (a deeper latch or a sliding lip) | the ballast is not optional, most drawers have coins and few have steel shot, and lifted by the hilt the ballast hangs on the cover's four snap tabs, the one structural joint no coupon or fit proof covers. Drik asked for it at #2, behind B1, at 08:23, 08:53 and 15:23, and at 14:36 called it the item he would act on first | a tray part, a cover latch change and a cover retest |
+| B2 | Crush ribs inside the sleeves, to take up the ~1 mm of axial float | the grip and clamp can shuffle a little along the tube, under load on every tear and every pickup. Behind B3 until field-test question 5 says whether the clamp shifts or creaks | three bores, retuned on the coupon |
 | B4 | The silver oval ring on the shroud's back | the one visible detail of the original not modelled | one trim part |
 | B5 | A label-panel insert you can print in a contrast colour, blank or with your own text | the blank panel reads as unfinished to some | one part; text stays the user's |
 | B6 | Centre the roll on the hub (the cutter is now wide enough for a roll anywhere on it; centring would let the land narrow again) | a closer-fitting cutter guides the tape better | a stop that prints: lugs on the arms were tried and read as thin walls |
@@ -89,3 +91,5 @@ A desk tape dispenser that is also a desk object: a sci-fi sword hilt lying on a
 | 2026-12-20 | `fit-trims` added, with a control; `fit-liner` gets a forward control | The bolt's flange sat inside the clamp band and no proof covered any trim; the aft liner control never reached the shroud |
 | 2026-12-20 | The blade clicks in on two catches (`blade_snap` 0.35), with `fit-blade-back-ctrl` | Nothing held it: tipped emitter-up past about 27° it would slide back into the well (calculated; the sweep found no stop). The owner's round-2 review asked for it; the round-2 triage covered Drik only (Jane's round-2 job failed) and left the owner's asks to the owner. The notches are cut for the largest catch, so retuning `blade_snap` reprints only the blade |
 | 2026-12-20 | Coin-and-washer ballast (now B3) above the oval ring (now B4), paired with a cover that can't drop | The owner's round-2 review: the ballast is not optional, coins are what people have, and the cover carries it when lifted |
+| 2026-12-20 | Backlog re-ranked: B1 first, B3 second, B2 third (IDs kept) | Drik put B3 at #2, behind B1, at 08:23 and 08:53 (round 3) and again at 15:23; at 14:36 he kept the order but called B3 the item he would act on first: the cover's tabs are the one structural joint with no coupon or proof, and a coin insert ends the bagging. With the owner's round-2 note, that outranks B2's crush ribs, which wait on field-test question 5 |
+| 2026-12-20 | The four interim reviews (Jane 08:22 and 08:50, Drik 08:23 and 08:53) are triaged | The 09:08 triage ran without GitHub access and recorded them as not landed. The round-4 triage ruled on them with Drik's 14:36 review; the page lines, the NOTES watch-list and this re-rank came from it |

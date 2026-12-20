@@ -33,7 +33,7 @@ Grey:
 Plus `saber-tape-dispenser-coupon`, the print-this-first fit coupon (68 minutes, 11 g).
 
 **You will also need:**
-- a roll of 3/4 in tape on a 1 in core, up to 55 mm across;
+- a roll of 3/4 in tape on a 1 in core, up to 55 mm across. Labels give the length, not the size across, so measure across the roll if you can. By calculation, a 1000 in desk roll is about 53 mm and fits. A 36 yd (1296 in) roll is 53 to 58 mm, depending on how thick the tape is: over 55, print with `roll_od_max` 58. Masking tape and the long 72 yd (2592 in) rolls usually come on a 3 in core, which this dispenser can't take at any setting: the hub can't grip a core that size;
 - ballast for the base: about 0.7 kg of steel shot, or coins or washers (these fill the bays at less weight), in small bags so it can't rattle. Without it the dispenser slides when you pull;
 - four stick-on rubber bumper feet, 10 mm (3/8 in) across. The cover's recesses are 10.5 mm, so 1/2 in feet won't sit in them.
 
@@ -58,7 +58,8 @@ Assembled it is 223 × 88.9 × 84.6 mm: the hilt overhangs the base at both ends
   - the grip, clamp and shroud stand on end;
   - the base prints top face down;
   - the cover prints inner face down
-- **Seam:** keep it off the show faces. An aligned seam stacks into one ridge the height of the part, 198 mm on the tube. As exported, the tube, clamp and shroud stand with their tops toward the back of the bed and the grip with its top toward the front. Turn the tube, clamp and shroud 180° on the bed and set the seam to Rear (Back in Bambu Studio): on all four it then runs down the underside, toward the base. A scarf seam, or painting the seam onto that side, works too
+- **Seam:** keep it off the show faces. An aligned seam stacks into one ridge the height of the part, 198 mm on the tube. As exported, the tube, clamp and shroud stand with their tops toward the back of the bed and the grip with its top toward the front. Turn the tube, clamp and shroud 180° on the bed and set the seam to Rear (Back in Bambu Studio): on all four it then runs down the underside, toward the base. A scarf seam, or painting the seam onto that side, works too. The seam also leaves a ridge inside the grip, the clamp and the shroud, where they slide on the tube. A scarf seam keeps it lowest. With the seam at Rear, turn the part a little back and forth about the tube as you slide it on (turn, don't tilt), and stop turning once the fins' ends are in the neck's slots (Assembly, step 1)
+- **Outer walls:** the grip's six fins stand about 86 mm tall as free rails above its collar, and the shroud's cutter tower has 1.6 mm walls beside the blade's grooves. On a fast profile those are the likeliest places to ripple or band. If they do, slow the outer perimeters for that part and reprint it. The times below are on PrusaSlicer's defaults, which are already slow
 - **Knurling:** the pommel ring's 80 ribs are about 0.6 mm across at the crest, with 0.6 mm between them at the root, close to a 0.4 mm nozzle's line width. Expect soft reeding, rounder and shallower than the renders show
 - **Printer:** a 250 × 210 × 220 mm build volume or larger. The tube needs 198 mm of height and the base 210 mm of bed. A 180 mm printer is too small
 - **Filament and time:** about 279 g and 26 h 41 m on PrusaSlicer's own slow defaults (3 perimeters, 20 % infill):
@@ -139,7 +140,7 @@ All parameters are at the top of `saber-tape-dispenser.scad`, grouped in Customi
 3. **Liner:** slide it into the slot from the front end, floor down. Its back end tucks under the clamp, and its two ears drop into the clamp's notch. The ears are what stop the clamp sliding forward.
 4. **Shroud:** slide it on, cutter tower up, until it seats on the tube's shoulder. Its collar holds the liner's front tongue down.
 5. **Back trim:** lay the lever plate on the shroud's back pad, its boss against the tube. Push the stud through the lever, the pad and the shroud's collar into the tube: this pin holds the shroud on, and its head holds the lever's front end down. It is a friction fit in the shroud, the one the coupon's block tunes with `side_fit`; if it won't go in, open that hole with a 6 mm drill. Push one rivet through the lever's front hole into the pad, a second hold on the lever. Push the other into the rear hole, in the lever's boss. Then push the button in. The pins are a friction fit, but not all in the same part. The stud grips only in the shroud: if it is loose, lower `side_fit` (the coupon's block says by how much) and reprint the shroud. The rear rivet and the button grip only in the lever: if one is loose, lower `trim_fit` (the coupon's rivet says by how much) and reprint the lever. The front rivet grips in both, 1.9 mm in the lever and its last 1.5 mm in the pad. If it is loose in the lever, reprint the lever as for the rear rivet. If it is loose in the pad, lower `side_fit` and reprint the shroud; that tightens the stud's hole too, and since the stud's head holds the lever down meanwhile, it can wait. If it won't go into the pad, open the pad's hole with a 3 mm drill.
-6. **Blade:** slide it into the cutter tower from behind, teeth first, until it clicks: two catches on its edges drop into notches in the tower and hold it there. To take it out, lift the roll out (the blade backs out into the well), then push the teeth back with the straight edge of a plastic card held across all of them. A coin's rim bears on one or two teeth and can burr them.
+6. **Blade:** slide it into the cutter tower from behind, teeth first, until it clicks: two catches on its edges drop into notches in the tower and hold it there. If it drags all along the slide, the first layer has probably flared the edges of its bed face: draw a file lightly along them, or reprint the blade (6 minutes) with your slicer's elephant-foot compensation raised. If it still drags, raise `blade_clear` by 0.05 and reprint the shroud: that opens the channel across the blade's thickness, and the notches the catches drop into. If it slides most of the way and then stops short of the click, that is the catches: lower `blade_snap` by 0.1 and reprint the blade. To take it out, lift the roll out (the blade backs out into the well), then push the teeth back with the straight edge of a plastic card held across all of them. A coin's rim bears on one or two teeth and can burr them.
 7. **Bolt:** press the dowel into the hole on top of the control box, then the bolt onto it.
 8. **Bubbles:** slide the strip into the box face's groove from the label end.
 9. **Emitter disc:** snap it into the cup.
@@ -151,11 +152,13 @@ All parameters are at the top of `saber-tape-dispenser.scad`, grouped in Customi
 
 ![Inside the base, as it prints: the three ballast bays, the ribs and the two socket boxes](previews/base-inside.png)
 
+**Set it down** with the lever plate to the wall, so the label panel and the control box (the show face) face you. There is no mirrored build. With the show face toward you the cutter is at the right-hand end, which suits a right-handed pull; left-handed, you pull across the show face, or turn the lever side toward you.
+
 **Load a roll.** Push the spool into the roll's core, either end first: the arms are chamfered at both ends, and the hub's spiral arms grip the core. Centre the roll on the hub. Hold the roll so the tape comes off the **top**, heading toward the cutter, sticky side down. Lower the spool's stubs into the two channels at the back of the liner's seats, then roll it forward until it stops. Lead the tape forward over the cutter's land and down over the teeth.
 
 ![The well from above with no roll: the liner, the spool in its seats, and the cutter tower](previews/well.png)
 
-**Use.** Pull the tape forward and up, then tear it down across the teeth, at up to about 45° below level: steeper, and the tape lays on the cup's rim. The pull drives the spool forward into its seats. It can only come out by going back and up, which is how you change a roll: roll the spool back to its channel (7 mm) and lift it out.
+**Use.** Pull the tape forward and up, then tear it down across the teeth, at up to about 45° below level: steeper, and the tape lays on the cup's rim. The pull drives the spool forward into its seats. It can only come out by going back and up, which is how you change a roll: roll the spool back to its channel (7 mm). Then pinch the roll by its sides where it stands above the tube, and lift it out. Lower down, the well's walls are about 1 mm from the roll and the hub fills the core, so there is nothing else to hold. The emptier the roll, the less of it stands above the tube to pinch.
 
 ![The cutter: the blade in the tower, its eleven teeth just past the land](previews/cutter.png)
 
@@ -165,10 +168,9 @@ All parameters are at the top of `saber-tape-dispenser.scad`, grouped in Customi
 - No light or sound: the original's electronics are not reproduced, and the emitter disc is a plain cap.
 - The cutter is printed plastic. Whether its teeth tear your tape as cleanly as a steel blade has not been tested. It has eleven teeth across 19.8 mm, so a roll pushed to one end of the hub runs up to 0.6 mm of tape past the last tooth. Step 7 of Print this first has you tear your own tape over it before you print the long parts. Printed teeth also dull long before anything else wears: when tearing gets ragged, reprint the blade alone (1 g, 6 minutes).
 - The hub grips the roll's core by keeping its arms bent, and PLA creeps under a constant load. After months with a roll on it the grip may relax and the roll turn loose. The spool set is a 6 g reprint; raise `hub_grip` to 0.5 for it if the grip was marginal from the start.
-- It takes tape up to 19 mm wide, on a 1 in core, on rolls up to 55 mm across.
+- It takes tape up to 19 mm wide, on a 1 in core, on rolls up to 55 mm across (58 mm if you print with `roll_od_max` 58).
 - A full roll stands higher out of the hilt than on the original, because the tube is narrower than the roll, and it sits further forward, almost against the cutter tower.
 - It stands 84.6 mm tall, against the 3 in (76 mm) published for the original. Its cutter tower stands over the cup as the photos show, which the published height cannot fit.
 - The silver oval ring on the back of the original's emitter shroud is not modelled.
-- There is no mirrored build. With the show face toward you the cutter is at the right-hand end, which suits a right-handed pull; left-handed, you pull across the show face, or turn the lever side toward you.
 
 This design copies the general shape of a licensed commercial dispenser. It carries no logo, no franchise name and no label text: the label panel is left blank.
