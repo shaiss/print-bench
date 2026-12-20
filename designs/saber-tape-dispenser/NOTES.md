@@ -289,7 +289,7 @@ Not reproduced:
   5. with ballast in the base, does the dispenser stay put when you pull tape one-handed, and does the clamp shift or creak on the tube when you pull (B2's ~1 mm of float, under load on every pull);
   6. does the cover stay snapped in with the ballast's weight on it;
   7. do the trim pins hold at `trim_fit` 0.1, as the coupon's rivet says, and does the stud hold in the shroud at the `side_fit` the coupon's block says;
-  8. does the blade click in at `blade_snap` 0.35, stay in with the hilt tipped emitter-up, and push back out with a coin; and does a tape edge catch in the slits beside the catches.
+  8. does the blade click in at `blade_snap` 0.35, stay in with the hilt tipped emitter-up, and push back out with a card across its teeth; and does a tape edge catch in the slits beside the catches.
 - Open, for the owner: whether this look-alike of a licensed commercial product belongs in the public catalog and on the site (`PM.md`, Open decisions).
 
 ## Field test log
