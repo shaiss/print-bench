@@ -36,7 +36,7 @@ Plus `saber-tape-dispenser-coupon`, the print-this-first fit coupon (68 minutes,
 
 **You will also need:**
 - a roll of 3/4 in tape on a 1 in core, up to 55 mm across: clear or invisible office tape, which is about 2 to 2.4 mil (0.05 to 0.06 mm) thick. Labels give the length, not the size across, so measure across the roll if you can. By calculation, a 1000 in desk roll is 50 to 55 mm and fits. A 36 yd (1296 in) roll is 54 to 60 mm, depending on how thick the tape and its core are: over 55, print with `roll_od_max` 58. A 36 yd roll of the thickest office tape can still come out over 58 and may not fit even at `roll_od_max` 58. Masking tape won't fit: at about 5 to 7 mil (0.13 to 0.17 mm) thick, even 1000 in of it is 70 mm or more across. It and the long 72 yd (2592 in) rolls also usually come on a 3 in core, which the hub can't grip;
-- ballast for the base: about 0.7 kg of steel shot, or coins or washers (these fill the bays at less weight), in small bags so it can't rattle. Without it the dispenser slides when you pull;
+- ballast for the base: about 0.7 kg of steel shot, or coins or washers (lighter in the same bays), in small bags so it rattles less. Without it the dispenser slides when you pull;
 - four stick-on rubber bumper feet, 10 mm (3/8 in) across. The cover's recesses are 10.5 mm, so 1/2 in feet won't sit in them.
 
 The parts print separately. The file to slice is the multi-object plate, `build/saber-tape-dispenser-plate.3mf`: twelve separate objects, each in its print orientation. Split it by colour in your slicer (silver: core, blade, silver-trim; black: grip, clamp, shroud, liner, spool, black-trim; grey: base, cover, base-pins). Press **Arrange** on each plate.
@@ -93,7 +93,7 @@ Four fits depend on your printer, and the coupon tests all four. The rings carry
 5. Push the pin through the standing block's side hole. That is the stud's hole in the shroud, the pin that holds the shroud on, printed lying on its side as the shroud prints it. It should go in with a firm push and hold.
    - Won't go in: raise `side_fit` by 0.05.
    - Falls out: lower it by 0.05.
-6. Print the `spool` set too (40 min, 6 g) and push the hub into the roll you will actually load: cardboard cores vary more than printers do. It should go in with a firm push and turn the roll with it.
+6. Print the `spool` set too (40 min, 6 g) and push the hub into the roll you will actually load: cardboard cores vary more than printers do. The hub's pin is not in yet, so lead with the end that has its socket, and push on the stub moulded on the other end, not on the arms: they are the spring that holds the core. The hub should go in with a firm push and turn the roll with it.
    - Spins loose in the core: raise `hub_grip` by 0.1 (0.4 → 0.5; it is in the file's Hidden section) and reprint the spool set.
    - Won't go in: lower it by 0.1.
 7. Print the `blade` alone (about 6 minutes, 1 g) and tear your own tape over its teeth by hand. Tearing is the dispenser's one job, you will do it every day, and nothing above tests it. If it won't tear your tape cleanly, stop here: the rest of the build can't fix that.
@@ -151,7 +151,7 @@ All parameters are at the top of `saber-tape-dispenser.scad`, grouped in Customi
 
 **Fit it to the base.** Stand the hilt in the base, the two feet in the two sockets. The feet differ in both directions, so they go in only one way round. Turn the whole thing over. From the open underside, push each base pin across its socket box: through the box's wall, the foot's tenon and the far wall, until its head stops on the box. The head is round, so the pin can sit any way round.
 
-**Ballast.** Fill it: it is not optional. Empty, the dispenser weighs about 280 g and slides at 1–2 N on a desk, about what it takes to pull tape off a roll. The three bays under the base hold about 150 cm³. Steel shot fills them with roughly 0.7 kg, which makes it several times harder to slide; coins or washers in small bags work too. Bag the ballast so it can't rattle, and lay all the bags in before the cover goes on, with the base held steady; don't half-seat the cover and fill under it. Then snap the cover in: it clips on four tabs, and the slot at the emitter end is for prying it out again. Stick the four 10 mm bumper feet into the recesses on the cover. Carry it with a hand under the base: the ballast rests on the cover, and its snap tabs have not been tested under that weight.
+**Ballast.** Fill it: it is not optional. Empty, the dispenser weighs about 280 g and slides at 1–2 N on a desk, about what it takes to pull tape off a roll. The three bays under the base hold about 150 cm³. Steel shot fills them with roughly 0.7 kg, which makes it several times harder to slide; coins or washers in small bags work too. Bag the ballast so it rattles less, and lay all the bags in before the cover goes on, with the base held steady; don't half-seat the cover and fill under it. Then snap the cover in: it clips on four tabs, and the slot at the emitter end is for prying it out again. Stick the four 10 mm bumper feet into the recesses on the cover. Carry it with a hand under the base: the ballast rests on the cover, and its snap tabs have not been tested under that weight.
 
 ![Inside the base, as it prints: the three ballast bays, the ribs and the two socket boxes](previews/base-inside.png)
 
