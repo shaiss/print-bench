@@ -6,6 +6,8 @@ A desk tape dispenser shaped like a sci-fi sword hilt lying on a panelled slab. 
 
 ![The assembled dispenser with a roll loaded: pommel, grip fins, clamp, label section with the roll, and the emitter shroud with the cutter](previews/hero.png)
 
+![The cutter: the blade in the tower, its eleven teeth just past the land](previews/cutter.png)
+
 ![From behind: the lever plate with its stud, two rivets and button](previews/back.png)
 
 ## What you get
@@ -159,8 +161,6 @@ All parameters are at the top of `saber-tape-dispenser.scad`, grouped in Customi
 ![The well from above with no roll: the liner, the spool in its seats, and the cutter tower](previews/well.png)
 
 **Use.** Pull the tape forward and up, then tear it down across the teeth, at up to about 45° below level: steeper, and the tape lays on the cup's rim. The pull drives the spool forward into its seats. It can only come out by going back and up, which is how you change a roll: roll the spool back to its channel (7 mm). Then pinch the roll by its sides where it stands above the tube, and lift it out. Lower down, the well's walls are about 1 mm from the roll and the hub fills the core, so there is nothing else to hold. The emptier the roll, the less of it stands above the tube to pinch.
-
-![The cutter: the blade in the tower, its eleven teeth just past the land](previews/cutter.png)
 
 ![The pommel end: the knurled ring and the end-face rings](previews/pommel.png)
 
