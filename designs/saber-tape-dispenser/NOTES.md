@@ -39,7 +39,7 @@ One entry file, `saber-tape-dispenser.scad`, with a `part` selector. The default
 - Single parts are also selectable on their own (`hub`, `bolt`, `rivet`, …).
 - Deliverable: the twelve as one multi-object plate, `build/saber-tape-dispenser-plate.3mf` (`ci.plate`). The parts print separately and in three colours, so the plate is a parts list to arrange per colour, not one print.
 - Coupon: `saber-tape-dispenser-coupon.scad` sets `part = "coupon"`.
-- Fit proofs, never printed (`ci.fitchecks`): `fit-sleeves`, `fit-liner`, `fit-roll`, `fit-spool`, `fit-spool-drop`, `fit-blade`, `fit-base`, `fit-trims`, their `-ctrl` twins, `fit-liner-fwd-ctrl` and `fit-base-cover-ctrl`.
+- Fit proofs, never printed (`ci.fitchecks`): `fit-sleeves`, `fit-liner`, `fit-roll`, `fit-spool`, `fit-spool-drop`, `fit-blade`, `fit-blade-in`, `fit-base`, `fit-trims`, their `-ctrl` twins, `fit-liner-fwd-ctrl`, `fit-blade-back-ctrl`, `fit-blade-fwd-ctrl` and `fit-base-cover-ctrl`.
 - `cutaway` and `kit` exist only for the preview cameras, and so do `show_roll` and `roll_od_shown`.
 
 ## Key decisions
@@ -61,6 +61,8 @@ One entry file, `saber-tape-dispenser.scad`, with a `part` selector. The default
 **D5 — A spring hub.** The hub's six spiral arms reach 0.4 mm past the core's bore (`hub_grip`), so a roll is gripped, not loose. Both ends of the arms are chamfered: they start 0.2 mm under the bore and reach full grip 1.5 mm in, so a core pushed straight on rides up them. Lugs to stop the core with the roll centred were tried and dropped: the only room for them is a 0.7 mm flare at the top of the print, which printcheck reads as a thin wall (92/100). The cutter is made wide enough for the roll anywhere on the hub instead (D6). One stub is moulded on the hub. The other is a pin pressed into a socket at the other end, because a hub with a stub at each end has no flat face to stand on. `hub_pin_fit` tunes that press fit on the coupon.
 
 **D6 — A printed blade.** The cutter is a 2 mm plate with eleven 60° teeth at a 1.8 mm pitch (19.8 mm across their bases), slid into a channel in the shroud's tower from behind. The tower's cheeks stand 1.5 mm above the blade's top face, 21.4 mm apart. A roll can sit up to 1.0 mm off centre (the hub floats 0.3 in the liner, the roll 0.7 along the hub), and 21.4 clears 19.05 mm tape at that offset with 0.18 mm to spare a side. The cheeks' inner top edges carry a 0.8 mm funnel, so a tape edge that lands on one slides into the channel. The tape runs from the top of the roll over the rear bar, along the land and down over the teeth. A printed PLA tooth has a tip radius of about 0.2 mm. Whether it tears your tape cleanly has not been tested. Swapping in a steel blade (a cut-down hacksaw blade or a commercial dispenser blade) is a backlog item: the channel would need a pocket for it.
+
+The blade clicks in. A 1 mm slit from its tail frees a 1.2 mm arm along each ear, 14 mm long, and near the tail each arm carries a catch that stands `blade_snap` (0.35 mm) into the groove's wall. The catch leads in at 30° to the slide and holds on a 45° back face. It drops into a notch cut in the wall: the largest catch the guard allows (0.5 mm) swept over the blade's 0.46 mm of play to its front stop, grown by `blade_clear`. A smaller catch shares that notch's holding face and sits inside it, so a blade reprinted at any `blade_snap` fits the shroud already printed. From where it is drawn (0.46 mm behind its front stop) the blade meets the holding face after 0.21 mm back; from home, where the land's slope keeps it, after about 0.67 mm. The arm reaches about 9.6 mm from its root to the catch, so springing it 0.35 mm bends the root 0.7 % (1.0 % at `blade_snap` 0.5, still under PLA's yield) for about 1.2 N a side. With friction at 0.3 that is about 2.5 N to push the blade home and 4.5 N to pull it back out; gravity on the 1 g blade is 0.01 N. Its free tail swings 1.6 times as far as the catch, 0.56 mm (0.82 at 0.5), into the 1 mm slit, and a guard keeps 0.15 mm of slit open. As the shroud prints, the notch's holding face faces up and the lead-in face over it stands about 60° from the bed, so the shroud still needs no support. Each notch leaves 0.95 mm of tower wall behind it, which caps `blade_clear` at 0.3. The slits lie under the band a tape edge can run in, but the taut tape runs from the rear bar to the teeth clear of the land; only the slack end after a tear lies on it. (Added in review round 2, from the owner's review: nothing held the blade; see Bugs caught.)
 
 **D7 — Every part prints without support.** That rule set most of the small shapes:
 - Horizontal holes are teardrops with 50° roofs, pointed at whichever side is up in print.
@@ -131,6 +133,7 @@ The 50° (not 45°) is deliberate: an exactly 45° face is a coin-flip for print
    - Will not go in → raise `side_fit` by 0.05.
    - Falls out → lower it by 0.05. (Added in review round 1, from the diff review: the stud's friction fit holds the shroud on, and the rivet tab's vertical hole cannot predict it.)
 5. Print the `spool` set as well (40 min, 6 g) and push the hub into the roll the owner will actually load. The coupon tunes the printer; nothing tunes the cardboard, and core bores vary more from brand to brand than printers do. Spins loose → raise `hub_grip` by 0.1 (it is in Hidden); will not go in → lower it by 0.1. (Added in review round 1, from Jane's review.)
+6. Print the `blade` alone (about 6 minutes, 1 g) and tear your own tape over its teeth by hand before the long parts. The cut is the product's one job and the action repeated most, thousands of times a year, and nothing else in this list tests it. If it will not tear cleanly, stop: that is field-test question 4 answered early, and a steel blade is B1. (Added in review round 2, from Drik's review.)
 
 `./scripts/render.sh saber-tape-dispenser --sweep sleeve_clear=0.10:0.30:0.05` prints a ladder of the sleeve fit in one go.
 
@@ -150,7 +153,8 @@ Each pair is intersected on its own, so a seam between two other parts can never
 - `fit-roll` — a 55 mm roll seated and at its drop-in position, against the tube, clamp, shroud and liner: empty. `-ctrl`: a 61 mm roll: interferes.
 - `fit-spool` — the spool's stubs in the liner's seats: empty. `-ctrl`: lifted 0.6 mm into the roof, more as `stub_clear` grows: interferes.
 - `fit-spool-drop` — the way in: each stub swept down its channel from above the rim, then forward along the floor onto the seat: empty. `-ctrl`: dropped straight onto the seat, into the roof that holds it: interferes.
-- `fit-blade` — the blade in its channel: empty. `-ctrl`: lifted 0.5 mm, more as `blade_clear` grows: interferes.
+- `fit-blade` — the blade in its channel, its two catches clear in their notches, where it is drawn and slid forward to 0.01 mm short of its front stop: empty. `-ctrl`: lifted 0.5 mm, more as `blade_clear` grows: interferes. `fit-blade-back-ctrl`: slid back along the channel by 2 × `blade_clear` + 0.3 mm, so a catch stands in its way: interferes. `fit-blade-fwd-ctrl`: slid 0.05 mm past its front stop, the ears into the grooves' sloped ends: interferes, so the 0.46 mm the notches are swept over is the real stop. Before the catches, the blade swept back 40 mm met nothing.
+- `fit-blade-in` — the blade going in from behind, at 12 points 0.5 to 6 mm behind where it is drawn (about 1 to 6.5 mm short of home), each arm swung in about its root until its catch stands 0.05 mm inside the groove's wall: empty, so nothing but the catches stands in its way. `-ctrl`: the arms not swung: interferes.
 - `fit-base` — the feet's tenons in the base sockets and clear of the cover, with the base pins through them, the hilt 0.05 mm above its shoulders, and the pins' heads under the base's top skin: empty. `-ctrl`: slid 1.2 mm along the axis, and the pins lifted 0.5 mm: interferes. `fit-base-cover-ctrl`: the cover lifted until it stands 0.5 mm into the tenons' ends (3.55 mm at the defaults), because the first control never reaches the cover term: interferes.
 - `fit-trims` — every trim against what it sits on or passes through (lever, stud, rivets, button, bolt, dowel, bubbles, emitter disc), each 0.05 mm off its seat (the dowel 0.1 off the bolt): empty. `-ctrl`: each pushed 0.5 mm onto its seat, the dowel 1 mm into the bolt, past its blind hole's 0.3 mm of end play: interferes. It needs `trim_fit` and `side_fit` above 0: at 0 the pins are line-on-line in their holes, a press fit, and the proof itself fails.
 
@@ -165,7 +169,7 @@ Each pair is intersected on its own, so a seam between two other parts can never
 | `clamp` | 60 × 63 × 35.5 | 1 h 21 m, 18.0 g |
 | `shroud` | 55.5 × 80 × 37 | 1 h 23 m, 18.2 g |
 | `liner` | 78 × 24 × 35 | 1 h 19 m, 15.3 g |
-| `blade` | 23.5 × 20.4 × 2 | 5 m, 1.0 g |
+| `blade` | 24.5 × 20.4 × 2 | 6 m, 1.0 g |
 | `base` | 210 × 88.9 × 14 | 5 h 40 m, 66.8 g |
 | `cover` | 206 × 86.5 × 2 | 3 h 16 m, 34.5 g |
 | `spool` | 36 × 26 × 22 | 40 m, 5.7 g |
@@ -174,15 +178,15 @@ Each pair is intersected on its own, so a seam between two other parts can never
 | `base-pins` | 24 × 15 × 4 | 4 m, 0.8 g |
 | `saber-tape-dispenser-coupon` | 107 × 81 × 13 | 1 h 08 m, 11.3 g |
 
-The eight fit proofs are empty, and their ten controls interfere (fit-sleeves 2632, fit-liner 96 aft and 48 forward, fit-roll 298, fit-spool 118, fit-spool-drop 16, fit-blade 44, fit-base 1960 and its cover control 24, fit-trims 8668 facets). The plate holds 12 separate objects, as declared.
+The nine fit proofs are empty, and their thirteen controls interfere (fit-sleeves 2632, fit-liner 96 aft and 48 forward, fit-roll 298, fit-spool 118, fit-spool-drop 16, fit-blade 124 and its back and forward controls 24 each, fit-blade-in 418, fit-base 1960 and its cover control 24, fit-trims 8668 facets). The plate holds 12 separate objects, as declared.
 
 **Support-free, checked, not assumed.** printcheck reads face angles. A feature that starts in mid-air can still score 100/100. So every part was also sliced a second time with PrusaSlicer's automatic supports switched on. The pass mark is zero support material in the G-code. Every part passes. Five did not on the first try; see Bugs caught.
 
-**Off-default parameters, tried.** A parameter that only works at its default is not a parameter. The knobs on the page were rendered off-default, and each part was printchecked, with all eighteen fit proofs and controls run:
+**Off-default parameters, tried.** A parameter that only works at its default is not a parameter. The knobs on the page were rendered off-default, and each part was printchecked, with every fit proof and control of the time run. After the blade's catches, thirteen of these configurations, every blade knob among them, were run again with all twenty-two:
 
 | Override | Result |
 |---|---|
-| `label_d` 41, 42, 43, 45, 45.4 | 100/100 on every part; the eight fits empty, the ten controls interfere |
+| `label_d` 41, 42, 43, 45, 45.4 | 100/100 on every part; the fits empty, the controls interfere |
 | `label_d` 46, 47, 47.8 (the photo measurement) with `axis_h` 29.8, 30.3, 30.7 | the same |
 | `label_d` 45.5 at the default `axis_h` | the render stops and names the `axis_h` it needs (the fins would reach the base) |
 | `label_d` 40 | the render stops: the spool would ride 0.3 mm under the liner's rim |
@@ -193,6 +197,8 @@ The eight fit proofs are empty, and their ten controls interfere (fit-sleeves 26
 | `rim_cut` 18.9 / 20.6 | the render stops: a 44.9° tear lays on the rim / the front lip reaches the flare, and each names a value that passes (18.99 / 20.52; 19 and 20.5 pass) |
 | `label_d` 47.8, `axis_h` 30.7, `tape_w` 12.7 and `roll_od_max` 45 together; `tape_w` 12.7 with `roll_od_max` 40 | clean (the first was a 75/100 liner before `hook` was derived) |
 | `sleeve_clear` 0.10, 0.30; `liner_clear` 0.3; `stub_clear` 0.6; `blade_clear` 0.3; `trim_fit` 0.05, 0.2 | clean, every control still interferes |
+| `blade_snap` 0.1, 0.5; `blade_clear` 0.05, and 0.3 with `blade_snap` 0.5 | clean, every control still interferes. The shroud is byte-identical at every `blade_snap`, so the 0.5 run is also a 0.5 blade in a 0.35 shroud. `blade_clear` 0.3 is the guard's boundary: it leaves 0.8 mm of wall behind the notches; at 0.31 the render stops and names 0.3 |
+| `blade_snap` 0.05 or 0.55 | the render stops: under 0.1 the catches barely hold, over 0.5 their arms bend past what PLA takes again and again |
 | `shroud_l` 20, 22, 25, 27, 30, 33, each with `rim_cut` inside its window; `neck_l` 36 | clean (at `neck_l` 37 the core warns of thin comb edges, 92/100) |
 | `base_w` 80, 100, 115, 130, 160, 200; `grip_l` 87.5 | clean |
 | `base_w` 74.4; `base_h` 11.5; `clamp_l` 33.5; `neck_l` 13.4; `wall` 2.0; `core_id` 20.4; `pin_clear` 0.8; `tape_w` 7.6; `grip_l` 88; `label_l` 35 with `roll_od_max` 34; `shroud_l` 37.7 with `rim_cut` 21.2; `shroud_l` 16.49 with `rim_cut` 0 | clean: each is a guard's boundary. One step past it the render stops, and the message names this value (for `wall` and `pin_clear`, the limit crossed; for `grip_l`, how much to shorten it) |
@@ -269,6 +275,7 @@ Not reproduced:
   - Documented: `fit-trims` fails at `trim_fit` or `side_fit` 0 (the pins line-on-line, a press fit, by design), and the page now says `trim_fit` is on diameter for the pins and on each side for the bubbles' groove.
   - Refuted on re-measurement and not changed: a coarse-`$fn` grip, the shroud's shoulder, and the tooth-count assert (sound, just never the binding one).
 - **"Long bridging extrusions" on the base.** The panel lines were square 1 × 0.6 mm channels on a face that prints on the bed. The layer over each channel bridged it along its whole length. PrusaSlicer's stability alert caught it; it neither failed the gate nor asked for support. The lines are now 50° V grooves, the same as the pommel's end face.
+- **Nothing held the blade** (review round 2). It slides into the tower from behind and stops against the front, but nothing stopped it going back: slid back along its channel up to 40 mm, against the shroud and every other part, it met nothing. On the desk the land's 10° slope keeps it home. Tipped emitter-up past about 27° (that slope plus PLA's friction angle), as when someone picks it up by the hilt, it slides back and drops into the well. Raised by the owner's review, confirmed by that sweep, with a control that showed the sweep could fail (slid 1 mm forward, the blade meets its stop). It now clicks in on two catches (D6), and `fit-blade-back-ctrl` shows a catch stands in its way: the same sweep meets one from 0.21 mm back. Whether they hold is field-test question 8. Verifying them found two more gaps: each notch was cut from its own catch, so a blade reprinted at `blade_snap` 0.5 pressed into a 0.35 shroud at its front stop (the notches are now cut for the largest catch), and no check pinned that front stop or the blade's way in (now `fit-blade-fwd-ctrl` and `fit-blade-in`). A first pass put the catches on 12 mm arms; working the strain through put the root at 1.1 % for the default and 1.6 %, PLA's yield, at the guard's top, so the arms became 14 mm.
 
 ## Session-resume context
 
@@ -278,10 +285,11 @@ Not reproduced:
   1. does the coupon's sleeve ring slide on at 0.15 without rattle, and does the hub pin press in at 0;
   2. does the grip slide the full length of the tube, and does the clamp's foot line up with the shroud's when both stand in the base;
   3. does a roll of your tape go onto the hub by hand and stay gripped, and does the spool drop in, roll forward and stay put under a hard pull;
-  4. does the printed blade tear the tape cleanly, and does the tape catch on the cheeks or lay on the cup's rim when torn. If the blade fails, that is the steel-blade backlog item;
-  5. with ballast in the base, does the dispenser stay put when you pull tape one-handed;
+  4. does the printed blade tear the tape cleanly, and does the tape catch on the cheeks or lay on the cup's rim when torn. Note where the tape's end rests after a tear: free past the teeth, or tucked where it needs fishing out (B6 is the lever if it fishes). If the blade fails, that is the steel-blade backlog item;
+  5. with ballast in the base, does the dispenser stay put when you pull tape one-handed, and does the clamp shift or creak on the tube when you pull (B2's ~1 mm of float, under load on every pull);
   6. does the cover stay snapped in with the ballast's weight on it;
-  7. do the trim pins hold at `trim_fit` 0.1, as the coupon's rivet says, and does the stud hold in the shroud at the `side_fit` the coupon's block says.
+  7. do the trim pins hold at `trim_fit` 0.1, as the coupon's rivet says, and does the stud hold in the shroud at the `side_fit` the coupon's block says;
+  8. does the blade click in at `blade_snap` 0.35, stay in with the hilt tipped emitter-up, and push back out with a coin; and does a tape edge catch in the slits beside the catches.
 - Open, for the owner: whether this look-alike of a licensed commercial product belongs in the public catalog and on the site (`PM.md`, Open decisions).
 
 ## Field test log

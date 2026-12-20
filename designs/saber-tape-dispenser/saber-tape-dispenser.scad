@@ -18,7 +18,7 @@
 // print-this-first coupon, or a boolean fit proof (ci.fitchecks, never
 // printed). Sets: spool = hub + hub pin, silver-trim = bolt + its dowel +
 // bubbles + stud + 2 rivets, black-trim = lever + button + emitter disc, base-pins = 2 pins.
-part = "assembly"; // [assembly, cutaway, kit, core, grip, clamp, shroud, liner, blade, base, cover, spool, silver-trim, black-trim, base-pins, hub, hub-pin, bolt, dowel, bubbles, stud, rivet, lever, button, emitter, base-pin, coupon, fit-sleeves, fit-sleeves-ctrl, fit-liner, fit-liner-ctrl, fit-liner-fwd-ctrl, fit-roll, fit-roll-ctrl, fit-spool, fit-spool-ctrl, fit-spool-drop, fit-spool-drop-ctrl, fit-blade, fit-blade-ctrl, fit-base, fit-base-ctrl, fit-base-cover-ctrl, fit-trims, fit-trims-ctrl]
+part = "assembly"; // [assembly, cutaway, kit, core, grip, clamp, shroud, liner, blade, base, cover, spool, silver-trim, black-trim, base-pins, hub, hub-pin, bolt, dowel, bubbles, stud, rivet, lever, button, emitter, base-pin, coupon, fit-sleeves, fit-sleeves-ctrl, fit-liner, fit-liner-ctrl, fit-liner-fwd-ctrl, fit-roll, fit-roll-ctrl, fit-spool, fit-spool-ctrl, fit-spool-drop, fit-spool-drop-ctrl, fit-blade, fit-blade-ctrl, fit-blade-back-ctrl, fit-blade-fwd-ctrl, fit-blade-in, fit-blade-in-ctrl, fit-base, fit-base-ctrl, fit-base-cover-ctrl, fit-trims, fit-trims-ctrl]
 
 /* [Tape roll] */
 // Tape width (mm). 19.05 = 3/4 in.
@@ -95,6 +95,12 @@ foot_clear = 0.3;
 pin_clear = 0.4;
 // Blade in its channel, each face (mm).
 blade_clear = 0.15;
+// How far each of the blade's two catches stands into the wall of its
+// groove (mm). The catches ride on sprung arms and click into notches when
+// the blade is home, so it can't slide back out. Raise it if the blade
+// slides back; lower it if it won't click in. 0.1 to 0.5; the blade is a
+// 6-minute reprint, and any blade fits any shroud.
+blade_snap = 0.35;
 
 /* [Preview] */
 // Draw a tape roll and its tape on the assembled preview, to see how the
@@ -135,6 +141,15 @@ r_col = r_t + 2.8; col_l = 10.5; r_cup = r_t + 5.3; cup_wall = 2.2; flare_deg = 
 tower_w = 27; tower_l = 19; teeth_y = r_t + 13.8; land_deg = 10; cheek_h = 1.5; bar_l = 3;
 land_w = 21.4; groove_d = 1.2; blade_t = 2.0; teeth_out = 1.6; funnel = 0.8;
 tooth_pitch = 1.8; tooth_deg = 60;
+// blade catches: an arm along each ear, freed by a slit from the tail, with
+// a bump that clicks into a notch in the groove's wall
+snap_w = 1.2; snap_slit = 1.0; snap_l = 14; snap_from_tail = 3;
+// the largest catch blade_snap allows: every notch is cut for it, so a blade
+// reprinted at any blade_snap still fits the shroud you have
+snap_max = 0.5;
+// the blade slides this far forward from where it is drawn to its stop:
+// the ears' chamfers sit 0.2 + 0.2 * 1.3 behind the grooves' sloped ends
+blade_play = 0.46;
 disc_t = 2.0;
 
 // roll station
@@ -279,6 +294,9 @@ assert(r_fin <= axis_h - 0.5 + 1e-6 && r_knurl <= axis_h - 1 + 1e-6 && r_cup <= 
        str("a fin, the knurled ring or the emitter cup reaches the base: raise axis_h to ",
            r_up(max(r_fin + 0.5, r_knurl + 1, r_cup + 1))));
 assert(teeth_y >= r_cup + 2, "the blade sits too low over the emitter cup");
+assert(blade_snap >= 0.1 - 1e-6 && blade_snap <= snap_max + 1e-6, "blade_snap from 0.1 to 0.5: under it the catches barely hold, over it their arms bend past what PLA takes again and again");
+assert(tower_w / 2 - (land_w / 2 + groove_d + snap_max + blade_clear) >= 0.8 - 1e-6,
+    str("the catches' notches leave under 0.8 mm of tower wall: blade_clear at most ", r_dn(tower_w / 2 - land_w / 2 - groove_d - snap_max - 0.8)));
 assert(base_l <= 248 && base_w <= 208, "the base no longer fits a 250 x 210 bed");
 // the long panel lines either side of the sockets leave a 0.8 mm land, the
 // feature floor, between their grooves and the sockets' chamfered mouths, on
@@ -558,6 +576,7 @@ module shroud() {
                 polygon([[land_w / 2 - 1, cheek_h - funnel - 1], [land_w / 2 + funnel + 1, cheek_h + 1], [land_w / 2 - 1, cheek_h + 1]]);
         }
         blade_mouth_relief();
+        snap_notches();
         // stud through pad and collar; blind rivet hole in the pad
         x_hole(stud_d + side_fit, r_sp - 1, x_lev + 1, z_pin);
         x_hole(rivet_d + side_fit, x_lev_out - rivet_l - 0.3, x_lev + 1, z_r2);
@@ -657,19 +676,71 @@ module spool_use(z = z_seat, dy = 0) translate([0, axle_y + dy, z]) rotate([0, 9
 
 // ---- blade: silver plate with teeth, slides into the tower from behind ---------
 // Local frame: X across, -Y toward the teeth, Z thickness. Prints flat.
-module blade() {
-    l = tower_l / cos(land_deg) - 0.5;
+blade_l = tower_l / cos(land_deg) - 0.5;
+blade_e = land_w / 2 + groove_d - 0.15;   // ears' outer edge, 0.15 off the grooves' walls
+snap_h = 0.15 + blade_snap;               // a catch's height off its ear
+// One catch, on the +x ear, in the blade's frame. It leads in at 30 degrees
+// as the blade goes in, teeth first, and holds on a 45 degree back face.
+// h is its height off the ear.
+module snap_bump_2d(h = snap_h) let (y4 = blade_l - snap_from_tail, y3 = y4 - h, y2 = y3 - 0.8, y1 = y2 - h / tan(30))
+    polygon([[blade_e - 0.2, y1], [blade_e, y1], [blade_e + h, y2], [blade_e + h, y3], [blade_e, y4], [blade_e - 0.2, y4]]);
+// The slit that frees the +x arm, open at the tail, round at its root.
+snap_x0 = blade_e - snap_w - snap_slit;           // the slit's inner edge
+snap_y0 = blade_l - snap_l + snap_slit / 2;       // the slit's root
+module snap_slit_2d() hull() {
+    translate([snap_x0 + snap_slit / 2, snap_y0]) circle(d = snap_slit, $fn = 24);
+    translate([snap_x0, snap_y0]) square([snap_slit, snap_l]);
+}
+// Springing the catch in by blade_snap swings the arm's free tail further,
+// by the cantilever's ratio for a load short of its end. The slit must
+// still stand open then, and the catch never gets a slit too narrow to pass.
+snap_yc = blade_l - snap_from_tail - snap_h - 0.4;   // the catch's top, its middle
+snap_tail = blade_snap * (1 + 1.5 * (blade_l - snap_yc) / (snap_yc - snap_y0));
+assert(snap_slit >= 0.8 - 1e-6, "the blade's catch slits under 0.8 mm (two extrusion widths) close as they print");
+assert(snap_slit - snap_tail >= 0.15 - 1e-6,
+    str("the blade's catch slits close as the arms spring: the tail swings ", r_dn(snap_tail), " mm into a ", snap_slit, " mm slit; keep 0.15 mm open"));
+module blade() linear_extrude(blade_t) blade_2d();
+module blade_2d() {
+    l = blade_l;
     n = floor((land_w - 1) / tooth_pitch);
     th = (tooth_pitch / 2) / tan(tooth_deg / 2);
-    linear_extrude(blade_t) {
-        let (e = land_w / 2 + groove_d - 0.15, i = land_w / 2 - 0.2)
-            polygon([[-e, l], [e, l], [e, 1.7 + 1.3 * (e - i)], [i, 1.7], [-i, 1.7], [-e, 1.7 + 1.3 * (e - i)]]);
-        translate([-(land_w - 0.4) / 2, -teeth_out + th - eps]) square([land_w - 0.4, 2 + teeth_out - th]);
-        for (i = [0 : n - 1]) translate([(i - (n - 1) / 2) * tooth_pitch, -teeth_out])
-            polygon([[-tooth_pitch / 2, th], [-0.22, 0], [0.22, 0], [tooth_pitch / 2, th]]);
+    difference() {
+        union() {
+            let (e = blade_e, i = land_w / 2 - 0.2)
+                polygon([[-e, l], [e, l], [e, 1.7 + 1.3 * (e - i)], [i, 1.7], [-i, 1.7], [-e, 1.7 + 1.3 * (e - i)]]);
+            translate([-(land_w - 0.4) / 2, -teeth_out + th - eps]) square([land_w - 0.4, 2 + teeth_out - th]);
+            for (i = [0 : n - 1]) translate([(i - (n - 1) / 2) * tooth_pitch, -teeth_out])
+                polygon([[-tooth_pitch / 2, th], [-0.22, 0], [0.22, 0], [tooth_pitch / 2, th]]);
+            for (m = [0, 1]) mirror([m, 0, 0]) snap_bump_2d();
+        }
+        for (m = [0, 1]) mirror([m, 0, 0]) snap_slit_2d();
     }
 }
-module blade_use() land_frame() multmatrix([[1, 0, 0, 0], [0, 0, 1, -blade_t], [0, -1, 0, 0], [0, 0, 0, 1]]) blade();
+// The blade as it goes in: each arm swung in about the root of its slit,
+// its catch's top moving d inward (d = blade_snap + c leaves it c inside
+// the groove's wall).
+module blade_sprung_2d(d) let (y2 = blade_l - snap_from_tail - snap_h - 0.8,
+        box = [blade_e + snap_h + 1 - snap_x0 - snap_slit / 2, snap_l + 1]) {
+    difference() {
+        blade_2d();
+        for (m = [0, 1]) mirror([m, 0, 0]) translate([snap_x0 + snap_slit / 2, snap_y0]) square(box);
+    }
+    for (m = [0, 1]) mirror([m, 0, 0])
+        translate([snap_x0 + snap_slit, snap_y0]) rotate(atan(d / (y2 - snap_y0))) translate([-snap_x0 - snap_slit, -snap_y0])
+            intersection() { blade_2d(); translate([snap_x0 + snap_slit / 2, snap_y0]) square(box); }
+}
+// The blade's frame in place; `back` slides it back along its channel.
+module blade_frame(back = 0) land_frame() translate([0, 0, -back])
+    multmatrix([[1, 0, 0, 0], [0, 0, 1, -blade_t], [0, -1, 0, 0], [0, 0, 0, 1]]) children();
+module blade_use(back = 0) blade_frame(back) blade();
+// The notches the catches click into, cut in the grooves' walls: the largest
+// catch blade_snap allows, swept over the blade's play to its front stop and
+// grown by blade_clear, the grooves' own height. A smaller catch shares its
+// holding face and sits inside it. The holding face faces up as the shroud
+// prints, and the lead-in face over it stands at 60 degrees.
+module snap_notches() blade_frame() for (m = [0, 1]) mirror([m, 0, 0])
+    translate([0, 0, -blade_clear]) linear_extrude(blade_t + 2 * blade_clear)
+        offset(delta = blade_clear) hull() { snap_bump_2d(0.15 + snap_max); translate([0, -blade_play]) snap_bump_2d(0.15 + snap_max); }
 
 // ---- small parts ------------------------------------------------------------------
 // Emitter disc: closes the cup over the tube's open end, clicks past a ridge.
@@ -1039,7 +1110,14 @@ module fit_spool_drop(back = hook) let (lift = y_rim - axle_y + stub_d / 2 + 1)
             hull() { stub_use(e, z_seat - back, 0); stub_use(e, z_seat, 0); }
         }
     }
-module fit_blade(dy = 0) intersection() { shroud(); translate([0, dy, 0]) blade_use(); }
+module fit_blade(dy = 0, back = 0) intersection() { shroud(); translate([0, dy, 0]) blade_use(back); }
+// The blade going in, at 12 points 0.5 to 6 mm behind where it is drawn,
+// its arms sprung so each catch stands 0.05 inside its groove's wall, or not.
+module fit_blade_in(sprung = true) intersection() {
+    shroud();
+    for (b = [0.5 : 0.5 : 6]) blade_frame(b) linear_extrude(blade_t)
+        if (sprung) blade_sprung_2d(blade_snap + 0.05); else blade_2d();
+}
 // The pins' heads against the base too (each pin 0.05 off the socket box it
 // stops on); pz lifts the pins, into the base's top skin, and cz the cover,
 // 0.5 into the feet's tenons.
@@ -1109,8 +1187,12 @@ else if (part == "fit-spool") fit_spool();
 else if (part == "fit-spool-ctrl") fit_spool(0.6 + (stub_clear - 0.4) / (2 * cos(50)));
 else if (part == "fit-spool-drop") fit_spool_drop();
 else if (part == "fit-spool-drop-ctrl") fit_spool_drop(0);
-else if (part == "fit-blade") fit_blade();
+else if (part == "fit-blade") { fit_blade(); fit_blade(0, -(blade_play - 0.01)); }
 else if (part == "fit-blade-ctrl") fit_blade(0.5 + (blade_clear - 0.15) / cos(land_deg));
+else if (part == "fit-blade-back-ctrl") fit_blade(0, 2 * blade_clear + 0.3);
+else if (part == "fit-blade-fwd-ctrl") fit_blade(0, -(blade_play + 0.05));
+else if (part == "fit-blade-in") fit_blade_in();
+else if (part == "fit-blade-in-ctrl") fit_blade_in(false);
 else if (part == "fit-base") fit_base();
 else if (part == "fit-base-ctrl") fit_base(1.2, 0.5);
 else if (part == "fit-base-cover-ctrl") fit_base(0, 0, base_h - tenon_d - cover_t + 0.55);

@@ -40,11 +40,30 @@ fit-spool          empty
 fit-spool-ctrl     interferes
 fit-spool-drop     empty
 fit-spool-drop-ctrl interferes
-# fit-blade: the blade in its channel in the cutter tower.
+# fit-blade: the blade in its channel in the cutter tower, its two catches
+#   clear in their notches, both where it is drawn and slid forward to
+#   0.01 mm short of its front stop (blade_play, 0.46 mm).
 # fit-blade-ctrl: the blade lifted 0.5 mm (more as blade_clear grows), into
 #   the rear bar and grooves.
+# fit-blade-back-ctrl: the blade slid back along its channel by
+#   2 * blade_clear + 0.3 mm, so each catch stands in its notch's holding
+#   face. Zero facets here would mean nothing stops the blade sliding back
+#   out, which is how it was before the catches.
+# fit-blade-fwd-ctrl: the blade slid forward 0.05 mm past blade_play, its
+#   ears into the grooves' sloped ends. With fit-blade, this pins
+#   blade_play to the real front stop, which the notches are swept to.
 fit-blade          empty
 fit-blade-ctrl     interferes
+fit-blade-back-ctrl interferes
+fit-blade-fwd-ctrl interferes
+# fit-blade-in: the blade going in from behind, at 12 points 0.5 to 6 mm
+#   behind where it is drawn (about 1 to 6.5 mm short of its front stop),
+#   its arms sprung so each catch stands 0.05 mm inside its groove's wall:
+#   nothing but the catches stands in its way.
+# fit-blade-in-ctrl: the same, the arms not sprung: the catches ride the
+#   groove walls.
+fit-blade-in       empty
+fit-blade-in-ctrl  interferes
 # fit-base: the feet's tenons in the base sockets and clear of the cover,
 #   the base pins through the tenons (hilt 0.05 mm above the shoulders it
 #   rests on), and the pins' heads under the base's top skin (each 0.05 mm

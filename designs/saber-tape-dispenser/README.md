@@ -1,6 +1,6 @@
 # saber-tape-dispenser — a sword-hilt tape dispenser for your desk
 
-A desk tape dispenser shaped like a sci-fi sword hilt lying on a panelled slab. A roll of 3/4 in tape drops into a well in the hilt's silver label section, and the tape runs forward over a toothed blade on the emitter shroud. The hilt pins to a base with ballast bays: filled, it stays put when you pull; empty, it is too light and slides. It prints in three colours with no supports on any part, and it goes together with printed pins: no glue, no screws.
+A desk tape dispenser shaped like a sci-fi sword hilt lying on a panelled slab. A roll of 3/4 in tape drops into a well in the hilt's silver label section, and the tape runs forward over a toothed blade on the emitter shroud. The hilt pins to a base with ballast bays. Filled, it should stay put when you pull; empty, it is too light and slides. That is calculated, not measured: nothing here has been printed yet. It prints in three colours with no supports on any part, and it goes together with printed pins and snaps, no glue and no screws. Besides the tape, all you add is the ballast and four stick-on feet.
 
 ![Studio render of the assembled dispenser, path-traced from the printable parts in one colour (gunmetal) with no roll](previews/product-hero.png)
 
@@ -14,7 +14,7 @@ Twelve printed parts and print sets, in three colours.
 
 Silver:
 - `core` — the tube: knurled pommel ring, ribbed neck, label section with the roll well (Ø 54 × 198 mm, prints standing)
-- `blade` — the toothed cutter plate (23.5 × 20.4 × 2 mm)
+- `blade` — the toothed cutter plate, with two catches that click it in (24.5 × 20.4 × 2 mm)
 - `silver-trim` — the bolt and its dowel, the strip of five bubbles, the stud and two rivets
 
 Black:
@@ -31,6 +31,11 @@ Grey:
 - `base-pins` — the two pins that lock the hilt to the base
 
 Plus `saber-tape-dispenser-coupon`, the print-this-first fit coupon (68 minutes, 11 g).
+
+**You will also need:**
+- a roll of 3/4 in tape on a 1 in core, up to 55 mm across;
+- ballast for the base: about 0.7 kg of steel shot, or coins or washers (these fill the bays at less weight), in small bags so it can't rattle. Without it the dispenser slides when you pull;
+- four stick-on rubber bumper feet, 10 mm (3/8 in) across. The cover's recesses are 10.5 mm, so 1/2 in feet won't sit in them.
 
 The parts print separately. The file to slice is the multi-object plate, `build/saber-tape-dispenser-plate.3mf`: twelve separate objects, each in its print orientation. Split it by colour in your slicer (silver: core, blade, silver-trim; black: grip, clamp, shroud, liner, spool, black-trim; grey: base, cover, base-pins). Press **Arrange** on each plate.
 
@@ -60,13 +65,14 @@ Assembled it is 223 × 88.9 × 84.6 mm: the hilt overhangs the base at both ends
   - silver: 80 g, of which the tube is 77 g and 5 h 46 m;
   - black: 97 g, of which the grip is 6 h;
   - grey: 102 g
+- **Small parts:** the `silver-trim` and `black-trim` sets include the rivets, stud, button, dowel and bubbles strip, the parts that go missing between the printer and the desk. Print them last and keep them in a tray until you assemble
 - **Print the coupon first** (below)
 
-Nothing here has been printed yet. Every part passes the repo's printability gate and a test-slice. Eight fit proofs show the parts clear each other as assembled and the spool's way into its seats is open, and each proof has a control that fails, so the proof can fail. The fits are calculated, not field-tested.
+Nothing here has been printed yet. Every part passes the repo's printability gate and a test-slice. Nine fit proofs show the parts clear each other as assembled and the spool's and the blade's ways in are open, and each proof has a control that fails, so the proof can fail. Two more controls pin the blade: its catches stand in its way if it slides back, and it stops forward where its notches expect. The fits are calculated, not field-tested.
 
 ## Print this first: the coupon
 
-![The coupon: a ring of the tube, a sleeve ring, the hub-pin socket and a pin, a rivet tab and a rivet](previews/coupon.png)
+![The coupon: a ring of the tube, a sleeve ring, the hub-pin socket and a pin, a rivet tab and a rivet, and a standing block with a hole through its side and the pin for it](previews/coupon.png)
 
 Four fits depend on your printer, and the coupon tests all four. The rings carry the tube's radius and the sleeves' bore; the socket, the rivet hole and the block's side hole are the production parts' own.
 
@@ -86,7 +92,8 @@ Four fits depend on your printer, and the coupon tests all four. The rings carry
 6. Print the `spool` set too (40 min, 6 g) and push the hub into the roll you will actually load: cardboard cores vary more than printers do. It should go in with a firm push and turn the roll with it.
    - Spins loose in the core: raise `hub_grip` by 0.1 (0.4 → 0.5; it is in the file's Hidden section) and reprint the spool set.
    - Won't go in: lower it by 0.1.
-7. Print the rest at the values that worked.
+7. Print the `blade` alone (about 6 minutes, 1 g) and tear your own tape over its teeth by hand. Tearing is the dispenser's one job, you will do it every day, and nothing above tests it. If it won't tear your tape cleanly, stop here: the rest of the build can't fix that.
+8. Print the rest at the values that worked.
 
 The grip slides 88 mm along the tube, and a short ring can't show whether a long sleeve binds partway. If the grip sticks on the real tube, go one step looser on `sleeve_clear`.
 
@@ -104,7 +111,8 @@ Measure the core of your tape roll as well: `core_id` assumes 25.4 mm (1 in).
 | `hub_pin_fit` | 0 mm | oversize of the hub-pin socket. The coupon tunes it |
 | `liner_clear` | 0.15 mm | clearance of the liner in the well, each side |
 | `stub_clear` | 0.4 mm | spool stub in its seat, on diameter |
-| `blade_clear` | 0.15 mm | blade in its channel, each face |
+| `blade_clear` | 0.15 mm | blade in its channel, each face. At most 0.3: the catches' notches need the tower's wall behind them |
+| `blade_snap` | 0.35 mm | how far the blade's two catches stand into the walls of its grooves. They click into notches when the blade is home, so it can't slide back out. Blade slides back: raise it by 0.1. Won't click in: lower it by 0.1. 0.1 to 0.5; past either end the render stops. Only the blade changes: the notches are cut for the largest catch, so reprint the blade (6 minutes) and keep your shroud |
 | `foot_clear` | 0.3 mm | the feet's tenons in their base sockets, each side |
 | `pin_clear` | 0.4 mm | the base pins in the base's holes, on diameter. The tenons hold them snug. Up to 0.8, which leaves the pins' heads 0.1 mm a side on the hole's rim |
 | `trim_fit` | 0.1 mm | the trim pins in their holes, on diameter, and the bubbles strip in its groove, on each side. A friction fit on most printers; the coupon's rivet tunes it |
@@ -126,12 +134,12 @@ All parameters are at the top of `saber-tape-dispenser.scad`, grouped in Customi
 
 **Assemble the hilt.** Everything slides onto the tube from its front end, the end with the slot.
 
-1. **Grip:** fins first, toward the pommel. Turn it until the fins' ends slide into the slots of the ribbed neck, then push it home. Start it square and push it straight: all six fins enter the neck's slots at once, and rocking it jams them. The fit is snug by design.
+1. **Grip:** fins first, toward the pommel. Turn it until the fins' ends slide into the slots of the ribbed neck, then push it home. Start it square and push it straight: all six fins enter the neck's slots at once, and rocking it jams them. The fit is snug by design. If it does jam, pull it straight back off the way it went on, keeping it square; don't rock it free.
 2. **Clamp:** control box on the same side as the label panel, foot down. Slide it up against the grip's collar.
 3. **Liner:** slide it into the slot from the front end, floor down. Its back end tucks under the clamp, and its two ears drop into the clamp's notch. The ears are what stop the clamp sliding forward.
 4. **Shroud:** slide it on, cutter tower up, until it seats on the tube's shoulder. Its collar holds the liner's front tongue down.
 5. **Back trim:** lay the lever plate on the shroud's back pad, its boss against the tube. Push the stud through the lever, the pad and the shroud's collar into the tube: this pin holds the shroud on, and its head holds the lever's front end down. It is a friction fit in the shroud, the one the coupon's block tunes with `side_fit`; if it won't go in, open that hole with a 6 mm drill. Push one rivet through the lever's front hole into the pad, a second hold on the lever. Push the other into the rear hole, in the lever's boss. Then push the button in. The pins are a friction fit; if one is loose, lower `trim_fit` (the coupon says by how much) and reprint the part with its hole, the lever for the rivets and the button.
-6. **Blade:** slide it into the cutter tower from behind, teeth first, until it stops against the front.
+6. **Blade:** slide it into the cutter tower from behind, teeth first, until it clicks: two catches on its edges drop into notches in the tower and hold it there. To take it out, push the teeth back with the edge of a coin.
 7. **Bolt:** press the dowel into the hole on top of the control box, then the bolt onto it.
 8. **Bubbles:** slide the strip into the box face's groove from the label end.
 9. **Emitter disc:** snap it into the cup.
@@ -139,7 +147,7 @@ All parameters are at the top of `saber-tape-dispenser.scad`, grouped in Customi
 
 **Fit it to the base.** Stand the hilt in the base, the two feet in the two sockets. The feet differ in both directions, so they go in only one way round. Turn the whole thing over. From the open underside, push each base pin across its socket box: through the box's wall, the foot's tenon and the far wall, until its head stops on the box. The head is round, so the pin can sit any way round.
 
-**Ballast.** Fill it: it is not optional. Empty, the dispenser weighs about 280 g and slides at 1–2 N on a desk, about what it takes to pull tape off a roll. The three bays under the base hold about 150 cm³. Steel shot fills them with roughly 0.7 kg, which makes it several times harder to slide; coins or washers in small bags work too. Bag the ballast so it can't rattle. Then snap the cover in: it clips on four tabs, and the slot at the emitter end is for prying it out again. Stick four rubber bumper feet into the recesses on the cover.
+**Ballast.** Fill it: it is not optional. Empty, the dispenser weighs about 280 g and slides at 1–2 N on a desk, about what it takes to pull tape off a roll. The three bays under the base hold about 150 cm³. Steel shot fills them with roughly 0.7 kg, which makes it several times harder to slide; coins or washers in small bags work too. Bag the ballast so it can't rattle. Then snap the cover in: it clips on four tabs, and the slot at the emitter end is for prying it out again. Stick the four 10 mm bumper feet into the recesses on the cover. Carry it with a hand under the base: the ballast rests on the cover, and its snap tabs have not been tested under that weight.
 
 ![Inside the base, as it prints: the three ballast bays, the ribs and the two socket boxes](previews/base-inside.png)
 
@@ -155,11 +163,12 @@ All parameters are at the top of `saber-tape-dispenser.scad`, grouped in Customi
 
 **What it will not do.**
 - No light or sound: the original's electronics are not reproduced, and the emitter disc is a plain cap.
-- The cutter is printed plastic. Whether its teeth tear your tape as cleanly as a steel blade has not been tested. It has eleven teeth across 19.8 mm, so a roll pushed to one end of the hub runs up to 0.6 mm of tape past the last tooth. Printed teeth also dull long before anything else wears: when tearing gets ragged, reprint the blade alone (1 g, 5 minutes).
+- The cutter is printed plastic. Whether its teeth tear your tape as cleanly as a steel blade has not been tested. It has eleven teeth across 19.8 mm, so a roll pushed to one end of the hub runs up to 0.6 mm of tape past the last tooth. Step 7 of Print this first has you tear your own tape over it before you print the long parts. Printed teeth also dull long before anything else wears: when tearing gets ragged, reprint the blade alone (1 g, 6 minutes).
 - The hub grips the roll's core by keeping its arms bent, and PLA creeps under a constant load. After months with a roll on it the grip may relax and the roll turn loose. The spool set is a 6 g reprint; raise `hub_grip` to 0.5 for it if the grip was marginal from the start.
 - It takes tape up to 19 mm wide, on a 1 in core, on rolls up to 55 mm across.
 - A full roll stands higher out of the hilt than on the original, because the tube is narrower than the roll, and it sits further forward, almost against the cutter tower.
 - It stands 84.6 mm tall, against the 3 in (76 mm) published for the original. Its cutter tower stands over the cup as the photos show, which the published height cannot fit.
 - The silver oval ring on the back of the original's emitter shroud is not modelled.
+- There is no mirrored build. With the show face toward you the cutter is at the right-hand end, which suits a right-handed pull; left-handed, you pull across the show face, or turn the lever side toward you.
 
 This design copies the general shape of a licensed commercial dispenser. It carries no logo, no franchise name and no label text: the label panel is left blank.

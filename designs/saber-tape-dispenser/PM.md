@@ -10,12 +10,12 @@ A desk tape dispenser that is also a desk object: a sci-fi sword hilt lying on a
 |---|---|---|---|---|
 | N1 | No logo, franchise name, character name or label text, on the parts or the page. The look-alike is in general shape only | 0 marks; the label panel is blank | the owner's brief is a photographed licensed product; repo IP practice | never |
 | N2 | Every part prints without supports | 12 parts + coupon; 0 support material with PrusaSlicer's auto-support on | the bench's support-free bar (NOTES, D7) | never |
-| N3 | No glue, no screws: printed pins, a dowel, a dovetail and snaps | 0 hardware beyond the ballast (needed for one-handed use) and stick-on feet | design choice (NOTES, D2) | a field test shows a joint that will not hold |
+| N3 | No glue, no screws: printed pins, a dowel, a dovetail and snaps (the cover's tabs, the emitter disc, the blade's catches) | 0 hardware beyond the ballast (needed for one-handed use) and stick-on feet | design choice (NOTES, D2) | a field test shows a joint that will not hold |
 | N4 | Takes the rolls people buy: 3/4 in tape on a 1 in core, up to 55 mm across | `tape_w` 19.05, `core_id` 25.4, `roll_od_max` 55; asserts guard each | retail roll sizes | never smaller; larger only by lengthening the label section |
 | N5 | Fits a 250 × 210 × 220 printer | tube 198 mm tall, base 210 mm long; asserted, and `printcheck.args` holds it | design choice (NOTES, D10) | the owner names a smaller printer |
 | N6 | The tuned fits have a print-this-first coupon | `sleeve_clear` 0.15, `hub_pin_fit` 0, `trim_fit` 0.1, `side_fit` 0.1; coupon 68 min, 11 g | repo convention | never |
 | N7 | The deliverable is the multi-object plate, never the assembled render | 12 objects in `build/saber-tape-dispenser-plate.3mf` | the multi-part-fuse field test | never |
-| N8 | The page claims only what was measured: the printed blade is untested, the roll stands higher and further forward than the original's, it is taller than the published height, and there are no electronics | stated in Print settings and Assembly & use | NOTES, D6, D9 and D11 | a field test supports a stronger claim |
+| N8 | The page claims only what was measured: the printed blade is untested, the ballast's hold is calculated, the roll stands higher and further forward than the original's, it is taller than the published height, and there are no electronics | stated in the intro, Print settings and Assembly & use | NOTES, D6, D9 and D11 | a field test supports a stronger claim |
 
 ## Out of scope
 
@@ -26,14 +26,14 @@ A desk tape dispenser that is also a desk object: a sci-fi sword hilt lying on a
 ## v1 — definition of done
 
 - [x] `gate.sh --slice saber-tape-dispenser` green on the nightly Manifold backend CI uses: twelve parts and the coupon 100/100 and sliced
-- [x] Eight fit proofs empty, each with a control that interferes (ten controls)
+- [x] Nine fit proofs empty, each with a control that interferes (thirteen controls; two more pin the blade's catches and its front stop)
 - [x] `build/saber-tape-dispenser-plate.3mf` builds as 12 distinct objects
 - [x] Every part sliced again with automatic supports on, and none asks for any
 - [x] The tuned knobs tried off-default (tube 41–45.4 mm, and to 47.8 with `axis_h` raised; tape 12.7–19.1 mm; rolls 40–58 mm; rim cut 19–20.5 mm) and guarded past their ranges
 - [x] "Print this first" procedure in NOTES and on the page
 - [x] Frozen previews committed and `readme-gate.sh` green
 - [x] An independent review of the built geometry (printability, use, fidelity, code), each finding re-measured by a second agent, with every surviving should-fix item closed (NOTES, Bugs caught)
-- [ ] One real print recorded in NOTES: the six questions under Session-resume context (post-merge; nothing has been printed)
+- [ ] One real print recorded in NOTES: the eight questions under Session-resume context (post-merge; nothing has been printed)
 - [ ] The owner's publish decision (Open decisions)
 
 ## Product page & shots (art direction)
@@ -58,8 +58,8 @@ A desk tape dispenser that is also a desk object: a sci-fi sword hilt lying on a
 |---|---|---|---|
 | B1 | A pocket for a steel blade (a cut-down hacksaw blade or a commercial dispenser blade) as an option to the printed one | the cut is the product's one job, and a printed tooth is untested on polypropylene tape | a second channel depth and a coupon |
 | B2 | Crush ribs inside the sleeves, to take up the ~1 mm of axial float | the grip and clamp can shuffle a little along the tube | three bores, retuned on the coupon |
-| B3 | The silver oval ring on the shroud's back | the one visible detail of the original not modelled | one trim part |
-| B4 | A ballast insert sized for coins or washers | steel shot is not in every drawer | a tray part |
+| B3 | A ballast insert sized for coins or washers, paired with a cover that can't drop (a deeper latch or a sliding lip) | the ballast is not optional, most drawers have coins and few have steel shot, and lifted by the hilt the ballast hangs on the cover's four snap tabs | a tray part, a cover latch change and a cover retest |
+| B4 | The silver oval ring on the shroud's back | the one visible detail of the original not modelled | one trim part |
 | B5 | A label-panel insert you can print in a contrast colour, blank or with your own text | the blank panel reads as unfinished to some | one part; text stays the user's |
 | B6 | Centre the roll on the hub (the cutter is now wide enough for a roll anywhere on it; centring would let the land narrow again) | a closer-fitting cutter guides the tape better | a stop that prints: lugs on the arms were tried and read as thin walls |
 | B7 | Round-ended vent slots, as on the original | small fidelity gain | a slot end that prints standing without support |
@@ -87,3 +87,5 @@ A desk tape dispenser that is also a desk object: a sci-fi sword hilt lying on a
 | 2026-12-20 | Rim cut back on the label side (`rim_cut` 20 mm), tower raised 5 mm, overall height 84.6 mm | The review's pose fit showed the first rim cut the wrong way; the corrected rim needs the taller tower to keep a 45° tear, and the original's tower stands that tall in the photos |
 | 2026-12-20 | Cutter land 21.4 mm wide, not a centred roll | The roll can sit 1 mm off centre; centring lugs fail printcheck (a 0.7 mm flare), so the cheeks make room instead |
 | 2026-12-20 | `fit-trims` added, with a control; `fit-liner` gets a forward control | The bolt's flange sat inside the clamp band and no proof covered any trim; the aft liner control never reached the shroud |
+| 2026-12-20 | The blade clicks in on two catches (`blade_snap` 0.35), with `fit-blade-back-ctrl` | Nothing held it: tipped emitter-up past about 27° it would slide back into the well (calculated; the sweep found no stop). The owner's round-2 review asked for it; the round-2 triage covered Drik only (Jane's round-2 job failed) and left the owner's asks to the owner. The notches are cut for the largest catch, so retuning `blade_snap` reprints only the blade |
+| 2026-12-20 | Coin-and-washer ballast (now B3) above the oval ring (now B4), paired with a cover that can't drop | The owner's round-2 review: the ballast is not optional, coins are what people have, and the cover carries it when lifted |
