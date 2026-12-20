@@ -33,7 +33,7 @@ Grey:
 Plus `saber-tape-dispenser-coupon`, the print-this-first fit coupon (68 minutes, 11 g).
 
 **You will also need:**
-- a roll of 3/4 in tape on a 1 in core, up to 55 mm across;
+- a roll of 3/4 in tape on a 1 in core, up to 55 mm across. A 60-yd shipping roll winds about 65 mm OD and does not fit the 55 mm well; the 1,000-inch desk rolls the page names (~53 mm) do;
 - ballast for the base: about 0.7 kg of steel shot, or coins or washers (these fill the bays at less weight), in small bags so it can't rattle. Without it the dispenser slides when you pull;
 - four stick-on rubber bumper feet, 10 mm (3/8 in) across. The cover's recesses are 10.5 mm, so 1/2 in feet won't sit in them.
 
@@ -58,7 +58,8 @@ Assembled it is 223 × 88.9 × 84.6 mm: the hilt overhangs the base at both ends
   - the grip, clamp and shroud stand on end;
   - the base prints top face down;
   - the cover prints inner face down
-- **Seam:** keep it off the show faces. An aligned seam stacks into one ridge the height of the part, 198 mm on the tube. As exported, the tube, clamp and shroud stand with their tops toward the back of the bed and the grip with its top toward the front. Turn the tube, clamp and shroud 180° on the bed and set the seam to Rear (Back in Bambu Studio): on all four it then runs down the underside, toward the base. A scarf seam, or painting the seam onto that side, works too
+- **Seam:** keep it off the show faces. An aligned seam stacks into one ridge the height of the part, 198 mm on the tube. As exported, the tube, clamp and shroud stand with their tops toward the back of the bed and the grip with its top toward the front. Turn the tube, clamp and shroud 180° on the bed and set the seam to Rear (Back in Bambu Studio): on all four it then runs down the underside, toward the base. A scarf seam, or painting the seam onto that side, works too. For the sleeve bores (the grip's 88 mm engagement especially), an aligned seam ridge inside the bore binds a twist-on fit: use a scarf seam, or seam-rear plus rotating the part on, which a twist-on fit tolerates
+- **Outer perimeters:** slow the outer walls on the grip (six 88 mm fin cantilevers) and the shroud's tower — both ripple at stock speeds, and the fin tips are a show surface
 - **Knurling:** the pommel ring's 80 ribs are about 0.6 mm across at the crest, with 0.6 mm between them at the root, close to a 0.4 mm nozzle's line width. Expect soft reeding, rounder and shallower than the renders show
 - **Printer:** a 250 × 210 × 220 mm build volume or larger. The tube needs 198 mm of height and the base 210 mm of bed. A 180 mm printer is too small
 - **Filament and time:** about 279 g and 26 h 41 m on PrusaSlicer's own slow defaults (3 perimeters, 20 % infill):
@@ -139,7 +140,7 @@ All parameters are at the top of `saber-tape-dispenser.scad`, grouped in Customi
 3. **Liner:** slide it into the slot from the front end, floor down. Its back end tucks under the clamp, and its two ears drop into the clamp's notch. The ears are what stop the clamp sliding forward.
 4. **Shroud:** slide it on, cutter tower up, until it seats on the tube's shoulder. Its collar holds the liner's front tongue down.
 5. **Back trim:** lay the lever plate on the shroud's back pad, its boss against the tube. Push the stud through the lever, the pad and the shroud's collar into the tube: this pin holds the shroud on, and its head holds the lever's front end down. It is a friction fit in the shroud, the one the coupon's block tunes with `side_fit`; if it won't go in, open that hole with a 6 mm drill. Push one rivet through the lever's front hole into the pad, a second hold on the lever. Push the other into the rear hole, in the lever's boss. Then push the button in. The pins are a friction fit, but not all in the same part. The stud grips only in the shroud: if it is loose, lower `side_fit` (the coupon's block says by how much) and reprint the shroud. The rear rivet and the button grip only in the lever: if one is loose, lower `trim_fit` (the coupon's rivet says by how much) and reprint the lever. The front rivet grips in both, 1.9 mm in the lever and its last 1.5 mm in the pad. If it is loose in the lever, reprint the lever as for the rear rivet. If it is loose in the pad, lower `side_fit` and reprint the shroud; that tightens the stud's hole too, and since the stud's head holds the lever down meanwhile, it can wait. If it won't go into the pad, open the pad's hole with a 3 mm drill.
-6. **Blade:** slide it into the cutter tower from behind, teeth first, until it clicks: two catches on its edges drop into notches in the tower and hold it there. To take it out, lift the roll out (the blade backs out into the well), then push the teeth back with the straight edge of a plastic card held across all of them. A coin's rim bears on one or two teeth and can burr them.
+6. **Blade:** slide it into the cutter tower from behind, teeth first, until it clicks: two catches on its edges drop into notches in the tower and hold it there. If the blade fights going in: light file pass on its bed face, or `blade_clear` +0.05. To take it out, lift the roll out (the blade backs out into the well), then push the teeth back with the straight edge of a plastic card held across all of them. A coin's rim bears on one or two teeth and can burr them.
 7. **Bolt:** press the dowel into the hole on top of the control box, then the bolt onto it.
 8. **Bubbles:** slide the strip into the box face's groove from the label end.
 9. **Emitter disc:** snap it into the cup.
@@ -147,7 +148,7 @@ All parameters are at the top of `saber-tape-dispenser.scad`, grouped in Customi
 
 **Fit it to the base.** Stand the hilt in the base, the two feet in the two sockets. The feet differ in both directions, so they go in only one way round. Turn the whole thing over. From the open underside, push each base pin across its socket box: through the box's wall, the foot's tenon and the far wall, until its head stops on the box. The head is round, so the pin can sit any way round.
 
-**Ballast.** Fill it: it is not optional. Empty, the dispenser weighs about 280 g and slides at 1–2 N on a desk, about what it takes to pull tape off a roll. The three bays under the base hold about 150 cm³. Steel shot fills them with roughly 0.7 kg, which makes it several times harder to slide; coins or washers in small bags work too. Bag the ballast so it can't rattle. Then snap the cover in: it clips on four tabs, and the slot at the emitter end is for prying it out again. Stick the four 10 mm bumper feet into the recesses on the cover. Carry it with a hand under the base: the ballast rests on the cover, and its snap tabs have not been tested under that weight.
+**Ballast.** Fill it: it is not optional. Empty, the dispenser weighs about 280 g and slides at 1–2 N on a desk, about what it takes to pull tape off a roll. The three bays under the base hold about 150 cm³. Steel shot fills them with roughly 0.7 kg, which makes it several times harder to slide; coins or washers in small bags work too. Bag the ballast so it can't rattle. Then snap the cover in: it clips on four tabs, and the slot at the emitter end is for prying it out again. Stick the four 10 mm bumper feet into the recesses on the cover. Carry it with a hand under the base: the ballast rests on the cover, and its snap tabs have not been tested under that weight. There is no mirrored build. With the show face toward you the cutter is at the right-hand end, which suits a right-handed pull; left-handed, you pull across the show face, or turn the lever side toward you.
 
 ![Inside the base, as it prints: the three ballast bays, the ribs and the two socket boxes](previews/base-inside.png)
 
@@ -155,7 +156,7 @@ All parameters are at the top of `saber-tape-dispenser.scad`, grouped in Customi
 
 ![The well from above with no roll: the liner, the spool in its seats, and the cutter tower](previews/well.png)
 
-**Use.** Pull the tape forward and up, then tear it down across the teeth, at up to about 45° below level: steeper, and the tape lays on the cup's rim. The pull drives the spool forward into its seats. It can only come out by going back and up, which is how you change a roll: roll the spool back to its channel (7 mm) and lift it out.
+**Use.** Face the back (lever, stud, rivets) to the wall: the back face is utilitarian; the show face and the cutter face the room. Pull the tape forward and up, then tear it down across the teeth, at up to about 45° below level: steeper, and the tape lays on the cup's rim. The pull drives the spool forward into its seats. It can only come out by going back and up, which is how you change a roll: roll the spool back to its channel (7 mm) and lift it out — a finger-through-the-core lift (likely two-handed when full), because the well walls are close to the roll's sides.
 
 ![The cutter: the blade in the tower, its eleven teeth just past the land](previews/cutter.png)
 
@@ -169,6 +170,5 @@ All parameters are at the top of `saber-tape-dispenser.scad`, grouped in Customi
 - A full roll stands higher out of the hilt than on the original, because the tube is narrower than the roll, and it sits further forward, almost against the cutter tower.
 - It stands 84.6 mm tall, against the 3 in (76 mm) published for the original. Its cutter tower stands over the cup as the photos show, which the published height cannot fit.
 - The silver oval ring on the back of the original's emitter shroud is not modelled.
-- There is no mirrored build. With the show face toward you the cutter is at the right-hand end, which suits a right-handed pull; left-handed, you pull across the show face, or turn the lever side toward you.
 
 This design copies the general shape of a licensed commercial dispenser. It carries no logo, no franchise name and no label text: the label panel is left blank.

@@ -294,6 +294,11 @@ Not reproduced:
   6. does the cover stay snapped in with the ballast's weight on it;
   7. do the trim pins hold at `trim_fit` 0.1, as the coupon's rivet says, and does the stud hold in the shroud at the `side_fit` the coupon's block says; and does the front rivet go into the pad's 3 mm side hole and grip there at that same `side_fit` (the coupon has no hole like it);
   8. does the blade click in at `blade_snap` 0.35, stay in with the hilt tipped emitter-up, and push back out with a card across its teeth; and does a tape edge catch in the slits beside the catches.
+- First-print snag sweep (Drik 14:36 + 08:53): on the assembled print, check the bolt and bubbles strip on the clamp (thumb country), the lever plate's edges, and the proud silver stud on the back (cable-catch country) for snags before daily use.
+- Knuckle vs rim at the page's 45° tear (Drik 14:36): the rim cut-back clears the *tape* at ≥ 45° (`tear_min` asserted; ~46° at defaults, tower 13.6 mm over the cup). It does **not** clear a knuckle: the angular margin above a zero-thickness tape path is ~1°, about 0.3 mm of remaining clearance along that path — tape-thin, not finger-thick. A finger riding the tear still meets the tower/cup housing edge above the teeth; a comfort chamfer there is a geometry follow-up if the field test complains, not a page claim.
+- Queued Jane geometry (not this round):
+  - ~0.6 mm tip-flat blade variant as a ragged-tear follow-up (Jane 08:50 #1) — rides B1; the photo-measured 11-tooth profile stays the default. "Reprint the blade alone" remains the page's answer to dull/ragged tears until a field test asks for the flat.
+  - Button retaining flange 0.3 → 0.4 mm if lever clearance allows (Jane 08:22 #2) — fold into the next geometry-touching change, not its own round. At 0.2 mm layers the 0.3 mm flange is a one-or-two-layer coin flip; Jane rates it not a failure.
 - Open, for the owner: whether this look-alike of a licensed commercial product belongs in the public catalog and on the site (`PM.md`, Open decisions).
 
 ## Field test log
