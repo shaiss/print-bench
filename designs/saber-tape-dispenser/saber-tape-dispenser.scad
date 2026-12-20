@@ -82,11 +82,14 @@ stub_clear = 0.4;
 // Hub-pin socket oversize on diameter (mm). 0 prints a press fit on most
 // printers; tune on the coupon.
 hub_pin_fit = 0;
-// Trim sockets over their pegs and grooves (mm).
+// The trim pins in their holes in the lever, the bolt and the clamp (the
+// rivets, the button, the dowel), on diameter, and the bubbles strip in its
+// groove, on each side (mm). Tune on the coupon's rivet tab.
 trim_fit = 0.1;
-// The stud and the front rivet in their holes through the shroud's side, on
-// diameter (mm). Those holes print lying on their side, which prints a
-// little differently from a hole standing up: tune on the coupon's block.
+// The stud's hole through the shroud's pad and collar, and the front rivet's
+// blind hole in the pad, on diameter (mm). Those holes print lying on their
+// side, which prints a little differently from a hole standing up: tune on
+// the coupon's block, which carries the stud's hole.
 side_fit = 0.1;
 // Foot tenons in their base sockets, each side (mm).
 foot_clear = 0.3;
@@ -310,7 +313,8 @@ assert(base_h - tenon_d >= cover_t + 0.5, str("the feet's tenons reach the cover
 assert(pin_clear <= 0.8, "pin_clear over 0.8 mm: the base pins' heads would sit on under 0.1 mm a side of their holes' rim");
 assert(base_x0 + 5 < z_clamp0 && z_s + 14 < base_x0 + base_l - 5, "a foot falls off the end of the base");
 assert(axle_y - roll_od_max / 2 > -r_b, "the roll does not fit the bore");
-assert(roll_od_max >= core_id + 8, "roll_od_max is smaller than the core");
+assert(roll_od_max >= core_id + 8, str("roll_od_max is smaller than the core: raise roll_od_max to ", core_id + 8,
+       ", or lower core_id to ", roll_od_max - 8));
 assert(core_id / 2 - hub_barrel_r >= 3 - 1e-6, str("a core under ", 2 * (hub_barrel_r + 3),
        " mm leaves the hub's spring arms too short to grip"));
 assert(hub_l >= hub_socket_l + 1, str("tape narrower than ", tape_w + hub_socket_l + 1 - hub_l,
@@ -668,7 +672,9 @@ module hub_pin() hull() {
     cylinder(d = stub_d - 0.8, h = hub_pin_l);
     translate([0, 0, 0.4]) cylinder(d = stub_d, h = hub_pin_l - 0.8);
 }
-module spool() { hub(); translate([20, 0, 0]) hub_pin(); }
+// The pin prints beside the hub, 3 mm clear of the arms' reach at any core
+// (20 mm off up to a 27.2 mm core).
+module spool() { hub(); translate([max(20, core_id / 2 + hub_grip + stub_d / 2 + 3), 0, 0]) hub_pin(); }
 module spool_use(z = z_seat, dy = 0) translate([0, axle_y + dy, z]) rotate([0, 90, 0]) translate([0, 0, -hub_l / 2]) {
     hub();
     translate([0, 0, -stub_l]) hub_pin();
@@ -744,7 +750,8 @@ module snap_notches() blade_frame() for (m = [0, 1]) mirror([m, 0, 0])
 
 // ---- small parts ------------------------------------------------------------------
 // Emitter disc: closes the cup over the tube's open end, clicks past a ridge.
-module emitter() let (r = r_cup - cup_wall - 0.25) difference() {
+emitter_r = r_cup - cup_wall - 0.25;
+module emitter() let (r = emitter_r) difference() {
     cylinder(r = r, h = disc_t);
     translate([0, 0, -1]) cylinder(d = 6, h = disc_t + 2);
     translate([0, 0, disc_t]) mirror([0, 0, 1]) v_ring(14, 1.0);
@@ -983,7 +990,7 @@ module silver_trim() {
 module black_trim() {
     lever();
     translate([10, 24, 0]) button();
-    translate([lever_l + 30, 0, 0]) emitter();
+    translate([lever_l + 4.95 + emitter_r, 0, 0]) emitter();   // 4.95 clear of the lever at any label_d
 }
 module base_pins() { base_pin(); translate([0, 10, 0]) base_pin(); }
 
@@ -1023,7 +1030,7 @@ module kit() {
     color(c_grey) {
         translate([0, -55, 0]) base_print();
         translate([0, 50, 0]) cover_print();
-        translate([215, -100, 0]) base_pins();
+        translate([215, -140, 0]) base_pins();
     }
     color(c_silver) {
         translate([268, 140, 0]) core();
