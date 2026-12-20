@@ -33,7 +33,7 @@ A desk tape dispenser that is also a desk object: a sci-fi sword hilt lying on a
 - [x] "Print this first" procedure in NOTES and on the page
 - [x] Frozen previews committed and `readme-gate.sh` green
 - [x] An independent review of the built geometry (printability, use, fidelity, code), each finding re-measured by a second agent, with every surviving should-fix item closed (NOTES, Bugs caught)
-- [ ] One real print recorded in NOTES: the nine questions under Session-resume context (post-merge; nothing has been printed)
+- [ ] One real print recorded in NOTES: the nine questions under Session-resume context (post-merge; nothing has been printed). If question 3 finds the bare-core pinch fumbled, a drawing of it goes on the page with the first print's photos
 - [ ] The owner's publish decision (Open decisions)
 
 ## Product page & shots (art direction)
@@ -47,6 +47,8 @@ A desk tape dispenser that is also a desk object: a sci-fi sword hilt lying on a
 | `product-hero` | the assembled dispenser, no roll, 3/4 from the front with the pommel nearest; path-traced in one colour | the first thing a stranger sees: the shape. The manifest takes one colour per shot, so the three-colour look lives in the OpenSCAD previews below it |
 
 **Geometry-true previews (frozen, `previews/cameras.conf`).** `hero` and `back` carry the three-colour look and the roll. `section` shows how it goes together. `cutter`, `well` and `pommel` are the details people ask about. `contact-sheet` is the honest as-printed baseline. `kit` shows what you print. `base-inside` and `coupon` complete it.
+
+**The opening images.** The page opens on the studio hero, then `hero`, then `cutter`: the shape, the roll, then the teeth. Read cold, the shape sells a prop and the loaded hero asks where it cuts, so the cutter close-up answers a buyer's first question in the opening run of images, before any of the page's sections. A later page edit should keep `cutter` third (review round 9, from Drik's review of `a4bd17d`).
 
 **Mechanism honesty.** The assembled render is never the only geometry-true view: `contact-sheet` and `kit` show the parts as they print.
 
@@ -97,3 +99,4 @@ Rows are in rank order; the IDs are stable labels.
 | 2026-12-20 | N4's reopen clause records the measured bound; the cutter shot moves up beside the hero | Round-5 triage. `roll_od_max` 58 passes at the default lengths (the roll fit proof is empty) and 59 is refused (11.35 mm of clamp ring left, 12 needed), so the clause now says where the edge is; the default stays 55. Drik (15:23): the hero sells the shape and the teeth sell the product, so the one shot of the cutter sits on the first screen |
 | 2026-12-20 | B8 added: a guard at the front of the land, behind B2 | Drik (17:16): the tear drags a thumb past the teeth. The 18:16 triage: no gate can show it, and the fix is geometry, while this version's geometry is closed, so field-test question 4 watches for it first |
 | 2026-12-20 | Jane's 17:33 and Drik's 17:16 reviews are triaged | The 18:16 triage ruled on both: brim and tall-part lines and the tape-type line on the page (no single thickness bound holds: it moves with the roll's length), a thumb clause in question 4, the lift-by-the-grip check in question 6, B8, and the bumper-recess depth queued with B3 |
+| 2026-12-20 | Jane's and Drik's reviews of `a4bd17d`, and Drik's 17:55, are triaged | The 19:04 triage ruled on all three: the neck rings' soft look on the page, the hub's grip at month three in question 3, hand-held play in question 5, the back's part joints recorded as intentional, the cutter shot kept third on the page, and a bare-core drawing queued on the field-print item. The coupon labels are declined again, and the `.scad` roll comment waits for the next geometry change |
