@@ -231,9 +231,9 @@ telemetry, rather than forcing green.
   preview. Declare the hero shot in `shots.conf` and the frozen previews in
   `previews/cameras.conf`, then **render and commit the images yourself**
   (CLAUDE.md: "What CI generates, and what you write"). CI's `regen` job never
-  commits to a pull request: it re-renders any design whose committed
-  `previews/.regen-stamp` is missing or stale, and fails the PR if anything
-  then differs from what you committed — the stamp it rewrites always does.
+  commits to a pull request: it re-renders any design the PR reaches whose
+  committed `previews/.regen-stamp` is missing or stale, and fails the PR if
+  anything then differs from what you committed — the stamp it rewrites always does.
   - **The preview handoff (read this unattended) — a preview is a
     prerequisite, not a nice-to-have.** `readme-gate.sh` requires an embedded
     preview, and it runs inside `/preflight` (§6), which is a hard stop — so a
@@ -261,7 +261,7 @@ telemetry, rather than forcing green.
        trigger `ci.yml` — and refuses to push when it is empty.
        If the branch also touches `lib/`, which the contract's Touches line
        allows, every design's stamp hashes `lib/` and CI checks every
-       design: each non-archived design with a manifest would have to be
+       non-archived design: each one with a manifest would have to be
        regenerated and restamped, and `/preflight` stays red until it is. In
        an unattended run keep the module in `designs/<name>/` and record the
        `lib/` move as a follow-up. Either way, make any `lib/` change, and

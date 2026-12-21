@@ -27,8 +27,9 @@ above are the core of it, scoped to what you changed. Open PRs as drafts.
 Derived artifacts (previews, GIFs, product shots, assembly views, the
 README gallery) are generator output you commit yourself, together with
 each design's refreshed `.regen-stamp`: CI's `regen` job never pushes to
-your branch; it fails the PR when a design's committed `.regen-stamp` no
-longer matches its inputs ([CI and the
+your branch; it fails the PR when a design the PR reaches carries a
+committed `.regen-stamp` that no longer matches its inputs (an archived
+design is reached only by a PR that edits its own files; [CI and the
 gates](docs/contributing/ci-and-gates.md) has the commands).
 
 Contributions are accepted under the repository's existing terms

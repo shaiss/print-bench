@@ -121,7 +121,8 @@ Not a one-time definition of done — the health invariants a stranger can check
       *shape*, never operating machinery.
 - [ ] Every committed preview, product shot and gallery is generator output the
       gating run checks: `regen` re-renders any design the PR reaches whose
-      `.regen-stamp` no longer matches its inputs and fails the PR on the difference — a current
+      `.regen-stamp` no longer matches its inputs and fails the PR on the difference
+      (an archived design is reached only by a PR that edits its own files) — a current
       stamp is the author's claim that the generators ran.
 - [ ] `check.sh` proves every claim the docs make about the tree (docs-drift,
       guard/mate negative controls, license boundary) — green means true.

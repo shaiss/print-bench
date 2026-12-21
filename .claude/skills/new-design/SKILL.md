@@ -86,7 +86,7 @@ and commit the image yourself: `./scripts/render.sh <name> --previews`,
 `./scripts/animate.sh <name>`, `./scripts/product-shot.sh <name>` and
 `./scripts/assembly.sh <name>`, each where its manifest exists, plus
 `./scripts/gallery.sh` for the root README gallery row. CI's `regen` job
-never commits to a pull request: it re-renders any design whose
+never commits to a pull request: it re-renders any design the PR reaches whose
 `previews/.regen-stamp` is missing or stale and fails the PR. So once the
 images are generated, `git add designs/<name> README.md`, refresh the stamp
 with `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`,

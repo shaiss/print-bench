@@ -158,8 +158,10 @@ both directions:
 
 - **Consequence of the fix ⇒ in scope, ship it.** A `lib/` geometry change
   moves every design that includes it. Find them rather than guessing — grep
-  for the `use`/`include` of the file you changed (and for a `styles/` token
-  change, every `designs/*/style.conf` naming it) — and update what those
+  for the `use`/`include` of the file you changed (for a `styles/` token
+  change, `grep -l 'styles/<pack>/' designs/*/*.scad`, whether or not a
+  `style.conf` names the pack) and add each match's derivatives
+  (`./scripts/lineage.sh descendants <name>`) — and update what those
   designs assert in **prose**, which no generator can redo for you:
   - the design's NOTES.md derivation, which is now arithmetic about a shape
     that changed
@@ -167,7 +169,8 @@ both directions:
 
   The images are yours too. CI's `regen` job never commits to a pull
   request: it re-renders every design in the blast radius whose
-  `previews/.regen-stamp` is missing or stale and fails the PR. The stamp
+  `previews/.regen-stamp` is missing or stale (an archived one only when
+  the PR edits its own files) and fails the PR. The stamp
   hashes all of `lib/` and the generator scripts `render.sh`, `animate.sh`,
   `product-shot.sh`, `preview-budget.sh` and `regen-stamp.sh`, so a change
   to any of them stales the stamp of every non-archived design that ships a
@@ -177,7 +180,13 @@ both directions:
   under `styles/` every design with a `style.conf`. CI checks only the
   designs that declare the edited pack, so refresh the other styled
   designs' stamps yourself (a stamp refresh alone for each whose stamp
-  matched before your edit). For every other affected design, run the
+  matched before your edit and that does not include the edited pack,
+  directly or through a parent). Designs that include the edited pack but
+  have no `style.conf`, and derivatives of a design you changed or of one
+  that includes the pack, can keep matching stamps (a stamp hashes no
+  parent, and `styles/` only with a `style.conf`), so CI may skip them
+  although their geometry moved. For every affected design, these included,
+  except the styled ones that need only a stamp refresh, run the
   generators its manifests call for (`./scripts/render.sh <name> --previews`,
   `./scripts/animate.sh <name>`, `./scripts/product-shot.sh <name>`,
   `./scripts/assembly.sh <name>`), then `./scripts/gallery.sh`; `git add`

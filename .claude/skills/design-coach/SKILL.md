@@ -147,8 +147,8 @@ grade for them, not a loss for you.
   never a branch ref — the link must still show this round's evidence after
   later audit commits), naming the before/after head SHAs in the caption. The pairs are not a
   distrust exercise — the developer commits regenerated previews with a
-  refreshed `.regen-stamp`, and CI's regen job re-renders any design whose
-  stamp is stale and fails the PR — they exist because a
+  refreshed `.regen-stamp`, and CI's regen job re-renders any design the PR
+  reaches whose stamp is stale and fails the PR — they exist because a
   single current-state preview can't show *change*: the aligned pair is the
   evidence that a claimed fix is visible, which is what lets its thread
   resolve.

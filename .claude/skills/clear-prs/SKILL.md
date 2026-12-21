@@ -60,9 +60,12 @@ Three decisions, made from the diagnosis table, before touching a branch:
    - Tooling/infra PRs that widen CI (new gates, workflow changes) go
      **last** unless trivially green — merging them mid-sweep re-scopes
      every later PR's required checks. A PR that moves `lib/`, a script
-     the stamp hashes, `tools/photoshot/` or `styles/` costs later PRs too:
-     merged mid-sweep, it stales the stamps of the designs it reaches in
-     every later design PR, and each needs a local redraw (§3 step 3).
+     the stamp hashes, `tools/photoshot/` or `styles/`, or a design a later
+     PR's design derives from, costs later PRs too: merged mid-sweep, it
+     moves the designs it reaches in every later design PR (staling their
+     stamps or, for a derivative or an includer without a `style.conf`,
+     leaving their images stale with nothing failing), and each needs a
+     local redraw (§3 step 3).
 3. **Required contexts.** Read what branch protection actually requires
    (here: `ci-ok`, and `reviewer-signoff` on design PRs) and treat those as
    the definition of green. A design PR missing a current reviewer sign-off
@@ -86,7 +89,10 @@ script do not). Each fixer, in its own clone/worktree of the PR head:
    sound resolutions. Take **one side whole** — its stamp *and* the
    artifacts beside it — only when `./scripts/regen-stamp.sh <name>` on the
    merged tree (every other conflict resolved and `git add`ed) prints
-   exactly that side's stamp. Otherwise **redraw with the tool** on the
+   exactly that side's stamp and, since the merge base, the other side
+   changed none of the design's inputs the stamp cannot see (any ancestor's
+   files, for a derivative; a style pack it includes, directly or through a
+   parent, without a `style.conf`). Otherwise **redraw with the tool** on the
    merged tree: run the generators the design's manifests call for
    (`./scripts/render.sh <name> --previews`, `./scripts/animate.sh <name>`,
    `./scripts/product-shot.sh <name>`, `./scripts/assembly.sh <name>`),
@@ -145,11 +151,14 @@ The merge loop is **serial by design**; the board changes under every merge:
    interleaves waiting, it never blocks the whole queue on one CI round.
    If that merge moved `lib/`, a script the stamp hashes (`render.sh`,
    `animate.sh`, `product-shot.sh`, `preview-budget.sh`, `regen-stamp.sh`,
-   `assembly.sh`), `tools/photoshot/` or `styles/`, a plain branch update
-   either conflicts on a `.regen-stamp` or leaves stale the stamps of this
-   PR's designs that hash what moved, and `regen` fails it: merge locally
-   instead, redraw and restamp the affected designs as in §2 step 1, then
-   push.
+   `assembly.sh`), `tools/photoshot/`, `styles/` or a design one of this
+   PR's designs derives from, a plain branch update either conflicts on a
+   `.regen-stamp` or leaves stale the stamps of this PR's designs that hash
+   what moved, and `regen` fails it; a design whose stamp cannot see the
+   move (a derivative whose ancestor moved, or one that includes a moved
+   pack, directly or through a parent, without a `style.conf`) is left with stale images and no failure at
+   all. Either way merge locally instead, redraw and restamp the affected
+   designs as in §2 step 1, then push.
 4. Merge with the repo's convention (here: squash; the subject line keeps
    the `(#N)` suffix pattern of the existing history).
 5. After every merge, re-check the remaining board: freshly conflicted PRs

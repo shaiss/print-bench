@@ -15,7 +15,7 @@ is the *manifest*, the *embed* and the tier-1 *image*: `shots.conf` says
 which shot exists and how it is framed, README.md places it, and
 `./scripts/product-shot.sh <name>` renders it. The `regen` job in
 `.github/workflows/ci.yml` never commits to a pull request: it re-renders
-the shots of any design whose committed `previews/.regen-stamp` is missing
+the shots of any design the PR reaches whose committed `previews/.regen-stamp` is missing
 or stale, and fails the PR if anything then differs from what you
 committed — the stamp it rewrites always does. So render the design's previews locally — every generator its manifests
 declare, `product-shot.sh` included (it needs `bpy` — the install line is
@@ -290,7 +290,9 @@ do (issue #69: three previews with no generator went stale through a thread
 redesign, and every check stayed green). CI now enforces the stamp, not the pixels: `regen`
 re-renders the shots of every design in a change's blast radius whose
 `previews/.regen-stamp` is missing or stale, and fails the PR — so a shot
-whose stamp no longer matches its inputs cannot merge. The re-render is
+whose stamp no longer matches its inputs fails the first PR whose scope
+reaches its design (an archived design is reached only by a PR that edits
+its own files). The re-render is
 yours: run every generator the design's manifests declare, `product-shot.sh`
 included, refresh the stamp only after them, and commit it all. The stamp is your claim that the PNG is current; the
 judgement about framing is the part no gate can make.

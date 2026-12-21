@@ -1069,8 +1069,8 @@ ${steps
   // ---- Section 3: derived files are stamped and checked --------------------
   const regenCards = `<div class="how-cards">
       <article class="how-card"><h4>Input fingerprint</h4><p>CI re-renders a design only when its inputs changed since its committed stamp. The author refreshes that stamp in the same commit as the artifacts it vouches for.</p></article>
-      <article class="how-card"><h4>Check, never push</h4><p>On a pull request the regen job never commits. It re-renders any design whose stamp is stale and fails the PR if a single byte differs from what is committed.</p></article>
-      <article class="how-card"><h4>The file list</h4><p>A failed check names the exact files to regenerate locally and commit with a refreshed stamp — on every PR, not just forks, and never a silent skip.</p></article>
+      <article class="how-card"><h4>Check, never push</h4><p>On a pull request the regen job never commits. It re-renders any design the PR reaches whose stamp is stale and fails the PR if a single byte differs from what is committed.</p></article>
+      <article class="how-card"><h4>The file list</h4><p>A failed check names the exact files to regenerate locally and commit with a refreshed stamp — on every PR, not just forks.</p></article>
     </div>`;
   const tokenTable = `<div class="prose how-table">
       <div class="table-scroll"><table>
@@ -1088,11 +1088,12 @@ ${steps
     `<p>Previews, animation GIFs, studio product shots, the gallery — anything
     <em>derived</em> from a model — come from the generators, never from hand
     edits. The author runs them and commits the result with a fresh input stamp;
-    CI re-renders any design whose stamp is stale, in the same run that gates the
+    CI re-renders any design the PR reaches whose stamp is stale, in the same run that gates the
     source, and fails the PR if a byte differs. It never pushes to the branch. So the
     presence-only gates on those images stay honest: a change to the inputs a design's
     stamp hashes can't leave its pictures silently behind, provided the stamp is
-    refreshed only after the generators run.</p>
+    refreshed only after the generators run. The exception is an archived design,
+    which CI checks only on a pull request that edits that design's own files.</p>
     ${regenCards}
     <p>Other jobs do push, and that turns on a quirk worth stating plainly: a push made with
     the default token triggers no workflow. The pipeline uses that fact in both

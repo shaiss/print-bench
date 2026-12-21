@@ -125,7 +125,7 @@ the gate.
 ## 3. Derived artifacts — regenerate them before you push
 
 CI's `regen` job never commits to a pull request. It re-renders any design
-whose committed `previews/.regen-stamp` is missing or stale, reruns
+the PR reaches whose committed `previews/.regen-stamp` is missing or stale, reruns
 `gallery.sh`, and fails the job — listing the files — if anything then
 differs from what you committed. When `regen=true`, check the stamp of each
 design in `regen_designs` (every non-archived design when it is `ALL`) that
@@ -159,12 +159,19 @@ The stamp and CI's scope do not line up exactly, so check three cases
 yourself (CLAUDE.md, "What CI generates, and what you write"):
 
 - **Derivatives.** A derivative's stamp does not hash its parent, so after
-  changing a design, regenerate and restamp every derivative of it
-  (`./scripts/lineage.sh descendants <name>`); its stamp still reads fresh.
-- **Style siblings.** A styled design's stamp hashes all of `styles/`, but CI
+  changing a design, or a style pack the design includes, regenerate and
+  restamp every derivative of that design
+  (`./scripts/lineage.sh descendants <name>`); a derivative's stamp can
+  still read fresh.
+- **Style edits.** A styled design's stamp hashes all of `styles/`, but CI
   checks only the designs that declare the edited pack. After editing a
   style, refresh the stamps of the designs that declare the others too (a
-  stamp refresh alone when the stamp matched before your edit).
+  stamp refresh alone when the stamp matched before your edit and the design
+  does not include the edited pack, directly or through a parent; otherwise
+  run its generators first). A design that includes the edited pack but has
+  no `style.conf` (`grep -l 'styles/<pack>/' designs/*/*.scad`) hashes no
+  `styles/` file, so its stamp can still read fresh: regenerate it
+  yourself.
 - **Already-stale stamps.** A PR that touches any file of a design whose
   committed stamp is already stale fails, a prose edit included, so compare
   each touched design's stamp before you start (some archived designs are
