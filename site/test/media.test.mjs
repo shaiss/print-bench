@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import {
   missingMediaRefs,
@@ -7,6 +8,8 @@ import {
   designMedia,
   mediaLabel,
   stripReadmeMedia,
+  isInlineMedia,
+  INLINE_MEDIA,
   AI_MOTION_DISCLOSURE,
   AI_STILL_DISCLOSURE,
 } from "../lib/media.mjs";
@@ -211,4 +214,122 @@ test("missingMediaRefs flags lifted embeds naming absent previews", () => {
   const { alts } = stripReadmeMedia("![x](previews/gone.png)\n\n![y](previews/here.png)");
   assert.deepEqual(missingMediaRefs(alts, ["here.png"]), ["gone.png"]);
   assert.deepEqual(missingMediaRefs(alts, ["here.png", "gone.png"]), []);
+});
+
+test("stripReadmeMedia keeps assembly instructions in the prose, beside their steps", () => {
+  const md = [
+    "## Assembly & use",
+    "",
+    "![The guide](previews/assembly-guide.gif)",
+    "",
+    "Every step is also on one sheet:",
+    "",
+    '![All steps](previews/assembly-steps.png "Steps")',
+    "",
+    "![Exploded](previews/exploded.png)",
+    "",
+    "![Section](previews/section.png)",
+    "",
+    "1. First step.",
+  ].join("\n");
+  const { markdown, alts } = stripReadmeMedia(md);
+  // Each stays where it was, linked to its full-size file (the title kept).
+  assert.ok(markdown.includes("[![The guide](previews/assembly-guide.gif)](previews/assembly-guide.gif)"));
+  assert.ok(markdown.includes('[![All steps](previews/assembly-steps.png "Steps")](previews/assembly-steps.png)'));
+  assert.ok(markdown.includes("[![Exploded](previews/exploded.png)](previews/exploded.png)"));
+  assert.ok(
+    markdown.indexOf("assembly-guide.gif") < markdown.indexOf("Every step is also on one sheet:") &&
+      markdown.indexOf("Every step is also on one sheet:") < markdown.indexOf("assembly-steps.png"),
+    "in README order, beside the text that refers to them"
+  );
+  // Recorded all the same, so the stage keeps their alt text and README order.
+  assert.equal(alts.get("assembly-guide.gif"), "The guide");
+  assert.equal(alts.get("assembly-steps.png"), "All steps");
+  assert.equal(alts.get("exploded.png"), "Exploded");
+  // Negative control: an ordinary detail shot in the same section still lifts.
+  assert.equal(alts.get("section.png"), "Section");
+  assert.ok(!markdown.includes("previews/section.png"), "a detail shot still moves to the stage");
+  assert.ok(markdown.includes("Every step is also on one sheet:"), "prose kept");
+});
+
+test("INLINE_MEDIA is the exploded view, the guide GIF and the step sheet", () => {
+  assert.deepEqual([...INLINE_MEDIA].sort(), ["assembly-guide.gif", "assembly-steps.png", "exploded.png"]);
+  assert.ok(isInlineMedia("assembly-guide.gif"));
+  // Negative controls: a near name, a hero, a mechanism animation.
+  assert.ok(!isInlineMedia("assembly.png"));
+  assert.ok(!isInlineMedia("product-hero.png"));
+  assert.ok(!isInlineMedia("shutter-slide.gif"));
+  assert.ok(!isInlineMedia("lifestyle-assembly-guide.gif"));
+});
+
+test("stripReadmeMedia: a disclaimer after an inline assembly embed is prose, not a lifted disclosure", () => {
+  const md = [
+    "![AI scene](previews/lifestyle-x.png)",
+    "",
+    "![The guide](previews/assembly-guide.gif)",
+    "",
+    "*AI-generated impression for general illustration only — geometry is approximate.*",
+  ].join("\n");
+  const { markdown } = stripReadmeMedia(md);
+  assert.ok(markdown.includes("AI-generated"), "only a disclaimer right after a lifted AI embed is stripped");
+});
+
+test("designMedia keeps inline assembly media on the stage with its README alt and order", () => {
+  const { alts } = stripReadmeMedia(
+    [
+      "![Hero](previews/product-hero.png)",
+      "![Cut](previews/cutter.png)",
+      "![The guide](previews/assembly-guide.gif)",
+      "![Sheet](previews/assembly-steps.png)",
+      "![Section](previews/section.png)",
+    ].join("\n\n")
+  );
+  const media = designMedia(
+    {
+      title: "x",
+      previews: [
+        "section.png",
+        "assembly-steps.png",
+        "contact-sheet.png",
+        "assembly-guide.gif",
+        "cutter.png",
+        "product-hero.png",
+      ],
+    },
+    alts
+  );
+  assert.deepEqual(
+    media.map((m) => m.file),
+    ["product-hero.png", "cutter.png", "assembly-guide.gif", "assembly-steps.png", "section.png", "contact-sheet.png"]
+  );
+  assert.equal(media.find((m) => m.file === "assembly-guide.gif").alt, "The guide");
+});
+
+test("site.css prints exactly the inline assembly media in colour", () => {
+  const css = readFileSync(new URL("../assets/site.css", import.meta.url), "utf8");
+  // Every `.prose img[src$="previews/<file>"]` selector in the stylesheet.
+  const selected = [...css.matchAll(/\.prose img\[src\$="previews\/([^"]+)"\]/g)].map((m) => m[1]);
+  assert.deepEqual([...selected].sort(), [...INLINE_MEDIA].sort(), "one selector per INLINE_MEDIA file, no others");
+  // ...and the rule they share turns the grayscale filter off.
+  const rule = /((?:\.prose img\[src\$="previews\/[^"]+"\]\s*,?\s*)+)\{([^}]*)\}/.exec(css);
+  assert.ok(rule, "the selectors form one rule");
+  assert.match(rule[2], /filter:\s*none/);
+  // The house rule it overrides is still there (negative control on the premise).
+  assert.match(css, /\.prose img[^{]*\{[^}]*grayscale\(1\)/);
+});
+
+test("missingMediaRefs leaves inline assembly media to the prose checker", () => {
+  const { alts } = stripReadmeMedia("![g](previews/assembly-guide.gif)\n\n![y](previews/gone.png)");
+  // The guide line stays in the prose, where renderMarkdown reports a missing
+  // file; reporting it here too would print the same error twice.
+  assert.deepEqual(missingMediaRefs(alts, []), ["gone.png"]);
+});
+
+test("site.css hides the looping guide from readers who asked for less motion", () => {
+  const css = readFileSync(new URL("../assets/site.css", import.meta.url), "utf8");
+  const block = /@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g;
+  const hides = [...css.matchAll(block)].some(
+    (m) => /img\[src\$="previews\/assembly-guide\.gif"\]\)\s*\{\s*display:\s*none/.test(m[1])
+  );
+  assert.ok(hides, "a reduced-motion rule hides the guide GIF");
 });

@@ -155,6 +155,19 @@ img, video { max-width: 100%; height: auto; }
 
 /* Modernist prints photography in black and white. */
 .grayscale, .prose img, .card-media img { filter: grayscale(1) contrast(1.05); }
+/* Except assembly instructions, which are diagrams, not photography: they
+   show as shipped, as the stage shows them (the guide's colours say which
+   piece goes where). One selector per file in site/lib/media.mjs
+   INLINE_MEDIA (media.test.mjs holds the two together). */
+.prose img[src$="previews/exploded.png"],
+.prose img[src$="previews/assembly-guide.gif"],
+.prose img[src$="previews/assembly-steps.png"] { filter: none; }
+/* The guide loops, so a reader who asked for less motion gets the step sheet
+   that follows it instead (the card spin keeps the same rule). */
+@media (prefers-reduced-motion: reduce) {
+  .prose p:has(> a:only-child > img[src$="previews/assembly-guide.gif"]),
+  .prose a:has(> img[src$="previews/assembly-guide.gif"]) { display: none; }
+}
 
 code, kbd, samp, pre { font-family: var(--mono); font-size: 0.88em; }
 

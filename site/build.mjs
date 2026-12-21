@@ -497,7 +497,8 @@ async function main() {
     // disclaimers move out of the prose into the media stage; the stage is
     // built from the same committed previews, hero first. The stage's files
     // are registered as assets by hand because — like the gallery thumbnails
-    // below — no rendered markdown references them anymore.
+    // below — no rendered markdown references them anymore (except the
+    // assembly instructions, which stay in the prose as well: isInlineMedia).
     const { markdown: proseMarkdown, alts } = stripReadmeMedia(design.readme);
     // AI lifestyle imagery feature flag (issue #302). When off, readDesigns
     // already dropped the AI previews from design.previews, but the README may
@@ -511,7 +512,8 @@ async function main() {
     // The stripper lifts embeds before renderMarkdown's reference checker
     // sees them, so a lifted embed naming a missing file must fail the build
     // here — silently dropping it would break the unresolved-local-reference
-    // rule. (Embeds left in the prose still go through the checker.)
+    // rule. (Embeds left in the prose, the assembly instructions included,
+    // go through the checker instead.)
     for (const f of missingMediaRefs(alts, design.previews)) {
       onError(
         `${design.readmePath}: embeds previews/${f}, which does not exist in ${design.relDir}/previews/`

@@ -155,6 +155,9 @@ and the sheet within `MAX_SHOT_BYTES` (the tool refuses either over budget).
   `![...](previews/assembly-guide.gif)` and `![...](previews/assembly-steps.png)`.
   `readme-gate.sh` requires both once `assembly.conf` has guide-* lines (and
   no longer requires `previews/exploded.png`, which guide mode does not draw).
+  On the product site they stay where you put them, beside the steps and in
+  colour, and show in the page's image carousel too (`isInlineMedia` in
+  `site/lib/media.mjs`). So place each with the text that refers to it.
 - You draw and commit the artifacts: the GIF, the sheet and `ASSEMBLY.md`,
   with a fresh `previews/.regen-stamp`. On a pull request CI's regen job
   does not push (issue #869; the note in `ci.yml`, which is newer than
