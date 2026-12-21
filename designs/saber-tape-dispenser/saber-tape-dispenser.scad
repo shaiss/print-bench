@@ -1208,4 +1208,7 @@ else if (part == "fit-trims-ctrl") fit_trims(-0.5);
 else if (part == "cutaway") assembly(cut = true);
 else if (part == "kit") kit();
 else if (part == "assembly") assembly();
+// Draws nothing: assembly.conf's guide-define sets it, so the assembly guide can
+// include this file for its variables and place each piece itself.
+else if (part == "none") { }
 else assert(false, str("unknown part: ", part));

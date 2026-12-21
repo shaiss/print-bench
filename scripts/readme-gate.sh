@@ -56,10 +56,13 @@
 #  10. if the design ships an assembly.conf (assembly instructions, rendered by
 #      scripts/assembly.sh, issue #157): the committed previews/exploded.png
 #      must exist, be embedded in the README, and stay within the product-shot
-#      budget. Presence-only, like shots.conf — CI regenerates the artifact,
-#      the gate only checks it is there and visible. No assembly.conf exists
-#      in designs/ yet (stage 4 of #98), so this gate is dormant until one
-#      ships, and the selftest is the only thing that proves it fires.
+#      budget. A manifest with guide-* lines (the LEGO-style assembly guide)
+#      swaps that one PNG for two artifacts: the animated
+#      previews/assembly-guide.gif (within the GIF budget) and the step sheet
+#      previews/assembly-steps.png (within the product-shot budget), both
+#      embedded, and the page may no longer embed exploded.png, which guide
+#      mode does not draw. Presence-only, like shots.conf — CI regenerates the
+#      artifacts, the gate only checks they are there and visible.
 #  11. GPL/copyleft disclosure (issue #184). A design that opts into a
 #      GPL/copyleft library — today NopSCADlib (GPL-3.0), the one vendored
 #      copyleft tree — is a GPL-3.0 combined work when it exports geometry
@@ -406,30 +409,54 @@ check_one() {
   fi
 
   # 10. Assembly instructions: if the design ships an assembly.conf
-  #     (exploded view + BOM, rendered by scripts/assembly.sh), the committed
-  #     previews/exploded.png must exist, be embedded in the README, and stay
-  #     within the product-shot budget. assembly.conf produces exactly one PNG,
-  #     so there is no per-entry loop like animations.conf/shots.conf.
+  #     (rendered by scripts/assembly.sh), its committed artifacts must exist,
+  #     be embedded in the README, and stay within budget. A plain manifest
+  #     produces one PNG, previews/exploded.png. A manifest with guide-* lines
+  #     (the LEGO-style assembly guide) produces the animated
+  #     previews/assembly-guide.gif (GIF budget) and the step sheet
+  #     previews/assembly-steps.png (product-shot budget) instead.
   #     Presence-only — CI regenerates the artifact, the gate checks it is
   #     committed and visible (#69 lesson: a gate that judges content is
   #     fragile; one that checks presence is safe because CI owns the artifact).
+  #     Guide mode is detected exactly as assembly.sh detects it: a
+  #     comment-stripped line whose key starts with guide-.
   local asmconf="${dir}/assembly.conf"
   if [[ -f "$asmconf" ]]; then
-    local apng="previews/exploded.png" abytes
-    if [[ ! -f "${dir}/${apng}" ]]; then
-      err "$name" "assembly.conf is present but ${apng} is missing — run ./scripts/assembly.sh ${name}"
-      ok=0
+    local aentries=() aentry apath acap abytes awhat
+    if awk '
+      { sub(/#.*/, "") }
+      /^[[:space:]]*guide-[A-Za-z0-9-]*[[:space:]]*:/ { found = 1 }
+      END { exit !found }
+    ' "$asmconf"; then
+      aentries=("previews/assembly-guide.gif|${MAX_GIF_BYTES}|an assembly guide nobody sees doesn't help anyone build it"
+                "previews/assembly-steps.png|${MAX_SHOT_BYTES}|a step sheet nobody sees doesn't help anyone build it")
+      # Guide mode never draws exploded.png, so nothing would ever refresh
+      # one the page still shows: a manifest converted to a guide must drop
+      # the old embed (and the file), or the page shows a stale picture.
+      if grep -qF "](previews/exploded.png)" <<<"$cleaned"; then
+        err "$name" "README.md still embeds previews/exploded.png, which a guide-mode assembly.conf no longer draws — drop the embed and delete the file"
+        ok=0
+      fi
     else
-      abytes="$(stat -c %s "${dir}/${apng}")"
-      if (( abytes > MAX_SHOT_BYTES )); then
-        err "$name" "${apng} is $(( (abytes + 1023) / 1024 )) KiB, over the $((MAX_SHOT_BYTES / 1024 / 1024)) MiB budget — use a smaller render"
-        ok=0
-      fi
-      if ! grep -qF "](${apng})" <<<"$cleaned"; then
-        err "$name" "README.md doesn't embed ${apng} — an exploded view nobody sees isn't a product page"
-        ok=0
-      fi
+      aentries=("previews/exploded.png|${MAX_SHOT_BYTES}|an exploded view nobody sees isn't a product page")
     fi
+    for aentry in "${aentries[@]}"; do
+      IFS='|' read -r apath acap awhat <<<"$aentry"
+      if [[ ! -f "${dir}/${apath}" ]]; then
+        err "$name" "assembly.conf is present but ${apath} is missing — run ./scripts/assembly.sh ${name}"
+        ok=0
+        continue
+      fi
+      abytes="$(stat -c %s "${dir}/${apath}")"
+      if (( abytes > acap )); then
+        err "$name" "${apath} is $(( (abytes + 1023) / 1024 )) KiB, over the $((acap / 1024 / 1024)) MiB budget — use a smaller render"
+        ok=0
+      fi
+      if ! grep -qF "](${apath})" <<<"$cleaned"; then
+        err "$name" "README.md doesn't embed ${apath} — ${awhat}"
+        ok=0
+      fi
+    done
   fi
 
   # 11. GPL/copyleft disclosure (issue #184) — see the header comment for the
@@ -918,8 +945,8 @@ run_selftest() {
 
   # --- Assembly (previews/exploded.png, issue #157). A design with an
   # assembly.conf must commit the exploded view, embed it, and stay in budget.
-  # No assembly.conf exists in designs/ yet (stage 4), so without these
-  # fixtures the gate could be weakened and every other check stays green.
+  # These fixtures pin the rule itself, so it cannot be weakened while the
+  # designs that ship an assembly.conf happen to satisfy it anyway.
 
   # asm-good: assembly.conf present, exploded.png embedded in budget -> passes
   d="$(_fixture asm-good)"; : >"$d/previews/exploded.png"
@@ -941,6 +968,74 @@ run_selftest() {
   d="$(_fixture asm-unembedded)"
   : >"$d/previews/exploded.png"; : >"$d/assembly.conf"
   _check asm-unembedded 1 "doesn't embed"
+
+  # --- Assembly guide (guide-* lines in assembly.conf): the animated GIF and
+  # the step sheet replace exploded.png, each committed, embedded, in budget.
+  # _guide_conf <dir> — a manifest in guide mode (one guide-* line is enough:
+  # the gate only reads which mode it is in, never the guide itself).
+  _guide_conf() {
+    printf 'part: body() | 1 | the body\nguide-view: front | 0,0,0,55,0,25,140\n' >"$1/assembly.conf"
+  }
+  # _guide_art <dir> — commit and embed both guide artifacts.
+  _guide_art() {
+    : >"$1/previews/assembly-guide.gif"; : >"$1/previews/assembly-steps.png"
+    printf '\n![Assembly guide](previews/assembly-guide.gif)\n\n![Steps](previews/assembly-steps.png)\n' >>"$1/README.md"
+  }
+
+  # asm-guide-good: guide mode, both artifacts embedded, no exploded.png -> passes
+  d="$(_fixture asm-guide-good)"; _guide_conf "$d"; _guide_art "$d"
+  _check asm-guide-good 0 ""
+
+  # asm-guide-missing-sheet: the GIF but no step sheet -> fails
+  d="$(_fixture asm-guide-missing-sheet)"; _guide_conf "$d"; _guide_art "$d"
+  rm "$d/previews/assembly-steps.png"
+  _check asm-guide-missing-sheet 1 "assembly-steps.png is missing"
+
+  # asm-guide-over-budget: the GIF exceeds MAX_GIF_BYTES -> fails
+  d="$(_fixture asm-guide-over-budget)"; _guide_conf "$d"; _guide_art "$d"
+  truncate -s "$((MAX_GIF_BYTES + 1))" "$d/previews/assembly-guide.gif"
+  _check asm-guide-over-budget 1 "over the"
+
+  # asm-guide-sheet-over-budget: the step sheet exceeds MAX_SHOT_BYTES -> fails
+  d="$(_fixture asm-guide-sheet-over-budget)"; _guide_conf "$d"; _guide_art "$d"
+  truncate -s "$((MAX_SHOT_BYTES + 1))" "$d/previews/assembly-steps.png"
+  _check asm-guide-sheet-over-budget 1 "over the $((MAX_SHOT_BYTES / 1024 / 1024)) MiB"
+
+  # asm-guide-missing-gif: the step sheet but no GIF -> fails
+  d="$(_fixture asm-guide-missing-gif)"; _guide_conf "$d"; _guide_art "$d"
+  rm "$d/previews/assembly-guide.gif"
+  _check asm-guide-missing-gif 1 "assembly-guide.gif is missing"
+
+  # asm-guide-gif-under-shot-cap: a GIF between the shot and GIF budgets is
+  # fine — the GIF is held to MAX_GIF_BYTES, not MAX_SHOT_BYTES -> passes
+  d="$(_fixture asm-guide-gif-budget)"; _guide_conf "$d"; _guide_art "$d"
+  truncate -s "$((MAX_SHOT_BYTES + 1))" "$d/previews/assembly-guide.gif"
+  _check asm-guide-gif-budget 0 ""
+
+  # asm-guide-unembedded: both committed, the GIF not in the README -> fails
+  d="$(_fixture asm-guide-unembedded)"; _guide_conf "$d"
+  : >"$d/previews/assembly-guide.gif"; : >"$d/previews/assembly-steps.png"
+  printf '\n![Steps](previews/assembly-steps.png)\n' >>"$d/README.md"
+  _check asm-guide-unembedded 1 "doesn't embed previews/assembly-guide.gif"
+
+  # asm-guide-sheet-unembedded: both committed, the sheet not in the README -> fails
+  d="$(_fixture asm-guide-sheet-unembedded)"; _guide_conf "$d"
+  : >"$d/previews/assembly-guide.gif"; : >"$d/previews/assembly-steps.png"
+  printf '\n![Assembly guide](previews/assembly-guide.gif)\n' >>"$d/README.md"
+  _check asm-guide-sheet-unembedded 1 "doesn't embed previews/assembly-steps.png"
+
+  # asm-guide-stale-exploded: converted to a guide but still showing the old
+  # exploded view, which guide mode never refreshes -> fails
+  d="$(_fixture asm-guide-stale-exploded)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n![Exploded view](previews/exploded.png)\n' >>"$d/README.md"
+  _check asm-guide-stale-exploded 1 "still embeds previews/exploded.png"
+
+  # asm-guide-commented: a commented-out guide line is not guide mode, so the
+  # plain manifest still owes exploded.png -> fails on exploded.png
+  d="$(_fixture asm-guide-commented)"; _guide_art "$d"
+  printf 'part: body() | 1 | the body\n# guide-view: front | 0,0,0,55,0,25,140\n' >"$d/assembly.conf"
+  _check asm-guide-commented 1 "exploded.png is missing"
 
   # --- GPL/copyleft disclosure (issue #184). A design opts into NopSCADlib
   # (GPL-3.0) — becoming a GPL-3.0 combined work that must name "GPL-3.0" on its

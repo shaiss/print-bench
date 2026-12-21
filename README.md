@@ -345,8 +345,10 @@ surfaces studies awaiting a read live in
     design-layer opt-ins and invoking unshipped GPL tools stay allowed (see
     [docs/licensing.md](docs/licensing.md))
   - `assembly.sh` — generates assembly instructions (exploded view + BOM) from a
-    per-design `assembly.conf` manifest, using NopSCADlib's BOM/assembly tooling;
-    no design ships a manifest yet (issue #156, stage 2 of #98)
+    per-design `assembly.conf` manifest, using NopSCADlib's BOM/assembly tooling
+    only when the manifest declares a vitamin (issue #156, stage 2 of #98); with
+    `guide-*` lines it draws a LEGO-style animated assembly guide and its step
+    sheet instead (see `/assembly-guide`)
   - `chunker-perms-check.sh` — proves the chunker's deny backstop
     (`.claude/chunker-settings.json`) still neutralizes every dangerous tool
     allow it would otherwise inherit from `.claude/settings.json`, which

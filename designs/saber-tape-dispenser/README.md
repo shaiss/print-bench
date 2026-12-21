@@ -134,6 +134,12 @@ All parameters are at the top of `saber-tape-dispenser.scad`, grouped in Customi
 
 ## Assembly & use
 
+![Assembly guide: each numbered step shows its new pieces in a box, then fits them to the build](previews/assembly-guide.gif)
+
+The guide builds it in 18 steps. Steps 1 to 10 are the numbered hilt steps below. Steps 11 to 15 fit it to the base, fill the ballast and stick on the feet, and 16 to 18 load the roll. Every step is also on one sheet:
+
+![Every step of the assembly guide on one sheet, numbered 1 to 18](previews/assembly-steps.png)
+
 ![Section down the hilt: tube, sleeves, liner, spool and roll, the shroud over the tube's end, the blade in the tower, and both feet pinned in the base](previews/section.png)
 
 **Assemble the hilt.** Everything slides onto the tube from its front end, the end with the slot.
