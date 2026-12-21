@@ -184,6 +184,68 @@ strip_noise() {
   ' "$1"
 }
 
+# Strip CommonMark inline code spans from text on stdin. Within each paragraph
+# (blank lines bound paragraphs), an opening run of N backticks matches the
+# next exact run of N backticks; the span — including any newlines it wraps —
+# is dropped. A run with no same-length closer in the paragraph stays literal,
+# so it cannot swallow a later link or HTML tag on another line. Multi-backtick
+# openers (``…``, ```…```) follow the same rule, so a single backtick inside a
+# double-backtick span does not close it early.
+strip_codespans() {
+  awk '
+    function strip_spans(s,    out, i, n, run, j, k, found) {
+      out = ""
+      i = 1
+      n = length(s)
+      while (i <= n) {
+        if (substr(s, i, 1) != "`") {
+          out = out substr(s, i, 1)
+          i++
+          continue
+        }
+        run = 0
+        while (i + run <= n && substr(s, i + run, 1) == "`") run++
+        found = 0
+        j = i + run
+        while (j <= n) {
+          if (substr(s, j, 1) == "`") {
+            k = 0
+            while (j + k <= n && substr(s, j + k, 1) == "`") k++
+            if (k == run) {
+              found = 1
+              i = j + k
+              break
+            }
+            j += k
+          } else {
+            j++
+          }
+        }
+        if (!found) {
+          out = out substr(s, i, run)
+          i += run
+        }
+      }
+      return out
+    }
+    {
+      if ($0 ~ /^[[:space:]]*$/) {
+        if (para != "") {
+          printf "%s\n", strip_spans(para)
+          para = ""
+        }
+        print
+        next
+      }
+      if (para != "") para = para "\n"
+      para = para $0
+    }
+    END {
+      if (para != "") printf "%s\n", strip_spans(para)
+    }
+  '
+}
+
 # Does the (noise-stripped) README have a "## <section>" heading
 # (case-insensitive) with at least one non-blank line of content before the
 # next same-or-higher-level heading? Nested ### subheadings count as content.
@@ -442,16 +504,18 @@ check_one() {
       # link, inline (titled, <angle-bracketed> or ./-prefixed), a reference
       # definition (also inside a quote or a list item), or an HTML src, href
       # or srcset candidate, the attribute name in any case. Code spans are
-      # dropped first, so prose that names the path in backticks is no
-      # reference. That strip pairs backticks within a line, not as CommonMark
-      # does, so a code span wrapped across lines can swallow what sits
-      # between its halves. Inline images are also read from requirement 5's
-      # list, taken before the strip, so one of those is still caught (even
-      # inside a code span); a link or HTML tag swallowed that way is missed.
-      # Each match is within one line, and it fails closed: code the gate
-      # cannot tell from prose (an indented block, a fence in a list) counts.
+      # dropped first (strip_codespans), so prose that names the path in
+      # backticks is no reference. That strip follows CommonMark across
+      # lines within a paragraph: an opening run of N backticks closes at
+      # the next exact run of N, a wrapped span cannot swallow the prose
+      # after it, and an unmatched run stays literal. Inline images are
+      # also read from requirement 5's list, taken before the strip, so one
+      # of those is still caught (even inside a code span). Each match is
+      # within one line of the stripped text, and it fails closed: code
+      # the gate cannot tell from prose (an indented block, a fence in a
+      # list) counts.
       local nocode
-      nocode="$(sed "s/\`[^\`]*\`//g" <<<"$cleaned")"
+      nocode="$(strip_codespans <<<"$cleaned")"
       if grep -qxE '<?(\./)?previews/exploded\.png>?' <<<"$images" \
          || grep -qE "(\]\([[:space:]]*<?|^[[:space:]]*(>[[:space:]]*)*(([-*+]|[0-9]+[.)])[[:space:]]+)?\[[^]]+\]:[[:space:]]*<?|(^|[[:space:]\"'])([Ss][Rr][Cc]|[Hh][Rr][Ee][Ff])[[:space:]]*=[[:space:]]*[\"']?|(^|[[:space:]\"'])[Ss][Rr][Cc][Ss][Ee][Tt][[:space:]]*=[[:space:]]*[\"']?([^\"'>]*[,[:space:]])?)(\./)?previews/exploded\.png([[:space:]\"')>#?,]|\$)" <<<"$nocode"; then
         err "$name" "README.md still embeds previews/exploded.png, which a guide-mode assembly.conf no longer draws — drop the embed and delete the file"
@@ -1104,13 +1168,43 @@ run_selftest() {
   printf '\n<img src="previews/exploded.png" width="600" alt="old">\n' >>"$d/README.md"
   _check asm-guide-stale-html 1 "still embeds previews/exploded.png"
 
-  # asm-guide-stale-wrapped: a code span wrapped across lines leaves a stray
-  # backtick on each, and the per-line strip pairs them around the image
-  # between; the image list still sees it -> fails
+  # asm-guide-stale-wrapped: a code span wrapped across two lines, then a
+  # stale LINK (not an image — $images would catch those) and another code
+  # span on line 2. CommonMark closes the first span at `higher`; the link
+  # must remain outside nocode -> fails
   d="$(_fixture asm-guide-stale-wrapped)"; _guide_conf "$d"; _guide_art "$d"
   : >"$d/previews/exploded.png"
-  printf '\n%s\n%s\n' 'Set `base_w' 'higher` to widen ![Exploded view](previews/exploded.png) as in `base_l`.' >>"$d/README.md"
+  printf '\n%s\n%s\n' 'Set `base_w' 'higher` to widen the base; [Old view](previews/exploded.png) as in `base_l`.' >>"$d/README.md"
   _check asm-guide-stale-wrapped 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-unmatched-tick: a lone backtick on one line (no same-
+  # length closer in the paragraph — the next span uses double backticks)
+  # stays literal; the stale link on the next line is still a reference -> fails
+  d="$(_fixture asm-guide-stale-unmatched-tick)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n%s\n%s\n' 'See `note' '[Old view](previews/exploded.png) as in ``base_l``.' >>"$d/README.md"
+  _check asm-guide-stale-unmatched-tick 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-dbltick: a multi-backtick span (inner single backtick)
+  # followed by a stale link — the span must not eat past its closer -> fails
+  d="$(_fixture asm-guide-stale-dbltick)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n%s\n' 'See ``foo ` bar`` then [Old view](previews/exploded.png).' >>"$d/README.md"
+  _check asm-guide-stale-dbltick 1 "still embeds previews/exploded.png"
+
+  # asm-guide-codespan-wrapped-ok: the stale path lives only inside a valid
+  # wrapped multi-line code span — naming it in backticks is no reference -> passes
+  d="$(_fixture asm-guide-codespan-wrapped-ok)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n%s\n%s\n' 'The guide replaced `see' '[Old view](previews/exploded.png)` — do not re-link it.' >>"$d/README.md"
+  _check asm-guide-codespan-wrapped-ok 0 ""
+
+  # asm-guide-codespan-ok: a single-line code span naming the path is no
+  # reference either -> passes
+  d="$(_fixture asm-guide-codespan-ok)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n%s\n' 'The guide replaced `previews/exploded.png`; leave it out of the page.' >>"$d/README.md"
+  _check asm-guide-codespan-ok 0 ""
 
   # asm-guide-stale-upper: HTML attribute names in upper case -> fails
   d="$(_fixture asm-guide-stale-upper)"; _guide_conf "$d"; _guide_art "$d"
