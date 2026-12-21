@@ -170,7 +170,10 @@ both directions:
   The images are yours too. CI's `regen` job never commits to a pull
   request: it re-renders every design in the blast radius whose
   `previews/.regen-stamp` is missing or stale (an archived one only when
-  the PR edits its own files) and fails the PR. The stamp
+  the PR edits its own files, and not even then when the PR also changes
+  `lib/`, a generator script, `tools/photoshot/` or anything else that makes
+  CI check the whole non-archived catalog instead, so regenerate such a
+  design yourself) and fails the PR. The stamp
   hashes all of `lib/` and the generator scripts `render.sh`, `animate.sh`,
   `product-shot.sh`, `preview-budget.sh` and `regen-stamp.sh`, so a change
   to any of them stales the stamp of every non-archived design that ships a
@@ -178,7 +181,8 @@ both directions:
   `tools/photoshot/` stales every design with a `shots.conf`,
   `scripts/assembly.sh` every design with an `assembly.conf`, and anything
   under `styles/` every design with a `style.conf`. CI checks only the
-  designs that declare the edited pack, so refresh the other styled
+  designs that declare the edited pack and their derivatives, so refresh
+  the other styled
   designs' stamps yourself (a stamp refresh alone for each whose stamp
   matched before your edit and that does not include the edited pack,
   directly or through a parent). Designs that include the edited pack but

@@ -23,7 +23,8 @@ silent, which is why each has a mechanism, not a convention.
    the source, and fails the PR if the result differs from what is committed.
    Gates on derived files are then presence-only. That is correct only as far
    as the fingerprint covers the inputs, and only if the author refreshes a
-   stamp after running the generators, never instead of them.
+   stamp after running the generators, never instead of them. One more gap, the
+   dormant loop guard, is recorded under Regenerate-and-check below.
 3. **The "what runs" decision has one source of truth.** CI and the local
    pre-push check read the *same* classifier script over the same diff, so
    "would CI pass?" locally can't drift from CI.
@@ -105,8 +106,13 @@ Three parts make it work:
   still trips the dormant loop guard, which only warns and exits 0
   ([actions-security.md](../actions-security.md) records it).
 - **Default branch: report, don't commit.** On a push to the default branch the
-  artifacts already arrived checked through their PR, so the job treats a diff
-  there as cross-runner rendering noise, reports it, and commits nothing.
+  job commits nothing (the default branch takes changes only through pull
+  requests) and reports any diff, labelling it cross-runner rendering noise. A
+  unit its PR reached arrived with a matching stamp, so it is skipped and adds
+  no diff. A unit whose stamp a PR staled without reaching it (in print-bench, a
+  styled design that does not declare the style pack the PR edited) arrived
+  unchecked: it is re-rendered, its diff is real despite the label, and it
+  fails the next PR that reaches the unit.
 
 ### The token rule (generic, and easy to get wrong)
 

@@ -89,11 +89,13 @@ script do not). Each fixer, in its own clone/worktree of the PR head:
    sound resolutions. Take **one side whole** — its stamp *and* the
    artifacts beside it — only when `./scripts/regen-stamp.sh <name>` on the
    merged tree (every other conflict resolved and `git add`ed) prints
-   exactly that side's stamp and, since the merge base, the other side
-   changed none of the design's inputs the stamp cannot see (any ancestor's
+   exactly that side's stamp and, since the merge base, neither side
+   changed any of the design's inputs the stamp cannot see (any ancestor's
    files, for a derivative; a style pack it includes, directly or through a
-   parent, without a `style.conf`). Otherwise **redraw with the tool** on the
-   merged tree: run the generators the design's manifests call for
+   parent, without a `style.conf`): the images you keep miss the other
+   side's change to such an input, the side you keep may have changed one
+   after drawing them, and no stamp shows either. Otherwise **redraw with
+   the tool** on the merged tree: run the generators the design's manifests call for
    (`./scripts/render.sh <name> --previews`, `./scripts/animate.sh <name>`,
    `./scripts/product-shot.sh <name>`, `./scripts/assembly.sh <name>`),
    `git add` the results, refresh the stamp with

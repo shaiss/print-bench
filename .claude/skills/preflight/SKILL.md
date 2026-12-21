@@ -128,9 +128,10 @@ CI's `regen` job never commits to a pull request. It re-renders any design
 the PR reaches whose committed `previews/.regen-stamp` is missing or stale, reruns
 `gallery.sh`, and fails the job — listing the files — if anything then
 differs from what you committed. When `regen=true`, check the stamp of each
-design in `regen_designs` (every non-archived design when it is `ALL`) that
-ships a `previews/cameras.conf`, `animations.conf`, `shots.conf` or
-`assembly.conf`:
+design in `regen_designs` that ships a `previews/cameras.conf`,
+`animations.conf`, `shots.conf` or `assembly.conf`. When `regen_designs` is
+`ALL` that means every non-archived design, which leaves out an archived
+design whose own non-prose files the PR edits: check that one too. For each:
 
 ```bash
 [ "$(./scripts/regen-stamp.sh <name>)" = "$(cat designs/<name>/previews/.regen-stamp)" ] && echo fresh
@@ -164,7 +165,8 @@ yourself (CLAUDE.md, "What CI generates, and what you write"):
   (`./scripts/lineage.sh descendants <name>`); a derivative's stamp can
   still read fresh.
 - **Style edits.** A styled design's stamp hashes all of `styles/`, but CI
-  checks only the designs that declare the edited pack. After editing a
+  checks only the designs that declare the edited pack and their
+  derivatives. After editing a
   style, refresh the stamps of the designs that declare the others too (a
   stamp refresh alone when the stamp matched before your edit and the design
   does not include the edited pack, directly or through a parent; otherwise

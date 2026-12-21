@@ -1084,16 +1084,22 @@ ${steps
   const s3 = section(
     "regenerate",
     "Derived files are stamped and checked",
-    "A stale stamp fails the PR",
+    "A stale stamp fails the PR that reaches it",
     `<p>Previews, animation GIFs, studio product shots, the gallery — anything
     <em>derived</em> from a model — come from the generators, never from hand
     edits. The author runs them and commits the result with a fresh input stamp;
     CI re-renders any design the PR reaches whose stamp is stale, in the same run that gates the
     source, and fails the PR if a byte differs. It never pushes to the branch. So the
-    presence-only gates on those images stay honest: a change to the inputs a design's
-    stamp hashes can't leave its pictures silently behind, provided the stamp is
-    refreshed only after the generators run. The exception is an archived design,
-    which CI checks only on a pull request that edits that design's own files.</p>
+    presence-only gates on those images stay honest for every design the PR reaches:
+    a change to the inputs its stamp hashes can't leave its pictures silently behind,
+    provided the stamp is refreshed only after the generators run. A style-pack edit
+    stales more stamps than it reaches: every design that declares a style hashes all
+    of <code>styles/</code>, but CI checks only the designs that declare the edited
+    pack and their derivatives, so another styled design's stale stamp passes that
+    pull request and fails a later one that reaches the design. An archived design
+    is checked only on a pull request that edits that design's own files, and not
+    when that pull request also changes <code>lib/</code> or a generator. One more
+    known gap, the dormant loop guard, is recorded in ${gh("docs/actions-security.md", "docs/actions-security.md")}.</p>
     ${regenCards}
     <p>Other jobs do push, and that turns on a quirk worth stating plainly: a push made with
     the default token triggers no workflow. The pipeline uses that fact in both
