@@ -109,10 +109,15 @@ Three parts make it work:
   job commits nothing (the default branch takes changes only through pull
   requests) and reports any diff, labelling it cross-runner rendering noise. A
   unit its PR reached arrived with a matching stamp, so it is skipped and adds
-  no diff. A unit whose stamp a PR staled without reaching it (in print-bench, a
-  styled design that does not declare the style pack the PR edited) arrived
-  unchecked: it is re-rendered, its diff is real despite the label, and it
-  fails the next PR that reaches the unit.
+  no diff, unless that PR tripped the dormant loop guard, which lets a stale
+  stamp through. A unit whose stamp a PR made stale without reaching it (in
+  print-bench, a styled design that does not declare the style pack the PR
+  edited) arrived unchecked. Either one is re-rendered, its diff is real
+  despite the label, and it fails the next PR that reaches the unit. A unit
+  the default-branch run skips entirely (in print-bench, an archived design,
+  whose stamp a `lib/` change makes stale without reaching it) is not
+  re-rendered at all: its stamp stays stale, unreported, until the next PR
+  that reaches it fails.
 
 ### The token rule (generic, and easy to get wrong)
 

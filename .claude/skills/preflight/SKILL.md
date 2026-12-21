@@ -131,9 +131,15 @@ differs from what you committed. When `regen=true`, check the stamp of each
 design in `regen_designs` that ships a `previews/cameras.conf`,
 `animations.conf`, `shots.conf` or `assembly.conf`. When `regen_designs` is
 `ALL` that means every non-archived design, which leaves out an archived
-design whose own non-prose files the PR edits: check that one too. For each:
+design whose own non-prose files the PR edits: check that one too. Stage the
+PR's new files first — under `designs/`, `lib/`, `styles/` or anywhere else
+the stamp reads — because the stamp lists its inputs from the git index: a new
+file left untracked is missing from the stamp you compute here but present in
+the one CI computes, so the check would say `fresh` for a design CI finds
+stale. For each:
 
 ```bash
+git add designs/<name>
 [ "$(./scripts/regen-stamp.sh <name>)" = "$(cat designs/<name>/previews/.regen-stamp)" ] && echo fresh
 ```
 
