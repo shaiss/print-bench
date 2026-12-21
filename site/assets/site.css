@@ -163,9 +163,14 @@ img, video { max-width: 100%; height: auto; }
 .prose img[src$="previews/assembly-guide.gif"],
 .prose img[src$="previews/assembly-steps.png"] { filter: none; }
 /* The guide loops, so a reader who asked for less motion gets the step sheet
-   that follows it instead (the card spin keeps the same rule). */
+   that follows it instead (the card spin keeps the same rule). Hide only the
+   guide's link wrapper (stripReadmeMedia wraps every inline assembly embed in
+   a link) — never a whole paragraph. Markdown joins an embed and following
+   text into one <p> when there is no blank line, and :only-child ignores text
+   nodes, so a paragraph rule would hide the instruction text too. A bare
+   .prose img[src$=…] selector is reserved for the colour override above
+   (media.test.mjs holds that set to INLINE_MEDIA). */
 @media (prefers-reduced-motion: reduce) {
-  .prose p:has(> a:only-child > img[src$="previews/assembly-guide.gif"]),
   .prose a:has(> img[src$="previews/assembly-guide.gif"]) { display: none; }
 }
 

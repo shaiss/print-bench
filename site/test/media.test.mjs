@@ -336,7 +336,44 @@ test("site.css hides the looping guide from readers who asked for less motion", 
   const css = readFileSync(new URL("../assets/site.css", import.meta.url), "utf8");
   const block = /@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g;
   const hides = [...css.matchAll(block)].some(
-    (m) => /img\[src\$="previews\/assembly-guide\.gif"\]\)\s*\{\s*display:\s*none/.test(m[1])
+    (m) =>
+      /a:has\(>\s*img\[src\$="previews\/assembly-guide\.gif"\]\)\s*\{\s*display:\s*none/.test(
+        m[1]
+      )
   );
-  assert.ok(hides, "a reduced-motion rule hides the guide GIF");
+  assert.ok(hides, "a reduced-motion rule hides the guide GIF link");
+});
+
+test("reduced-motion hides the guide image, not adjacent instruction text", async () => {
+  const { Marked } = await import("marked");
+  const css = readFileSync(new URL("../assets/site.css", import.meta.url), "utf8");
+  // Markdown without a blank line puts the embed and the next sentence in ONE
+  // paragraph. stripReadmeMedia wraps the guide in a link; Marked then emits
+  // <p><a><img></a>\nKeep the base upright.</p> — the anchor is the only
+  // element child, so a p:has(> a:only-child > img) rule would hide the text.
+  const { markdown } = stripReadmeMedia(
+    "![Guide](previews/assembly-guide.gif)\nKeep the base upright."
+  );
+  const html = new Marked({ gfm: true }).parse(markdown);
+  assert.match(html, /<p>[\s\S]*assembly-guide\.gif[\s\S]*Keep the base upright\.[\s\S]*<\/p>/);
+  assert.match(html, /<a[^>]*>\s*<img[^>]*assembly-guide\.gif[^>]*>\s*<\/a>/);
+  // The hide rule must target the guide's link wrapper, never that paragraph
+  // shape (which :only-child matches even when instruction text is present).
+  assert.doesNotMatch(
+    css,
+    /\.prose p:has\(>\s*a:only-child\s*>\s*img\[src\$="previews\/assembly-guide\.gif"\]\)/
+  );
+  const reduce = [...css.matchAll(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g)]
+    .map((m) => m[1])
+    .join("\n");
+  assert.match(
+    reduce,
+    /\.prose a:has\(>\s*img\[src\$="previews\/assembly-guide\.gif"\]\)\s*\{\s*display:\s*none/
+  );
+  // Standalone guide (blank line after) is still only an <a><img></a> in its
+  // paragraph — hiding the anchor is enough; the empty <p> is harmless.
+  const alone = stripReadmeMedia("![Guide](previews/assembly-guide.gif)\n\nNext.\n");
+  const aloneHtml = new Marked({ gfm: true }).parse(alone.markdown);
+  assert.match(aloneHtml, /<p>\s*<a[^>]*>\s*<img[^>]*assembly-guide\.gif[^>]*>\s*<\/a>\s*<\/p>/);
+  assert.match(aloneHtml, /<p>\s*Next\.\s*<\/p>/);
 });

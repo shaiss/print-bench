@@ -437,9 +437,13 @@ check_one() {
       # Guide mode never draws exploded.png, so nothing would ever refresh
       # one the page still shows: a manifest converted to a guide must drop
       # the old embed (and the file), or the page shows a stale picture.
-      # Any reference counts here, an image (titled or not) or a link.
+      # Any reference counts here: an image (titled or not, already in
+      # $images) or an ordinary Markdown link whose destination is that
+      # path, with an optional title (double-quoted, single-quoted, or
+      # parenthesized) and optional angle brackets / whitespace. A titled
+      # link like [Old](previews/exploded.png "Old") must not slip through.
       if grep -qxF "previews/exploded.png" <<<"$images" \
-         || grep -qF "](previews/exploded.png)" <<<"$cleaned"; then
+         || grep -qE '\]\(\s*<?previews/exploded\.png>?\s*("[^"]*"|'\''[^'\'']*'\''|\([^)]*\))?\s*\)' <<<"$cleaned"; then
         err "$name" "README.md still embeds previews/exploded.png, which a guide-mode assembly.conf no longer draws — drop the embed and delete the file"
         ok=0
       fi
@@ -1063,6 +1067,22 @@ run_selftest() {
   : >"$d/previews/exploded.png"
   printf '\n![Exploded view](previews/exploded.png "old")\n' >>"$d/README.md"
   _check asm-guide-stale-titled 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-titled-link: a titled Markdown LINK (not an image) to the
+  # obsolete exploded view must fail — the title used to break the literal
+  # "](previews/exploded.png)" match and $images only sees ![...](...) embeds.
+  d="$(_fixture asm-guide-stale-titled-link)"; _guide_conf "$d"; _guide_art "$d"
+  printf '\n[Old view](previews/exploded.png "Old view")\n' >>"$d/README.md"
+  _check asm-guide-stale-titled-link 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-sq-link / paren-link: the other two Markdown title spellings
+  d="$(_fixture asm-guide-stale-sq-link)"; _guide_conf "$d"; _guide_art "$d"
+  printf "\n[Old view](previews/exploded.png 'Old view')\n" >>"$d/README.md"
+  _check asm-guide-stale-sq-link 1 "still embeds previews/exploded.png"
+
+  d="$(_fixture asm-guide-stale-paren-link)"; _guide_conf "$d"; _guide_art "$d"
+  printf '\n[Old view](previews/exploded.png (Old view))\n' >>"$d/README.md"
+  _check asm-guide-stale-paren-link 1 "still embeds previews/exploded.png"
 
   # asm-guide-stale-exploded: converted to a guide but still showing the old
   # exploded view, which guide mode never refreshes -> fails

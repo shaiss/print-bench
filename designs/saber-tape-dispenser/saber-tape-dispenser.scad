@@ -18,7 +18,7 @@
 // print-this-first coupon, or a boolean fit proof (ci.fitchecks, never
 // printed). Sets: spool = hub + hub pin, silver-trim = bolt + its dowel +
 // bubbles + stud + 2 rivets, black-trim = lever + button + emitter disc, base-pins = 2 pins.
-part = "assembly"; // [assembly, cutaway, kit, core, grip, clamp, shroud, liner, blade, base, cover, spool, silver-trim, black-trim, base-pins, hub, hub-pin, bolt, dowel, bubbles, stud, rivet, lever, button, emitter, base-pin, coupon, fit-sleeves, fit-sleeves-ctrl, fit-liner, fit-liner-ctrl, fit-liner-fwd-ctrl, fit-roll, fit-roll-ctrl, fit-spool, fit-spool-ctrl, fit-spool-drop, fit-spool-drop-ctrl, fit-blade, fit-blade-ctrl, fit-blade-back-ctrl, fit-blade-fwd-ctrl, fit-blade-in, fit-blade-in-ctrl, fit-base, fit-base-ctrl, fit-base-cover-ctrl, fit-trims, fit-trims-ctrl]
+part = "assembly"; // [assembly, cutaway, kit, kit-clearance, core, grip, clamp, shroud, liner, blade, base, cover, spool, silver-trim, black-trim, base-pins, hub, hub-pin, bolt, dowel, bubbles, stud, rivet, lever, button, emitter, base-pin, coupon, fit-sleeves, fit-sleeves-ctrl, fit-liner, fit-liner-ctrl, fit-liner-fwd-ctrl, fit-roll, fit-roll-ctrl, fit-spool, fit-spool-ctrl, fit-spool-drop, fit-spool-drop-ctrl, fit-blade, fit-blade-ctrl, fit-blade-back-ctrl, fit-blade-fwd-ctrl, fit-blade-in, fit-blade-in-ctrl, fit-base, fit-base-ctrl, fit-base-cover-ctrl, fit-trims, fit-trims-ctrl]
 
 /* [Tape roll] */
 // Tape width (mm). 19.05 = 3/4 in.
@@ -1026,12 +1026,47 @@ module assembly(cut = false) {
 
 // Every printable part in its print orientation, grouped by filament colour
 // (preview only: the plate is the file to slice). The layout follows the
-// base's size: dx and dw are what the base grew past 210 x 88.9, so every
-// piece keeps its gap at any legal base_l and base_w, and both are 0 at the
-// defaults, which leaves the default kit (kit.png) as it was.
+// base's size so every piece keeps its gap at any legal base_l and base_w,
+// and both offsets are 0 at the defaults, which leaves the default kit
+// (kit.png) as it was.
+//
+// dw spreads the base and cover as the base widens. dx parks the right-hand
+// group: it grows with base_l so the pins stay past the base's end, never
+// goes negative (a shorter base must not pull the column left into the
+// cover), and is at least large enough that the core's knurl disk clears the
+// cover's right edge wherever their Y ranges meet. Cover outline is
+// base_outline(-(skin+cover_gap)); its snap tabs add 0.6 mm on Y.
+function kit_dw(bw = base_w) = (bw - 88.9) / 2;
+function kit_dx(bl = base_l, bw = base_w) = let (
+    gap = 0.8,
+    cover_right = bl - skin - cover_gap,
+    cover_cy = 50 + kit_dw(bw),
+    cover_half = bw / 2 - skin - cover_gap + 0.6,
+    cover_top = cover_cy + cover_half,
+    cover_bot = cover_cy - cover_half,
+    core_x = 268, core_y = 140,
+    y_star = min(max(core_y, cover_bot), cover_top),
+    dy = abs(core_y - y_star),
+    half = dy >= r_knurl ? 0 : sqrt(r_knurl * r_knurl - dy * dy),
+    dx_clear = cover_right + gap + half - core_x,
+    dx_len = bl - 210
+) max(0, dx_len, dx_clear);
+// Analytical cover↔core gap under kit_dx (used by part="kit-clearance").
+function kit_cover_core_gap(bl = base_l, bw = base_w) = let (
+    dx = kit_dx(bl, bw),
+    cover_right = bl - skin - cover_gap,
+    cover_cy = 50 + kit_dw(bw),
+    cover_half = bw / 2 - skin - cover_gap + 0.6,
+    cover_top = cover_cy + cover_half,
+    cover_bot = cover_cy - cover_half,
+    core_x = 268, core_y = 140,
+    y_star = min(max(core_y, cover_bot), cover_top),
+    dy = abs(core_y - y_star),
+    half = dy >= r_knurl ? 0 : sqrt(r_knurl * r_knurl - dy * dy)
+) (core_x + dx - half) - cover_right;
 module kit() {
-    dx = base_l - 210;
-    dw = (base_w - 88.9) / 2;
+    dx = kit_dx();
+    dw = kit_dw();
     color(c_grey) {
         translate([0, -55 - dw, 0]) base_print();
         translate([0, 50 + dw, 0]) cover_print();
@@ -1050,6 +1085,19 @@ module kit() {
         translate([248 + dx, -95, 0]) spool();
         translate([345 + dx, 15, 0]) black_trim();
     }
+}
+// Behavioral clearance proof for kit(): at every legal (base_l, base_w)
+// corner the cover↔core gap under kit_dx is at least the 0.8 mm feature
+// floor, and the defaults keep dx = 0 (kit.png bit-stable). Draws nothing.
+module kit_clearance() {
+    corners = [[210, 88.9], [200, 88.9], [200, 208], [205, 208],
+               [210, 208], [248, 88.9], [248, 208], [210, 74.4]];
+    assert(abs(kit_dx(210, 88.9)) < 1e-9, "kit_dx must be 0 at the defaults");
+    assert(abs(kit_dw(88.9)) < 1e-9, "kit_dw must be 0 at the defaults");
+    for (pair = corners) let (bl = pair[0], bw = pair[1], g = kit_cover_core_gap(bl, bw))
+        assert(g >= 0.8 - 1e-6,
+               str("kit cover/core gap ", g, " mm at base_l=", bl, " base_w=", bw,
+                   " (need >= 0.8); dx=", kit_dx(bl, bw)));
 }
 
 // ---- print this first ------------------------------------------------------------
@@ -1212,6 +1260,7 @@ else if (part == "fit-trims") fit_trims();
 else if (part == "fit-trims-ctrl") fit_trims(-0.5);
 else if (part == "cutaway") assembly(cut = true);
 else if (part == "kit") kit();
+else if (part == "kit-clearance") kit_clearance();
 else if (part == "assembly") assembly();
 // Draws nothing: assembly.conf's guide-define sets it, so the assembly guide can
 // include this file for its variables and place each piece itself.
