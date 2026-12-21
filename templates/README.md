@@ -16,8 +16,9 @@ who would want to print it.
      generates under previews/, and embed every shot the manifest declares —
      the readme-gate requires one embed per entry. CI does not commit
      renders for you: once the design's generators have run, git add the
-     design and commit a refreshed stamp too
-     (./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp);
+     design, refresh the stamp
+     (./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp),
+     git add the stamp too, and commit them together;
      a missing or stale stamp always fails the PR, because CI re-renders the
      design and rewrites the stamp.
      See /product-shots. -->

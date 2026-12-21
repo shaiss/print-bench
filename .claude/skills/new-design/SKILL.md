@@ -88,9 +88,11 @@ and commit the image yourself: `./scripts/render.sh <name> --previews`,
 `./scripts/gallery.sh` for the root README gallery row. CI's `regen` job
 never commits to a pull request: it re-renders any design whose
 `previews/.regen-stamp` is missing or stale and fails the PR. So once the
-images are generated, `git add designs/<name>`, refresh the stamp with
-`./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`,
-and commit the images and the stamp together (see `/preflight` §3).
+images are generated, `git add designs/<name> README.md`, refresh the stamp
+with `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`,
+`git add` the stamp too (it is new, so the first `git add` missed it), and
+commit the images, the stamp and the gallery row together (see `/preflight`
+§3).
 `product-shot.sh` needs `bpy` (`.claude/hooks/session-start.sh --force
 --with-bpy` — `--force` too, or the hook no-ops outside Claude Code on the
 web), which is not installed by default.
@@ -107,7 +109,8 @@ The first two must pass here: they judge geometry, which is yours.
 
 `readme-gate.sh` also fails on any `shots.conf` or `animations.conf`
 entry whose image doesn't exist yet. Those images are yours to generate
-(§2): run the generators, refresh the stamp, and re-run the gate. It must
+(§2): run the generators, `git add` the design, refresh the stamp and
+`git add` it too, and re-run the gate. It must
 pass before you push, on every branch — CI no longer renders a missing
 image into the branch for you.
 

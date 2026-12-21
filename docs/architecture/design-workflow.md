@@ -35,7 +35,8 @@ recipe: run the generators the design has manifests for
 `./scripts/assembly.sh <name>`), then `./scripts/gallery.sh`; `git add` the
 design and `README.md`; refresh the stamp with
 `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp` (it
-hashes tracked files only, hence the `git add` first); and commit them together.
+hashes tracked files only, hence the `git add` first); `git add` the stamp
+too; and commit them together.
 The author owns the `.scad`, the prose, the manifests and the rendered output;
 CI checks the stamp still matches the sources.
 
@@ -93,6 +94,9 @@ then ships a watertight STL with the feature silently missing).
   threads (`threads-fdm.scad`), print-in-place mechanisms (`print-in-place.scad`),
   the NUGGS coupling standard (`nuggs-coupling.scad`), the print-feedback profile
   (`printer-conf.scad`). Anything used by two or more designs belongs here.
+  Every design's stamp hashes all of `lib/` (tracked files only, so `git add` a new one before stamping), so adding or changing a file here
+  means regenerating and restamping every non-archived design with a
+  manifest.
 
 Every first-party library ships enforcement a render alone can't provide:
 

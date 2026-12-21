@@ -22,7 +22,9 @@ declare, `product-shot.sh` included (it needs `bpy` — the install line is
 under §"Judge the framing") — and commit them with a refreshed stamp. The stamp hashes every non-prose file in
 the design directory except the generated `previews/` outputs, so the PR
 that adds a `product-still.conf`, `lifestyle.conf` or `motion.conf` has to
-refresh the design's stamp too. No stamped generator reads those manifests,
+refresh the design's stamp too: `git add` the new manifest before stamping
+(the stamp hashes tracked files only) and the stamp after. No stamped
+generator reads those manifests,
 so that is a stamp refresh only, with no re-render, provided the stamp
 matched before the edit (the same rule CLAUDE.md gives for `catalog.conf`). The AI workflows fire on a
 `product-still.conf` (bare-part still), `lifestyle.conf` (staged still) or
@@ -117,7 +119,7 @@ Three tiers, in order:
    `git add designs/<name>` (the stamp hashes tracked files only), refresh
    the stamp with
    `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`,
-   and commit the images and the stamp together. On a new `shots.conf` entry,
+   `git add` the stamp too, and commit the images and the stamp together. On a new `shots.conf` entry,
    look hard; on a re-render of a frozen camera after a geometry change, the
    camera is by definition unchanged, so checking that the part is still in
    frame is enough.

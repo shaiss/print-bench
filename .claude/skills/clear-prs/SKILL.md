@@ -59,7 +59,10 @@ Three decisions, made from the diagnosis table, before touching a branch:
      green and then watch each merge invalidate the next.
    - Tooling/infra PRs that widen CI (new gates, workflow changes) go
      **last** unless trivially green — merging them mid-sweep re-scopes
-     every later PR's required checks.
+     every later PR's required checks. A PR that moves `lib/`, a script
+     the stamp hashes, `tools/photoshot/` or `styles/` costs later PRs too:
+     merged mid-sweep, it stales the stamps of the designs it reaches in
+     every later design PR, and each needs a local redraw (§3 step 3).
 3. **Required contexts.** Read what branch protection actually requires
    (here: `ci-ok`, and `reviewer-signoff` on design PRs) and treat those as
    the definition of green. A design PR missing a current reviewer sign-off
@@ -88,8 +91,9 @@ script do not). Each fixer, in its own clone/worktree of the PR head:
    (`./scripts/render.sh <name> --previews`, `./scripts/animate.sh <name>`,
    `./scripts/product-shot.sh <name>`, `./scripts/assembly.sh <name>`),
    `git add` the results, refresh the stamp with
-   `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`
-   and commit them together. Never recompute a stamp without redrawing
+   `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`,
+   `git add` the stamp (that also marks its conflict resolved) and commit
+   them together. Never recompute a stamp without redrawing
    first: a fresh stamp makes `regen` skip the design, so it would pass
    images that no longer match the source (the one exception: when the only
    inputs that moved are ones no stamped generator reads, such as
@@ -139,6 +143,13 @@ The merge loop is **serial by design**; the board changes under every merge:
 3. If it fell behind (an earlier merge moved main): update the branch,
    let CI re-run, and move on to the next PR in the meantime — the loop
    interleaves waiting, it never blocks the whole queue on one CI round.
+   If that merge moved `lib/`, a script the stamp hashes (`render.sh`,
+   `animate.sh`, `product-shot.sh`, `preview-budget.sh`, `regen-stamp.sh`,
+   `assembly.sh`), `tools/photoshot/` or `styles/`, a plain branch update
+   either conflicts on a `.regen-stamp` or leaves stale the stamps of this
+   PR's designs that hash what moved, and `regen` fails it: merge locally
+   instead, redraw and restamp the affected designs as in §2 step 1, then
+   push.
 4. Merge with the repo's convention (here: squash; the subject line keeps
    the `(#N)` suffix pattern of the existing history).
 5. After every merge, re-check the remaining board: freshly conflicted PRs

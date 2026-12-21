@@ -18,7 +18,7 @@ Recipes for each kind of platform change, each step tied to the check that enfor
 4. If the library carries a tuned fit: `lib/<name>-mates.conf`, one line per pair that must **assemble** plus at least one deliberately-interfering negative control ([`scripts/mate-check.sh`](../../scripts/mate-check.sh) documents the format and the zero-facets measurement).
 5. Never `include` a copyleft-vendored library from shared `lib/` — [`scripts/license-boundary-check.sh`](../../scripts/license-boundary-check.sh) fails it.
 
-Changing `lib/` is geo-infra: CI re-gates the entire design catalog. Budget for the slow run.
+Changing `lib/` is geo-infra: CI re-gates the entire design catalog. Budget for the slow run. It also stales every design's `.regen-stamp`, because the stamp hashes all of `lib/`. In the same PR, `git add` the new `lib/` files first (the stamp hashes tracked files only), then regenerate and restamp every non-archived design that ships a preview manifest, product shots included (they need `bpy`); [CI and the gates](ci-and-gates.md) has the commands.
 
 ## A new tool under `tools/`
 

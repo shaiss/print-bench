@@ -119,20 +119,20 @@ line with `--dry-run` before you commit to it.
    design's manifests declare (`./scripts/render.sh <name> --previews`,
    `./scripts/animate.sh <name>`, `./scripts/product-shot.sh <name>`,
    `./scripts/assembly.sh <name>`, each where its manifest exists), `git add`
-   the design, then refresh the stamp and commit the artifacts and the stamp
-   together (see `/product-shots`).
+   the design, then refresh the stamp, `git add` it too, and commit the
+   artifacts and the stamp together (see `/product-shots`).
 4. **Validate.** `./scripts/shot-spec.sh check <name>` before you render, and
    again before you push; a malformed line is cheapest to catch before it
    costs a render. Every manifest this skill writes moves the design's stamp,
    and a stale stamp fails `regen` on the PR. After `add` (a `shots.conf`
    row), rerun the generators, `git add` the design (a new `shots.conf` is
-   untracked until you do), then refresh the stamp. After `still`,
+   untracked until you do), then refresh the stamp and `git add` it. After `still`,
    `lifestyle` or `motion` (`product-still.conf`, `lifestyle.conf`,
    `motion.conf`) no stamped generator (`render.sh`, `animate.sh`,
-   `product-shot.sh`, `assembly.sh`) reads the manifest, so `git add` it and refresh
+   `product-shot.sh`, `assembly.sh`) reads the manifest, so `git add` it, refresh
    the stamp alone (`./scripts/regen-stamp.sh <name> >
-   designs/<name>/previews/.regen-stamp`), provided the stamp matched before
-   your edit.
+   designs/<name>/previews/.regen-stamp`) and `git add` the stamp, provided
+   the stamp matched before your edit.
 
 ## 4. Respect the standards — creative freedom lives inside them
 

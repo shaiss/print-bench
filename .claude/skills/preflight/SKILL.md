@@ -143,6 +143,7 @@ alone is a difference. So run the generators the design's manifests call for
 `.claude/hooks/session-start.sh --force --with-bpy`),
 `./scripts/assembly.sh <name>` — then `git add designs/<name>`, refresh the
 stamp with `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`,
+`git add` the stamp too (the first `git add` ran before it was written),
 and commit the artifacts and the stamp together. The stamp hashes tracked
 files only, so add new files before stamping. Never refresh a stamp without
 regenerating first: a fresh stamp makes CI skip the design, so it would pass

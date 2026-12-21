@@ -239,7 +239,9 @@ telemetry, rather than forcing green.
     preview, and it runs inside `/preflight` (§6), which is a hard stop — so a
     design with no preview never reaches §7 anyway. Get every declared image
     to exist *before* you ship, in this order:
-    1. **Generate everything the manifests declare.** Frozen
+    1. **Generate everything the manifests declare.** Make any `lib/`
+       change, and `git add` any new `lib/` file, first (step 2 says why).
+       Frozen
        `previews/cameras.conf` shots render with `render.sh <name> --previews`
        (plain OpenSCAD, no `bpy`), `animations.conf` GIFs with
        `./scripts/animate.sh <name>`, path-traced `shots.conf` product shots
@@ -247,11 +249,12 @@ telemetry, rather than forcing green.
        `.claude/hooks/session-start.sh --force --with-bpy`), and an
        `assembly.conf` with `./scripts/assembly.sh <name>`. Then run
        `./scripts/gallery.sh` for the root README gallery row.
-    2. **Stamp last, and commit it all together.** `git add designs/<name>`
-       first (the stamp hashes tracked files only), then refresh the stamp
-       with `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`
-       and commit the images, the stamp and the root `README.md` in one
-       commit. The delivery step commits only leftover dirty files under
+    2. **Stamp last, and commit it all together.**
+       `git add designs/<name> README.md` first (the stamp hashes tracked
+       files only), then refresh the stamp with
+       `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`,
+       `git add` the stamp too, and commit the images, the stamp and the root
+       `README.md` in one commit. The delivery step commits only leftover dirty files under
        `designs/` and `lib/`, so a gallery row you did not commit is dropped
        and `regen` fails the draft on it. Delivery pushes with the repo
        secret `GH_TOKEN` — a push by the default `github.token` would not
@@ -261,8 +264,10 @@ telemetry, rather than forcing green.
        design: each non-archived design with a manifest would have to be
        regenerated and restamped, and `/preflight` stays red until it is. In
        an unattended run keep the module in `designs/<name>/` and record the
-       `lib/` move as a follow-up. Either way, `git add` a new `lib/` file
-       before stamping.
+       `lib/` move as a follow-up. Either way, make any `lib/` change, and
+       `git add` a new `lib/` file, before the generators in step 1 run:
+       a stamp taken after a `lib/` edit vouches for images rendered
+       before it.
     3. **Cannot run a generator a manifest needs** (no `bpy` for a
        `shots.conf`, no OpenSCAD in this run)? Then `/preflight` is red and
        §8's hard stop applies: **do not open an image-less draft PR** that
