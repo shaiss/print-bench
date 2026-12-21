@@ -131,9 +131,14 @@ differs from what you committed. When `regen=true`, check the stamp of each
 design in `regen_designs` that ships a `previews/cameras.conf`,
 `animations.conf`, `shots.conf` or `assembly.conf`. When `regen_designs` is
 `ALL` that means every non-archived design, which leaves out an archived
-design whose own non-prose files the PR edits: check that one too. For each:
+design whose own non-prose files the PR edits: check that one too. For each,
+stage the design first — `regen-stamp.sh` hashes tracked files only, so a new
+untracked manifest (for example `animations.conf`) does not change the
+fingerprint until it is staged, and a check run before that can falsely print
+`fresh`:
 
 ```bash
+git add designs/<name>
 [ "$(./scripts/regen-stamp.sh <name>)" = "$(cat designs/<name>/previews/.regen-stamp)" ] && echo fresh
 ```
 
@@ -142,19 +147,21 @@ alone is a difference. So run the generators the design's manifests call for
 — `./scripts/render.sh <name> --previews`, `./scripts/animate.sh <name>`,
 `./scripts/product-shot.sh <name>` (needs `bpy`:
 `.claude/hooks/session-start.sh --force --with-bpy`),
-`./scripts/assembly.sh <name>` — then `git add designs/<name>`, refresh the
-stamp with `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`,
-`git add` the stamp too (the first `git add` ran before it was written),
+`./scripts/assembly.sh <name>` — then `git add designs/<name>` again (the
+generators wrote under `previews/`), refresh the stamp with
+`./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`,
+`git add` the stamp too (the previous `git add` ran before it was written),
 and commit the artifacts and the stamp together. The stamp hashes tracked
-files only, so add new files before stamping. Never refresh a stamp without
-regenerating first: a fresh stamp makes CI skip the design, so it would pass
-images that no longer match the source. The one exception is an edit that
-touches only inputs the stamp hashes but no stamped generator (`render.sh`,
-`animate.sh`, `product-shot.sh`, `assembly.sh`) reads, such as `catalog.conf`,
-`ci.parts`, `ci.fitchecks`, `printcheck.args`, `team.conf`,
-`product-still.conf`, `lifestyle.conf` or `motion.conf`: there a stamp refresh
-alone is correct, provided the stamp matched before your edit (`gallery.sh`
-below still reads `catalog.conf`).
+files only, so stage new design files before the freshness check and before
+refreshing the stamp. Never refresh a stamp without regenerating first: a
+fresh stamp makes CI skip the design, so it would pass images that no longer
+match the source. The one exception is an edit that touches only inputs the
+stamp hashes but no stamped generator (`render.sh`, `animate.sh`,
+`product-shot.sh`, `assembly.sh`) reads, such as `catalog.conf`, `ci.parts`,
+`ci.fitchecks`, `printcheck.args`, `team.conf`, `product-still.conf`,
+`lifestyle.conf` or `motion.conf`: there a stamp refresh alone is correct,
+provided the stamp matched before your edit (`gallery.sh` below still reads
+`catalog.conf`).
 
 The stamp and CI's scope do not line up exactly, so check three cases
 yourself (CLAUDE.md, "What CI generates, and what you write"):
