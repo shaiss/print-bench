@@ -62,9 +62,10 @@
 #      swaps that one PNG for two artifacts: the animated
 #      previews/assembly-guide.gif (within the GIF budget) and the step sheet
 #      previews/assembly-steps.png (within the product-shot budget), both
-#      embedded, and the page may no longer embed exploded.png, which guide
-#      mode does not draw. Presence-only, like shots.conf — CI regenerates the
-#      artifacts, the gate only checks they are there and visible.
+#      embedded, and the page may no longer show or link exploded.png, which
+#      guide mode does not draw, whether inline, reference-style or in HTML.
+#      Presence-only, like shots.conf — CI regenerates the artifacts, the
+#      gate only checks they are there and visible.
 #  11. GPL/copyleft disclosure (issue #184). A design that opts into a
 #      GPL/copyleft library — today NopSCADlib (GPL-3.0), the one vendored
 #      copyleft tree — is a GPL-3.0 combined work when it exports geometry
@@ -437,9 +438,22 @@ check_one() {
       # Guide mode never draws exploded.png, so nothing would ever refresh
       # one the page still shows: a manifest converted to a guide must drop
       # the old embed (and the file), or the page shows a stale picture.
-      # Any reference counts here, an image (titled or not) or a link.
-      if grep -qxF "previews/exploded.png" <<<"$images" \
-         || grep -qF "](previews/exploded.png)" <<<"$cleaned"; then
+      # A reference counts here in each of these spellings: an image or a
+      # link, inline (titled, <angle-bracketed> or ./-prefixed), a reference
+      # definition (also inside a quote or a list item), or an HTML src, href
+      # or srcset candidate, the attribute name in any case. Code spans are
+      # dropped first, so prose that names the path in backticks is no
+      # reference. That strip pairs backticks within a line, not as CommonMark
+      # does, so a code span wrapped across lines can swallow what sits
+      # between its halves. Inline images are also read from requirement 5's
+      # list, taken before the strip, so one of those is still caught (even
+      # inside a code span); a link or HTML tag swallowed that way is missed.
+      # Each match is within one line, and it fails closed: code the gate
+      # cannot tell from prose (an indented block, a fence in a list) counts.
+      local nocode
+      nocode="$(sed "s/\`[^\`]*\`//g" <<<"$cleaned")"
+      if grep -qxE '<?(\./)?previews/exploded\.png>?' <<<"$images" \
+         || grep -qE "(\]\([[:space:]]*<?|^[[:space:]]*(>[[:space:]]*)*(([-*+]|[0-9]+[.)])[[:space:]]+)?\[[^]]+\]:[[:space:]]*<?|(^|[[:space:]\"'])([Ss][Rr][Cc]|[Hh][Rr][Ee][Ff])[[:space:]]*=[[:space:]]*[\"']?|(^|[[:space:]\"'])[Ss][Rr][Cc][Ss][Ee][Tt][[:space:]]*=[[:space:]]*[\"']?([^\"'>]*[,[:space:]])?)(\./)?previews/exploded\.png([[:space:]\"')>#?,]|\$)" <<<"$nocode"; then
         err "$name" "README.md still embeds previews/exploded.png, which a guide-mode assembly.conf no longer draws — drop the embed and delete the file"
         ok=0
       fi
@@ -1063,6 +1077,82 @@ run_selftest() {
   : >"$d/previews/exploded.png"
   printf '\n![Exploded view](previews/exploded.png "old")\n' >>"$d/README.md"
   _check asm-guide-stale-titled 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-titled-link: the stale exploded view kept as a titled
+  # LINK — not an image, and the title defeats a literal "](path)" -> fails
+  d="$(_fixture asm-guide-stale-titled-link)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n[Old view](previews/exploded.png "Old view")\n' >>"$d/README.md"
+  _check asm-guide-stale-titled-link 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-ref: a reference-style image whose definition names the
+  # stale file -> fails
+  d="$(_fixture asm-guide-stale-ref)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n![Exploded view][old]\n\n[old]: previews/exploded.png\n' >>"$d/README.md"
+  _check asm-guide-stale-ref 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-angle: an <angle-bracketed>, ./-prefixed link -> fails
+  d="$(_fixture asm-guide-stale-angle)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n[Old view](<./previews/exploded.png>)\n' >>"$d/README.md"
+  _check asm-guide-stale-angle 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-html: an HTML <img src> of the stale file -> fails
+  d="$(_fixture asm-guide-stale-html)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n<img src="previews/exploded.png" width="600" alt="old">\n' >>"$d/README.md"
+  _check asm-guide-stale-html 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-wrapped: a code span wrapped across lines leaves a stray
+  # backtick on each, and the per-line strip pairs them around the image
+  # between; the image list still sees it -> fails
+  d="$(_fixture asm-guide-stale-wrapped)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n%s\n%s\n' 'Set `base_w' 'higher` to widen ![Exploded view](previews/exploded.png) as in `base_l`.' >>"$d/README.md"
+  _check asm-guide-stale-wrapped 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-upper: HTML attribute names in upper case -> fails
+  d="$(_fixture asm-guide-stale-upper)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n<IMG SRC="previews/exploded.png" ALT="old">\n' >>"$d/README.md"
+  _check asm-guide-stale-upper 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-srcset: the stale file as a later srcset candidate -> fails
+  d="$(_fixture asm-guide-stale-srcset)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n<img srcset="previews/assembly-steps.png 1x, previews/exploded.png 2x" alt="old">\n' >>"$d/README.md"
+  _check asm-guide-stale-srcset 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-quoted-ref: a reference definition inside a blockquote,
+  # which still defines the label the quoted image uses -> fails
+  d="$(_fixture asm-guide-stale-quoted-ref)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n> ![Exploded view][old]\n>\n> [old]: previews/exploded.png\n' >>"$d/README.md"
+  _check asm-guide-stale-quoted-ref 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-list-ref: a reference definition on a list item's
+  # first line still defines the label the image uses -> fails
+  d="$(_fixture asm-guide-stale-list-ref)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n![Exploded view][old]\n\n- [old]: previews/exploded.png\n' >>"$d/README.md"
+  _check asm-guide-stale-list-ref 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-list-indent: a definition on a list item's continuation
+  # line, indented four spaces under a "10." marker -> fails
+  d="$(_fixture asm-guide-stale-list-indent)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n10. ![Exploded view][old]\n\n    [old]: previews/exploded.png\n' >>"$d/README.md"
+  _check asm-guide-stale-list-indent 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-mentions: the file named in code spans, and an image of a
+  # different file, are no reference to it -> passes (the control that keeps
+  # the rows above from passing on a rule that refuses everything)
+  d="$(_fixture asm-guide-stale-mentions)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"; : >"$d/previews/exploded.png-old.png"
+  printf '\n%s\n\n%s\n' "The guide replaced \`previews/exploded.png\`; no \`[x](previews/exploded.png)\` is left." \
+    '![Older render](previews/exploded.png-old.png "older")' >>"$d/README.md"
+  _check asm-guide-stale-mentions 0 ""
 
   # asm-guide-stale-exploded: converted to a guide but still showing the old
   # exploded view, which guide mode never refreshes -> fails

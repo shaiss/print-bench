@@ -163,9 +163,12 @@ img, video { max-width: 100%; height: auto; }
 .prose img[src$="previews/assembly-guide.gif"],
 .prose img[src$="previews/assembly-steps.png"] { filter: none; }
 /* The guide loops, so a reader who asked for less motion gets the step sheet
-   that follows it instead (the card spin keeps the same rule). */
+   that follows it instead (the card spin keeps the same rule). Only its link
+   goes, never its paragraph: a line written beside the embed shares that
+   paragraph, and neither :only-child nor :has() can see text. Left empty,
+   the paragraph has no height, so its margins collapse into its
+   neighbours'. */
 @media (prefers-reduced-motion: reduce) {
-  .prose p:has(> a:only-child > img[src$="previews/assembly-guide.gif"]),
   .prose a:has(> img[src$="previews/assembly-guide.gif"]) { display: none; }
 }
 

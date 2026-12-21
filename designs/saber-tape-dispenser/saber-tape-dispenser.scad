@@ -1026,16 +1026,20 @@ module assembly(cut = false) {
 
 // Every printable part in its print orientation, grouped by filament colour
 // (preview only: the plate is the file to slice). The layout follows the
-// base's size: dx and dw are what the base grew past 210 x 88.9, so every
-// piece keeps its gap at any legal base_l and base_w, and both are 0 at the
-// defaults, which leaves the default kit (kit.png) as it was.
+// base's size: dx is what the base grew past 210 long and dw half what it
+// grew past 88.9 deep, so the base and the cover each move out by dw and the
+// base's far long edge by 2 dw. The base pins, just past its end, follow that
+// edge as it deepens, so at any legal base_l and base_w no part or print set
+// comes closer to another than the closest two do at the defaults (the blade
+// and the silver trim, 16 mm). dx and dw are 0 at the defaults, which leaves
+// the default kit (kit.png) as it was.
 module kit() {
     dx = base_l - 210;
     dw = (base_w - 88.9) / 2;
     color(c_grey) {
         translate([0, -55 - dw, 0]) base_print();
         translate([0, 50 + dw, 0]) cover_print();
-        translate([215 + dx, -140, 0]) base_pins();
+        translate([215 + dx, -140 - 2 * max(dw, 0), 0]) base_pins();
     }
     color(c_silver) {
         translate([268 + dx, 140, 0]) core();

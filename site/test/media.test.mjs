@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import {
   missingMediaRefs,
@@ -13,6 +15,7 @@ import {
   AI_MOTION_DISCLOSURE,
   AI_STILL_DISCLOSURE,
 } from "../lib/media.mjs";
+import { renderMarkdown } from "../lib/markdown.mjs";
 
 test("classifyMedia knows the repo's filename conventions", () => {
   assert.deepEqual(classifyMedia("product-hero.png"), {
@@ -339,4 +342,69 @@ test("site.css hides the looping guide from readers who asked for less motion", 
     (m) => /img\[src\$="previews\/assembly-guide\.gif"\]\)\s*\{\s*display:\s*none/.test(m[1])
   );
   assert.ok(hides, "a reduced-motion rule hides the guide GIF");
+});
+
+// The selectors of every reduced-motion rule that hides the guide GIF.
+// (Plain string work, no nested regex quantifier.)
+function guideHides(css) {
+  const selectors = [];
+  for (const block of css.split("@media (prefers-reduced-motion: reduce) {").slice(1)) {
+    for (const rule of block.slice(0, block.indexOf("\n}")).split("}")) {
+      const [sel, body = ""] = rule.split("{");
+      if (/display:\s*none/.test(body) && sel.includes('img[src$="previews/assembly-guide.gif"]'))
+        selectors.push(...sel.split(",").map((s) => s.trim()));
+    }
+  }
+  return selectors;
+}
+
+test("reduced motion hides only the guide's link, never text in its paragraph", () => {
+  // A line written right before or after the embed, with no blank line
+  // between, joins its paragraph. :only-child and :has() see elements, never
+  // text, so a rule hiding "the paragraph whose only child is the guide's
+  // link" hid that line too. Render the shapes the site really serves.
+  const root = mkdtempSync(join(tmpdir(), "guide-"));
+  try {
+    mkdirSync(join(root, "previews"));
+    writeFileSync(join(root, "previews", "assembly-guide.gif"), "");
+    const render = (md) => {
+      const errors = [];
+      const { html } = renderMarkdown(stripReadmeMedia(md).markdown, {
+        repoRoot: root,
+        sourcePath: join(root, "README.md"),
+        onAsset() {},
+        onError: (e) => errors.push(e),
+        githubBase: "https://example.invalid",
+      });
+      assert.deepEqual(errors, []);
+      return html;
+    };
+    assert.match(
+      render("It builds in 18 steps:\n![Guide](previews/assembly-guide.gif)\nThen follow them."),
+      /<p>It builds in 18 steps:\s*<a href="previews\/assembly-guide\.gif"><img [^>]*><\/a>\s*Then follow them\.<\/p>/,
+      "text before and after the embed shares the link's paragraph"
+    );
+    assert.match(
+      render("![Guide](previews/assembly-guide.gif)\n\nThen follow them."),
+      /<p><a href="previews\/assembly-guide\.gif"><img [^>]*><\/a><\/p>/,
+      "...or the link, holding only the image, stands alone in one"
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+  // So the rule hides that link and nothing that can hold text: an
+  // image-only paragraph left empty has no height, and its margins collapse
+  // into its neighbours'.
+  const LINK = '.prose a:has(> img[src$="previews/assembly-guide.gif"])';
+  const linkOnly = (selectors) => selectors.length > 0 && selectors.every((s) => s === LINK);
+  const css = readFileSync(new URL("../assets/site.css", import.meta.url), "utf8");
+  assert.ok(linkOnly(guideHides(css)), "only the guide's link is hidden");
+  // Negative control: the paragraph rule this replaced fails the check.
+  const paragraphRule = [
+    "@media (prefers-reduced-motion: reduce) {",
+    '  .prose p:has(> a:only-child > img[src$="previews/assembly-guide.gif"]),',
+    `  ${LINK} { display: none; }`,
+    "}",
+  ].join("\n");
+  assert.ok(!linkOnly(guideHides(paragraphRule)), "a rule hiding the paragraph is caught");
 });
