@@ -54,8 +54,10 @@ else if (part == "none") { }
 and `guide-define: part="none"`. Put it before any catch-all `else` (an
 `else assert(...)` that refuses unknown values would otherwise catch it
 first). The branch changes no other value's geometry, but prove it anyway:
-export every other `part` value before and after and compare the bytes. A
-`.scad` edit moves the design's regen stamp, and the proof is what lets you
+export every configuration the design's preview manifests render (each
+`ci.parts` value, and each `-D` set and `src=` file in `previews/cameras.conf`,
+`animations.conf` and `shots.conf`), before and after, and compare the bytes.
+A `.scad` edit moves the design's regen stamp, and the proof is what lets you
 refresh that stamp without re-rendering every other preview.
 
 ## 2. Plan the steps
@@ -164,8 +166,15 @@ and the sheet within `MAX_SHOT_BYTES` (the tool refuses either over budget).
   files, and only then `./scripts/regen-stamp.sh <name> >
   designs/<name>/previews/.regen-stamp`.
 - A change to `scripts/assembly.sh` moves the stamp of every design that
-  ships an `assembly.conf`, guide or not: refresh all of them in the same
-  commit.
+  ships an `assembly.conf`, guide or not. A fresh stamp makes CI skip that
+  design, so never refresh one you have not redrawn. For each of them (skip
+  an `ARCHIVED` one), run `./scripts/assembly.sh <name>` with the changed
+  script and the build CI uses, then compare with what is committed.
+  `ASSEMBLY.md` must be byte-identical, or you commit the new one. For the
+  images, `git add` them and run `./scripts/preview-diff.sh`: a file it
+  classes `noise` goes back to the committed bytes (`git restore --staged
+  --worktree <file>`); anything else you commit. Then `git add` and refresh
+  each stamp, in the same commit as any artifact that changed.
 - Converting a plain manifest to a guide: delete `previews/exploded.png` and
   its embed. Guide mode never draws it again, so `readme-gate.sh` refuses a
   page that still shows it.

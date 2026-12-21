@@ -37,7 +37,7 @@
 2. Slide the clamp on after it, control box on the label panel's side and foot down, up against the grip's collar.
 3. Slide the liner into the slot from the front end, floor down. Its back end tucks under the clamp and its two ears drop into the clamp's notch.
 4. Slide the shroud on, cutter tower up, until it seats on the tube's shoulder.
-5. Turn the hilt round to its back. Lay the lever plate on the shroud's back pad, push the stud through the lever and the pad into the tube, push a rivet into each of the lever's two holes, then push the button in.
+5. Turn the hilt round to its back. Lay the lever plate on the shroud's back pad, its boss against the tube, push the stud through the lever and the pad into the tube, push a rivet into each of the lever's two holes, then push the button in.
 6. Turn it back. Slide the blade into the cutter tower from behind, teeth first, until it clicks.
 7. Press the dowel into the hole on top of the control box, then the bolt onto it.
 8. Slide the bubbles strip into the box face's groove from the label end.
@@ -47,8 +47,8 @@
 12. Turn the whole thing over. From the open underside, push a base pin across each socket box, through the foot, until its head stops on the box.
 13. Lay the bagged ballast into the three bays, with the base held steady.
 14. Snap the cover on over the bays.
-15. Stick the four bumper feet into the recesses on the cover, then turn it upright.
-16. Push the spool into a roll's core, pushing on the spool's end, and centre the roll on the hub.
-17. Lower the spool's stubs into the two channels at the back of the liner's seats, then roll it forward until it stops.
+15. Stick the four bumper feet into the recesses on the cover, then turn it upright. Carry it with a hand under the base.
+16. Push the spool into a roll's core, pushing on the stub in the middle of the spool's end, not on the arms, and centre the roll on the hub.
+17. Hold the roll so the tape comes off the top, heading toward the cutter, sticky side down. Lower the spool's stubs into the two channels at the back of the liner's seats, then roll it forward until it stops.
 18. Lead the tape forward over the cutter's land and down over the teeth.
 

@@ -1025,25 +1025,30 @@ module assembly(cut = false) {
 }
 
 // Every printable part in its print orientation, grouped by filament colour
-// (preview only: the plate is the file to slice).
+// (preview only: the plate is the file to slice). The layout follows the
+// base's size: dx and dw are what the base grew past 210 x 88.9, so every
+// piece keeps its gap at any legal base_l and base_w, and both are 0 at the
+// defaults, which leaves the default kit (kit.png) as it was.
 module kit() {
+    dx = base_l - 210;
+    dw = (base_w - 88.9) / 2;
     color(c_grey) {
-        translate([0, -55, 0]) base_print();
-        translate([0, 50, 0]) cover_print();
-        translate([215, -140, 0]) base_pins();
+        translate([0, -55 - dw, 0]) base_print();
+        translate([0, 50 + dw, 0]) cover_print();
+        translate([215 + dx, -140, 0]) base_pins();
     }
     color(c_silver) {
-        translate([268, 140, 0]) core();
-        translate([345, -75, 0]) blade();
-        translate([375, -100, 0]) silver_trim();
+        translate([268 + dx, 140, 0]) core();
+        translate([345 + dx, -75, 0]) blade();
+        translate([375 + dx, -100, 0]) silver_trim();
     }
     color(c_black) {
-        translate([345, 140, 0]) grip_print();
-        translate([432, 140, 0]) clamp_print();
-        translate([505, 140, 0]) shroud_print();
-        translate([245, -30, 0]) liner();
-        translate([248, -95, 0]) spool();
-        translate([345, 15, 0]) black_trim();
+        translate([345 + dx, 140, 0]) grip_print();
+        translate([432 + dx, 140, 0]) clamp_print();
+        translate([505 + dx, 140, 0]) shroud_print();
+        translate([245 + dx, -30, 0]) liner();
+        translate([248 + dx, -95, 0]) spool();
+        translate([345 + dx, 15, 0]) black_trim();
     }
 }
 
