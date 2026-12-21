@@ -10,15 +10,23 @@ the **product shot** is what makes a stranger want the thing: the part as
 it would look printed, sitting under studio light. Every design's README
 should lead with one.
 
-**CI renders and commits every tier.** What you own is the *manifest* and
-the *embed*: `shots.conf` says which shot exists and how it is framed,
-README.md places it. The `regen` job in `.github/workflows/ci.yml` runs
-`product-shot.sh` for every design a PR touches and pushes the PNGs to the
-branch; the AI workflows fire on a `product-still.conf` (bare-part still),
-`lifestyle.conf` (staged still) or `motion.conf` (clip) landing on main.
-So you can write a manifest and push without `bpy` installed at all. Render
-locally when you want to *judge* framing before pushing — that is a real
-reason, and §"Judge the framing" below is about exactly that.
+**You render and commit tier 1; CI generates the AI tiers.** What you own
+is the *manifest*, the *embed* and the tier-1 *image*: `shots.conf` says
+which shot exists and how it is framed, README.md places it, and
+`./scripts/product-shot.sh <name>` renders it. The `regen` job in
+`.github/workflows/ci.yml` never commits to a pull request: it re-renders
+the shots of any design whose committed `previews/.regen-stamp` is missing
+or stale, and fails the PR if anything then differs from what you
+committed — the stamp it rewrites always does. So render the design's previews locally — every generator its manifests
+declare, `product-shot.sh` included (it needs `bpy` — the install line is
+under §"Judge the framing") — and commit them with a refreshed stamp. The stamp hashes every non-prose file in
+the design directory except the generated `previews/` outputs, so the PR
+that adds a `product-still.conf`, `lifestyle.conf` or `motion.conf` has to
+refresh the design's stamp too. No stamped generator reads those manifests,
+so that is a stamp refresh only, with no re-render, provided the stamp
+matched before the edit (the same rule CLAUDE.md gives for `catalog.conf`). The AI workflows fire on a
+`product-still.conf` (bare-part still), `lifestyle.conf` (staged still) or
+`motion.conf` (clip) landing on main, and each opens a draft PR.
 
 Three tiers, in order:
 
@@ -83,16 +91,16 @@ Three tiers, in order:
    ![Product shot: the assembled board in charcoal PLA](previews/product-hero.png)
    ```
 
-   Write the embed even when the PNG does not exist yet — CI renders it and
-   commits it to the branch, and `readme-gate.sh` is what proves manifest,
-   file and embed all line up (within the size budget in
-   `scripts/preview-budget.sh`). A local readme-gate failure on a
-   not-yet-rendered shot is expected, not a problem to solve.
+   Write the embed and render the PNG before you push — `readme-gate.sh` is
+   what proves manifest, file and embed all line up (within the size budget
+   in `scripts/preview-budget.sh`), and CI no longer renders a missing shot
+   into the branch for you. A local readme-gate failure on a not-yet-rendered
+   shot means run `product-shot.sh`, not push past it.
 
 3. **Judge the framing** — the one part CI cannot do for you. A machine can
    confirm a PNG exists and is under budget; it cannot tell you the part is
-   crushed against the frame edge or that you're selling its dull face. So
-   render locally when framing is in question:
+   crushed against the frame edge or that you're selling its dull face. You
+   render the shot locally anyway, to commit it — so look at it:
 
    ```bash
    # once; bpy is not installed by default. --force too: without it the hook
@@ -105,10 +113,14 @@ Three tiers, in order:
    send it to the user with SendUserFile like any other preview. Iterate on
    the manifest's camera line, not on the committed file.
 
-   If you skip this, the shot still lands — CI renders whatever the
-   manifest says. Skipping it means nobody looked. On a new `shots.conf`
-   entry, look; on a re-render of a frozen camera after a geometry change,
-   the camera is by definition unchanged and CI's output is the answer.
+   Once the framing is right, run the design's other generators too,
+   `git add designs/<name>` (the stamp hashes tracked files only), refresh
+   the stamp with
+   `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`,
+   and commit the images and the stamp together. On a new `shots.conf` entry,
+   look hard; on a re-render of a frozen camera after a geometry change, the
+   camera is by definition unchanged, so checking that the part is still in
+   frame is enough.
 
 Multi-part scenes: `tools/photoshot/photoshot.py` accepts multiple STLs
 with per-mesh `--color` for two-tone assemblies; the manifest drives one
@@ -268,16 +280,18 @@ a GIF within the animation budget, embeds it with the disclosure, runs
 Product shots follow the same freeze policy as `previews/CAMERAS.md`
 cameras, `animations.conf` and `motion.conf`: once reviewers have compared
 against a shot, don't silently re-frame it. The freeze lives in the manifest line, so
-CI regenerating a shot never breaks it — same camera in, same framing out.
+re-rendering a shot never breaks it — same camera in, same framing out.
 
 Keeping a shot current after a geometry change used to be a manual step in
 the design's definition of done, and it failed exactly the way manual steps
 do (issue #69: three previews with no generator went stale through a thread
-redesign, and every check stayed green). It is CI's now: `regen` re-renders
-the shots of every design in a change's blast radius and commits them, so a
-committed PNG cannot depict older geometry than the `.scad` beside it. What
-remains yours is the manifest — and the judgement about framing that no
-gate can make.
+redesign, and every check stayed green). CI now enforces the stamp, not the pixels: `regen`
+re-renders the shots of every design in a change's blast radius whose
+`previews/.regen-stamp` is missing or stale, and fails the PR — so a shot
+whose stamp no longer matches its inputs cannot merge. The re-render is
+yours: run every generator the design's manifests declare, `product-shot.sh`
+included, refresh the stamp only after them, and commit it all. The stamp is your claim that the PNG is current; the
+judgement about framing is the part no gate can make.
 
 Because renders are reproducible, staleness is *checkable* even though the
 gate doesn't check it: re-run the shot on an unchanged design and the PNG

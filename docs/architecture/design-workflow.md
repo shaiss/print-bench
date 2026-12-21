@@ -23,9 +23,21 @@ matching the directory name; everything else supports it.
 | `style.conf` | names a style the design must conform to | `style-check.sh` |
 | `ARCHIVED` | freezes the design at v0.1, retires it from full-catalog CI | — |
 
-Everything under `previews/` is **derived** — CI regenerates and commits it (the
-regeneration seam). The author owns the `.scad`, the prose, and the manifests;
-CI owns the pixels.
+Everything under `previews/` is **derived** — rendered by the generators, never
+drawn by hand (the regeneration seam). The author runs them and commits the
+output; CI never pushes to a PR. For each design the PR reaches (blast radius
+included; every non-archived design when `lib/` or a generator script
+changes), it re-renders the ones whose committed `previews/.regen-stamp` is
+stale and fails the PR with the list of files that differ — the rewritten stamp among them, so a stale stamp fails on its own. The
+recipe: run the generators the design has manifests for
+(`./scripts/render.sh <name> --previews`, `./scripts/animate.sh <name>`,
+`./scripts/product-shot.sh <name>`, which needs `bpy`, and
+`./scripts/assembly.sh <name>`), then `./scripts/gallery.sh`; `git add` the
+design and `README.md`; refresh the stamp with
+`./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp` (it
+hashes tracked files only, hence the `git add` first); and commit them together.
+The author owns the `.scad`, the prose, the manifests and the rendered output;
+CI checks the stamp still matches the sources.
 
 ## The gate stack
 
@@ -59,8 +71,10 @@ flowchart TD
   test-slices with PrusaSlicer. Picks up the coupon automatically.
 - **`readme-gate.sh`** — every design ships a complete product page. Checks are
   presence-only (title, pitch, embedded preview under budget, Print settings +
-  Parameters sections) because the regeneration seam guarantees the embedded
-  images aren't stale.
+  Parameters sections) because `regen` re-renders any touched design whose
+  stamp no longer matches its inputs and fails the PR on a difference. A
+  matching stamp is the author's claim that the images are current; CI does
+  not re-render to check it.
 
 `/preflight` runs exactly this set, scoped the way CI scopes it. It's the single
 answer to "would CI pass?".
@@ -102,7 +116,7 @@ flowchart LR
     brief[Brief: what it fits, measurements, style] --> scaffold[Scaffold: /new-design]
     scaffold --> iter[Iterate preview-first: render.sh, react to the PNG]
     iter --> iter
-    iter --> finish[Finish: product page + shot/anim manifests]
+    iter --> finish[Finish: product page, manifests + rendered previews]
     finish --> preflight[/preflight green + human approves preview/]
     preflight --> commit[Commit + push + draft PR]
 ```

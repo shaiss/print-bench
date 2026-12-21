@@ -52,8 +52,8 @@ Three decisions, made from the diagnosis table, before touching a branch:
 2. **Merge order.** Serialize by conflict surface, not by age:
    - PRs already green and conflict-free go first, cheapest first — every
      early merge shrinks the board and the retry surface.
-   - PRs that regenerate shared artifacts (the gallery README, telemetry,
-     site inputs) conflict with *each other*, not just with main: after each
+   - PRs that regenerate shared artifacts (the gallery README, site inputs)
+     conflict with *each other*, not just with main: after each
      one merges, the next needs a base update and a CI re-run. Budget one
      CI round-trip each; don't fix them all in parallel to byte-identical
      green and then watch each merge invalidate the next.
@@ -78,14 +78,27 @@ script do not). Each fixer, in its own clone/worktree of the PR head:
    review anchor valid. Resolve conflicts; regenerate generated files with
    the repo's own tooling (lockfiles, `gallery.sh`, stamps), never by hand.
    For a **derived-artifact conflict** (here: `previews/.regen-stamp` and
-   regen-rendered PNGs, re-stamped catalog-wide whenever a `lib/` input
-   moves on main) there are exactly three sound resolutions, and which one
-   is deliberate: take the **branch side** when it keeps the design tree
-   byte-identical to what reviewers signed off; **recompute with the tool**
-   when both sides are stale for the merged inputs; **leave the stamp stale
-   on purpose** when only CI's canonical runner can honestly re-render the
-   artifact (a Cycles hero) — the regen job re-renders and re-stamps in one
-   commit. Never hand-pick binary artifact bytes any other way.
+   the previews, GIFs and shots beside it — a `lib/` or generator-script
+   change on main stales every stamp it hashes) there are exactly two
+   sound resolutions. Take **one side whole** — its stamp *and* the
+   artifacts beside it — only when `./scripts/regen-stamp.sh <name>` on the
+   merged tree (every other conflict resolved and `git add`ed) prints
+   exactly that side's stamp. Otherwise **redraw with the tool** on the
+   merged tree: run the generators the design's manifests call for
+   (`./scripts/render.sh <name> --previews`, `./scripts/animate.sh <name>`,
+   `./scripts/product-shot.sh <name>`, `./scripts/assembly.sh <name>`),
+   `git add` the results, refresh the stamp with
+   `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`
+   and commit them together. Never recompute a stamp without redrawing
+   first: a fresh stamp makes `regen` skip the design, so it would pass
+   images that no longer match the source (the one exception: when the only
+   inputs that moved are ones no stamped generator reads, such as
+   `catalog.conf`, `ci.parts`, `ci.fitchecks`, `printcheck.args`,
+   `team.conf`, `product-still.conf`, `lifestyle.conf` or `motion.conf`, and
+   the stamp matched before them, a stamp refresh alone is correct). And never leave a stamp stale
+   for CI to fix: `regen` no longer commits to a PR, it re-renders the
+   design and fails the PR. Never hand-pick binary artifact bytes any other
+   way.
 2. **Hunt the semantic trap before trusting a clean merge.** A textually
    clean merge is not a semantically clean one: when the base moved a
    shared library this branch calls, a local workaround for the old
@@ -102,9 +115,10 @@ script do not). Each fixer, in its own clone/worktree of the PR head:
 4. **Validate locally the way CI will** — run the repo's scoped check
    entry point (here `/preflight`, which mirrors `ci.yml`'s own classifier)
    before pushing. One validated push beats three speculative ones.
-5. **Fetch before you push.** CI here commits regenerated artifacts back
-   onto PR branches (the `regen` job); a fixer that pushes blind will be
-   rejected non-fast-forward or, worse, race the bot. Pull, merge, push.
+5. **Fetch before you push.** Other actors still push to PR branches here
+   (the design coach's iterations, a `/ci-gate approve` registry commit); a
+   fixer that pushes blind will be rejected non-fast-forward or, worse, race
+   them. Pull, merge, push.
 
 A fixer that discovers its PR is unsalvageable reports `questionable` with
 evidence; it does not close, merge, or comment — that verdict returns to the
@@ -144,33 +158,37 @@ posted as a PR comment too, so the state survives the session.
 
 ## Repo-specific gotchas (print-bench)
 
-- The `regen` job pushes artifact commits onto PR branches with
-  `REGEN_TOKEN`; the second CI run is the verification pass. Always
-  `git fetch` a PR branch immediately before acting on it. A regen
-  commit-back also moves which sha carries the `reviewer-signoff` status —
-  an "absent" status on the newest head may just mean the round finished on
-  the sha before it, or is still running; read the auto-review run list
-  before calling it red.
+- The `regen` job no longer pushes to PR branches: on a pull request it
+  fails with the list of stale derived files instead, and the fix is to
+  regenerate them locally and commit them with a refreshed `.regen-stamp`.
+  Other actors still push (the design coach, `/ci-gate approve`), so always
+  `git fetch` a PR branch immediately before acting on it. Every push moves
+  the head before its `reviewer-signoff` status is posted — an "absent"
+  status on the newest head may just mean the round finished on the sha
+  before it, or is still running; read the auto-review run list before
+  calling it red.
 - `mergeable_state` tells you what protection actually requires: `blocked`
   = a required context (`ci-ok`) is failing or pending, `unstable` = only
   non-required statuses are red, `dirty` = conflicts. Drafts read `blocked`
   regardless — poll their check runs directly.
 - `reviewer-signoff` goes stale by design-tree currency: a push that
   touches the design tree needs Jane/Drik to re-sign (auto-review runs on
-  push, ~30 min a round) — except a regen commit-back that touches only
-  preview images and `.regen-stamp` files and carries `Preview-Diff:
-  all-noise`, which neither opens a round nor stales the sign-offs (#470).
-  Distinguish its two reds before acting: a
+  push, ~30 min a round). That includes a commit of regenerated preview
+  images and `.regen-stamp` files: the #470 all-noise exemption covers only
+  CI's own regen commit-back (its subject, bot author and `Preview-Diff:
+  all-noise` trailer), which `regen` no longer makes on a PR.
+  Distinguish the status's two reds before acting: a
   **verdict** (`Jane blocked (verdict=block)`) is content — fix what the
   review says, through PM triage; a **dead review chain** (every provider
   failing in ~300 ms at $0 — the #298 signature) is infra, and the
   escape-hatch labels are the sanctioned human call, never self-applied.
   A re-review after a base update can produce a *new* block on a design
   that was green last round — that is the gate working, not flaking.
-- Design PRs regenerate the root README gallery and `telemetry/`; the
-  per-design gallery rows auto-merge cleanly, so design PRs mostly don't
-  conflict with each other — but re-verify with `merge-tree` after every
-  merge rather than assuming.
+- Design PRs carry a regenerated root README gallery (the author reruns
+  `gallery.sh`; telemetry rolls onto its own `telemetry` branch, never a
+  PR); the per-design gallery rows auto-merge cleanly, so design PRs mostly
+  don't conflict with each other — but re-verify with `merge-tree` after
+  every merge rather than assuming.
 - An archived design (`designs/<name>/ARCHIVED`) is only gated by a PR
   scoped to its own files — a sweep must not "revive" one by bundling its
   fix into a wider PR.

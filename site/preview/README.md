@@ -33,8 +33,9 @@ What the preview changes, relative to the live site:
 
 The baked pages are **not committed** (they're gitignored): they embed a full
 copy of every README, so a committed copy would drift silently the moment a
-design changes — the repo's regenerated artifacts stay under CI control, and
-this one has no CI job, so it stays out of git instead. Bake it when you want
+design changes — the repo's regenerated artifacts are stamp-checked by CI (a stale
+stamp fails the PR), and this one has no such check, so it stays out of git
+instead. Bake it when you want
 to look. Nothing in the real site build (`site/build.mjs`) or its tests reads
 this directory.
 

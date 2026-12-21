@@ -262,8 +262,12 @@ For each design the PR touches:
    enforce it (§0).
 2. **Collect the feedback**: Jane's and Drik's reviews and comments for
    this round (they end with the Claude Code attribution footer; ignore
-   other bots' output). CI's own artifacts on the PR — gate scores,
-   fitcheck results, previews — are your evidence base, already settled.
+   other bots' output). CI's own results on the PR — gate scores,
+   fitcheck results — are your evidence base, already settled. The
+   committed previews are the author's renders: CI re-renders a design only
+   when its `previews/.regen-stamp` is missing or stale (and then fails the
+   PR), so a current stamp is the author's claim that they are current, not
+   CI's check.
 3. **Rule on every finding** — none skipped, each getting exactly one of:
    - **act-now** — in scope, evidence-backed (an evidence tag, or a
      judgment tag you accept), and cheap enough for this round. The next

@@ -200,8 +200,8 @@ a mergeable PR are documented in [`actions-security.md`](actions-security.md)
   greenlight loop's push-through is the one deliberate exception, and only for
   the ledger half: it runs on `schedule`, where the default-branch ruleset
   refuses the Actions bot's push outright, so it commits with `REGEN_TOKEN`
-  (the `regen` precedent — see the greenlight section below for the full
-  reasoning); its labels and replies still use the workflow token.
+  (the PAT `ci-gate-approve.yml` and `backlog-burn-config.yml` commit with —
+  see the greenlight section below for the full reasoning); its labels and replies still use the workflow token.
 
 ## Automated raisers
 
@@ -293,9 +293,9 @@ deterministic, and the job's first step):
   default-branch ruleset refuses a push from the Actions bot outright (the
   GH013 lesson behind telemetry's own data branch) — every append would be
   refused. So it authenticates the ledger commit with **`REGEN_TOKEN`**, the
-  fine-grained PAT, exactly as the `regen` job commits its artifacts: the push
-  lands, and the PAT author re-triggers CI so the ledger change is verified
-  like any other commit (a ledger-only commit gates no designs — the
+  fine-grained PAT (the one the `regen` job's commit-back used until issue
+  #869), so the push lands, and the PAT author re-triggers CI so the ledger
+  change is verified like any other commit (a ledger-only commit gates no designs — the
   classifier scopes it to nothing). The workflow's other writes — labels, the
   resolution reply — stay on the workflow's `issues: write` token, which is
   why the job needs no permission wider than it already had. Without the PAT

@@ -75,7 +75,7 @@ emits the one notice.
 | `backlog-groomer.yml` | the two narrative steps only — the report still renders, upserts and publishes; the summary reads "narrative layer (skipped)" | the `Note an andon-paused narrative` step |
 | `auto-review.yml` | Jane, Drik, PM triage and the design coach; `design-changes`, `review-stamp` and `signoff-status` keep running | `review-stamp` posts a `⏸️ Auto-review bypassed` comment (no `sha=` marker) and the workflow's one notice |
 | `oracle.yml` | the `oracle` job — no probe, no classify, no #347 escalation | the keyless `oracle-andon` sibling; neither runs on a PR labeled `no-oracle-review` |
-| `ci.yml` | the `Draft product pages that do not pass their gate (Claude API)` **step** of `regen` — previews, animations, product shots, the gallery and the commit-back all still run | the `AI andon cord — product-page drafting bypassed` step (only when the PR touched designs; a docs-only PR shows no cord notice in CI at all) |
+| `ci.yml` | the `Draft product pages that do not pass their gate (Claude API)` **step** of `regen`, which since issue #869 runs only on a push to `main` — previews, animations, product shots and the gallery all still run | the `AI andon cord — product-page drafting bypassed` step (only when the PR touched designs; a docs-only PR shows no cord notice in CI at all) |
 | `lifestyle-shot.yml`, `product-still.yml`, `lifestyle-clip.yml` | the `generate` job (the only `ZAI_KEY` spend), manual dispatch included; `detect` still runs its deterministic input validation | the `andon-notice` sibling — only when `detect` resolved a design to generate; when it emitted `[]` (the conf off, or no manifest moved) nothing was bypassed and no cord notice prints |
 | `model-smoke.yml` | the `smoke` job on both its paths (a registry-touching PR and a dispatch) | the `andon-notice` sibling |
 | `provenance.yml` | **nothing** — the who/how harvester is keyless (`GITHUB_TOKEN` only, no model, no provider call; `docs/provenance.md`), so it keeps recording while the cord is pulled: the evidence a pull would otherwise leave unrecorded is exactly what it exists to keep | no cord leg on either job, by design — `tools/provenance/tests/test_workflow.py` pins its absence (the `andon.yml` precedent) |
@@ -85,7 +85,7 @@ emits the one notice.
 Everything deterministic, unchanged and un-noticed: the CI gates (`render-gate`,
 printcheck, the test-slice, `readme-gate`, every `*-tests` job, `check.sh`),
 `regen`'s preview/animation/product-shot/gallery regeneration and its
-commit-back, the `geo-diff` and site builds, Reeve's bench-health `report` and
+stale-artifact check, the `geo-diff` and site builds, Reeve's bench-health `report` and
 its `observe` learning job, the groomer's deterministic report, the telemetry
 roll-up, the decide command (`decide.yml`), the release bundles, the security
 scan, the avatar and the two Projects-board syncs (`growth-board-sync.yml`,
@@ -217,9 +217,12 @@ pulled:
   an unacknowledged fuse warning) that is still current is reported with the
   andon text instead of its own reason while the cord is pulled — release the
   cord to see the underlying reason.
-- Under the cord a design's product page is not auto-drafted, so a README that
-  already fails `readme-gate` stays red on `Design product pages` until the
-  cord is released and CI re-runs (or a human writes the page).
+- A design's product page is not auto-drafted on a pull request, cord or no
+  cord: since issue #869 the drafting step runs only on a push to `main`. So a
+  README that fails `readme-gate` stays red on `Design product pages` until a
+  human writes the page —
+  `ANTHROPIC_API_KEY=... ./scripts/product-page.sh <name>` can draft one
+  locally.
 
 ## Collateral to know
 
@@ -246,8 +249,6 @@ pulled:
 - **A registry edit ships unproven.** `model-smoke` is skipped, so a chain
   edit merged under the cord has not been live-proven; dispatch `Model chain
   smoke` after release.
-- **Product-page drafting resumes on the next `regen`** that touches the
-  design.
 - **Re-running a cord-time run** from the Actions UI after release is expected
   to read the released value (`vars` is run-time context) but is not provable
   from the repo — verify on the first live release; the guaranteed paths are a

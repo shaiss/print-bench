@@ -73,39 +73,43 @@ they like rather than one of the packs already here.
   describe what each shot shows in `previews/CAMERAS.md`; cameras are
   fixed once a reviewer has seen them — new region, new camera entry.
 - Animated previews are opt-in: add **`animations.conf`** (see the format
-  note in CLAUDE.md) and embed each entry's GIF in README.md. CI renders
-  and commits the GIF; the manifest and the embed are yours.
+  note in CLAUDE.md) and embed each entry's GIF in README.md. Render the
+  GIF with `./scripts/animate.sh <name>` and commit it with the manifest
+  and the embed.
 - Product shots are **expected, not optional**: `templates/README.md`
   embeds `previews/product-hero.png` the same way it embeds the contact
   sheet, so write **`shots.conf`** and keep the embed (see
   `/product-shots`). Every finished design leads its README with one.
 
-In all three cases you declare the shot and CI produces it — the manifest
-is the deliverable, the image is derived. Run a generator yourself only to
-look at the result; `product-shot.sh` additionally needs `bpy`
-(`.claude/hooks/session-start.sh --force --with-bpy` — `--force` too, or the
-hook no-ops outside Claude Code on the web), which is not installed by
-default precisely because you no longer need it to ship a design.
+In all three cases you write the manifest and the embed, and you generate
+and commit the image yourself: `./scripts/render.sh <name> --previews`,
+`./scripts/animate.sh <name>`, `./scripts/product-shot.sh <name>` and
+`./scripts/assembly.sh <name>`, each where its manifest exists, plus
+`./scripts/gallery.sh` for the root README gallery row. CI's `regen` job
+never commits to a pull request: it re-renders any design whose
+`previews/.regen-stamp` is missing or stale and fails the PR. So once the
+images are generated, `git add designs/<name>`, refresh the stamp with
+`./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`,
+and commit the images and the stamp together (see `/preflight` §3).
+`product-shot.sh` needs `bpy` (`.claude/hooks/session-start.sh --force
+--with-bpy` — `--force` too, or the hook no-ops outside Claude Code on the
+web), which is not installed by default.
 
 ## 3. First render before first commit
 
 ```bash
 ./scripts/render.sh <name>       # STL + contact sheet must succeed
 ./scripts/gate.sh --slice <name> # printcheck + PrusaSlicer test-slice must exit 0
-./scripts/readme-gate.sh <name>  # see below — not a "must pass" before the first push
+./scripts/readme-gate.sh <name>  # see below — must pass before you push
 ```
 
 The first two must pass here: they judge geometry, which is yours.
 
-`readme-gate.sh` is different before the first push. It fails on any
-`shots.conf` or `animations.conf` entry whose image doesn't exist yet, and
-those images are CI's to render — so that failure is **expected**, and
-"must pass" only applies after `regen` has run and committed them. Check
-that everything *else* it reports is clean (title, pitch, Print settings,
-Parameters), and don't install bpy just to clear the missing-image lines.
-
-On a fork branch it *is* a real failure — CI can't push there, so the
-images are yours to generate and commit (see `/preflight`).
+`readme-gate.sh` also fails on any `shots.conf` or `animations.conf`
+entry whose image doesn't exist yet. Those images are yours to generate
+(§2): run the generators, refresh the stamp, and re-run the gate. It must
+pass before you push, on every branch — CI no longer renders a missing
+image into the branch for you.
 
 The product shot comes before the readme gate on purpose: the template
 embeds `previews/product-hero.png`, so the gate fails on a missing image

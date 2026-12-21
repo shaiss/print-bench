@@ -197,13 +197,12 @@ greenlights (`reeve greenlight-poll`):
   resume, no new executor), then the ledger row, then the resolution reply.
 - **two tokens, on purpose** — labels and comments use the workflow's
   `issues: write` token; the ledger commit to the default branch uses
-  `REGEN_TOKEN`, the fine-grained PAT, exactly as the `regen` job commits its
-  artifacts: the default-branch ruleset refuses a push from the Actions bot
-  (the GH013 lesson), and a PAT-authored commit re-triggers CI so the ledger
-  change lands verified. The workflow therefore needs no permission wider
-  than its present `issues: write`. Without the PAT the append is skipped and
-  reported — decide.yml's documented degradation: the label is the
-  authoritative verdict.
+  `REGEN_TOKEN`, the fine-grained PAT, because the default-branch ruleset
+  refuses a push from the Actions bot (the GH013 lesson), and a PAT-authored
+  commit re-triggers CI so the ledger change lands verified. The workflow
+  therefore needs no permission wider than its present `issues: write`.
+  Without the PAT the append is skipped and reported — decide.yml's
+  documented degradation: the label is the authoritative verdict.
 - **an overrule** — one reply recording it, the gate stays parked, and the
   thread's resolution marker means no new greenlight is drafted on it.
 

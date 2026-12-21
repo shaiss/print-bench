@@ -37,11 +37,16 @@ provider the seed does not constrain the part's shape to the real mesh (issue
 #302), so every AI rung is cosmetic and geometry-approximate:
 
 - **Tier 1 — the studio render (`shots.conf`).** Geometry-true, deterministic,
-  CI-rendered. The scene is **fixed** (white cyclorama, three-point light,
-  glossy floor) so the shot can never misrepresent the print and reproduces
-  pixel-for-pixel. Its creative levers are therefore only: **pose** (a `-D`
-  define — assembled/exploded, `part=`, `show=`), **color**, **finish**
-  (satin/gloss/matte), and **framing** (a named view or a custom camera).
+  rendered locally with `./scripts/product-shot.sh` (alongside the design's
+  other generators) and committed with a `previews/.regen-stamp` refreshed
+  after all of them. The scene is **fixed** (white cyclorama, three-point
+  light, glossy floor) so the shot can never misrepresent the print, and it
+  reproduces pixel-for-pixel on the same machine (near-identical, not
+  byte-identical, across machines, which is why the committed stamp rather
+  than a CI re-render is the freshness contract). Its creative levers are therefore only:
+  **pose** (a `-D` define — assembled/exploded, `part=`, `show=`), **color**,
+  **finish** (satin/gloss/matte), and **framing** (a named view or a custom
+  camera).
 - **Tier 1.5 — the AI product still (`product-still.conf`).** The **bare part**,
   no scene, photoreal, *shown on the page* and gated like the others. It is
   image-to-image seeded from a tier-1 render, so it has **no camera of its own**:
@@ -86,7 +91,7 @@ the geometry-true image.
                         [--pose 'part="assembled"'] [--size 1280x960] [--dry-run]
 ./scripts/shot-spec.sh lifestyle <name> <shot> --scene 'on a workbench, warm light'
 ./scripts/shot-spec.sh embed <name> <shot> [--lifestyle]
-./scripts/shot-spec.sh check <name>          # validate manifests before CI renders
+./scripts/shot-spec.sh check <name>          # validate manifests before you render
 ```
 
 `add` and `lifestyle` **refuse to move a frozen entry** (same shot name),
@@ -110,9 +115,24 @@ line with `--dry-run` before you commit to it.
 3. **Judge the framing — the part no gate can do.** On a *new* tier-1 camera,
    render it and look before trusting it (bpy needed locally; see
    `/product-shots`), then `SendUserFile` the PNG to the human. On a re-render
-   of a frozen camera, CI's output is the answer.
-4. **Validate.** `./scripts/shot-spec.sh check <name>` before you push; it
-   catches a malformed line while it is still cheap, ahead of CI's renderer.
+   of a frozen camera the framing is unchanged: rerun every generator the
+   design's manifests declare (`./scripts/render.sh <name> --previews`,
+   `./scripts/animate.sh <name>`, `./scripts/product-shot.sh <name>`,
+   `./scripts/assembly.sh <name>`, each where its manifest exists), `git add`
+   the design, then refresh the stamp and commit the artifacts and the stamp
+   together (see `/product-shots`).
+4. **Validate.** `./scripts/shot-spec.sh check <name>` before you render, and
+   again before you push; a malformed line is cheapest to catch before it
+   costs a render. Every manifest this skill writes moves the design's stamp,
+   and a stale stamp fails `regen` on the PR. After `add` (a `shots.conf`
+   row), rerun the generators, `git add` the design (a new `shots.conf` is
+   untracked until you do), then refresh the stamp. After `still`,
+   `lifestyle` or `motion` (`product-still.conf`, `lifestyle.conf`,
+   `motion.conf`) no stamped generator (`render.sh`, `animate.sh`,
+   `product-shot.sh`, `assembly.sh`) reads the manifest, so `git add` it and refresh
+   the stamp alone (`./scripts/regen-stamp.sh <name> >
+   designs/<name>/previews/.regen-stamp`), provided the stamp matched before
+   your edit.
 
 ## 4. Respect the standards — creative freedom lives inside them
 

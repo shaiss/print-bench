@@ -24,10 +24,12 @@ Before any push, run `/preflight` in a Claude Code session, or the local
 check set the guide walks through in
 [Getting started](docs/contributing/getting-started.md) — the commands
 above are the core of it, scoped to what you changed. Open PRs as drafts.
-CI regenerates every derived artifact itself and commits the result onto
-your branch — don't commit generated output by hand ([Pull
-requests](docs/contributing/pull-requests.md) covers the mechanics, and
-how the contract inverts on a fork).
+Derived artifacts (previews, GIFs, product shots, assembly views, the
+README gallery) are generator output you commit yourself, together with
+each design's refreshed `.regen-stamp`: CI's `regen` job never pushes to
+your branch; it fails the PR when a design's committed `.regen-stamp` no
+longer matches its inputs ([CI and the
+gates](docs/contributing/ci-and-gates.md) has the commands).
 
 Contributions are accepted under the repository's existing terms
 (inbound = outbound): the first-party tree is CC-BY-SA-4.0 — see

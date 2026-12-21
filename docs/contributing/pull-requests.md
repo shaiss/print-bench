@@ -1,16 +1,16 @@
 # Pull requests
 
-The lifecycle of a PR here — what CI will do to your branch, who reviews what, and where the process differs from an ordinary repo.
+The lifecycle of a PR here — what CI will check on your branch, who reviews what, and where the process differs from an ordinary repo.
 
 ## Opening
 
 Open PRs as **drafts**. Branch names are free for humans; the `claude/issue-<N>-*` shape is a claim signal the autonomy selector reads, so don't use it for unrelated work. Before pushing, run `/preflight` (or its command set — see [CI and the gates](ci-and-gates.md)); a red gate is a stop, not a nuance.
 
-## What happens to your branch
+## What CI does on your PR
 
-Expect CI to be an active participant, not just a judge:
+Expect CI to judge your derived artifacts as well as your source, and to comment on the PR:
 
-- **The regen job may push a commit onto your branch** regenerating every derived artifact your change touches (previews and product shots through assembly views and drafted product pages — the regen job's header in [`ci.yml`](../../.github/workflows/ci.yml), and its fork failure message, carry the authoritative generator list), which re-triggers CI as a verification pass — so a regenerating PR runs twice by design. Don't fight the bot commit and don't commit derived artifacts yourself.
+- **The regen job fails the PR if a touched design's `.regen-stamp` is missing or stale, or the gallery is out of date** — it never pushes to your branch. Commit the generators' output with each design's refreshed `.regen-stamp` ([CI and the gates](ci-and-gates.md) has the commands and the stamp rule); a missing or stale stamp turns `regen` red, and its failure message lists the files and the generator commands, but not the stamp step, so refresh each design's stamp after running them.
 - **Sticky comments** accumulate on the PR: the printcheck gate report, smart-CI's gate selection (with any proposed gates a maintainer can cross via `/ci-gate approve <id>`), and — whenever designs are gated — the advisory geometric diff.
 - **Everything funnels into `ci-ok`**, the summary context branch protection is designed to require; today `ci.yml`'s own CAUTION still names five required job contexts, so treat every job `name:` string as load-bearing — renaming one can strand PRs, and rewiring a job id breaks `ci-ok`'s `needs:` list, which [`scripts/ci-ok-guard.sh`](../../scripts/ci-ok-guard.sh) catches in `check.sh`. Job selection per change class is the classifier's business ([CI and the gates](ci-and-gates.md)).
 
@@ -28,12 +28,13 @@ A PR that needs a human call an agent can't make gets parked with `needs-decisio
 
 ## PRs from forks
 
-Four things invert on a fork, all for the same reason — CI cannot push to your branch and repo variables/secrets don't follow the fork:
+Three things invert on a fork, all for the same reason — CI cannot push to your branch and repo variables/secrets don't follow the fork:
 
-1. The **regen job fails instead of committing**, listing the files to regenerate — this is the one case where you run the generators locally and commit their output yourself (the failure message names the exact commands).
-2. **`/ci-gate approve` can't commit to your branch** — the reply tells you to edit `.github/ci-gates/registry.conf` in the PR yourself.
-3. **The sticky comments are not posted** (fork PR tokens are read-only) — the printcheck report, smart-CI selection and geo-diff results are still in each job's log and summary, just not on the thread.
-4. **No scheduled routine can arm itself** on your fork; the arming variables are deliberately uninherited.
+1. **`/ci-gate approve` can't commit to your branch** — the reply tells you to edit `.github/ci-gates/registry.conf` in the PR yourself.
+2. **The sticky comments are not posted** (fork PR tokens are read-only) — the printcheck report, smart-CI selection and geo-diff results are still in each job's log and summary, just not on the thread.
+3. **No scheduled routine can arm itself** on your fork; the arming variables are deliberately uninherited.
+
+The `regen` job is the same on a fork as on any PR: you run the generators and commit their output yourself.
 
 ## Merging
 

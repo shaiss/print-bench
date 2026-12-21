@@ -160,17 +160,25 @@ both directions:
   moves every design that includes it. Find them rather than guessing — grep
   for the `use`/`include` of the file you changed (and for a `styles/` token
   change, every `designs/*/style.conf` naming it) — and update what those
-  designs assert in **prose**, which is the half CI cannot regenerate:
+  designs assert in **prose**, which no generator can redo for you:
   - the design's NOTES.md derivation, which is now arithmetic about a shape
     that changed
   - any number the product page quotes — a clearance, a footprint, a fit
 
-  The images are not your problem any more. CI's `regen` job re-renders the
-  frozen shots, the `animations.conf` GIFs, the `shots.conf` product shots
-  and the gallery for every design in the blast radius, and commits them to
-  the branch. Run the generators locally only to *look* at what changed
-  before you push. Cameras stay **frozen** either way: a manifest entry is
-  never reframed to make a diff look better — add a new line instead.
+  The images are yours too. CI's `regen` job never commits to a pull
+  request: it re-renders every design in the blast radius whose
+  `previews/.regen-stamp` is missing or stale and fails the PR. The stamp
+  hashes all of `lib/`, so a `lib/` change stales the stamp of every
+  non-archived design that ships a preview manifest, not only the ones that
+  include the file you changed. For each of them run the generators its
+  manifests call for (`./scripts/render.sh <name> --previews`,
+  `./scripts/animate.sh <name>`, `./scripts/product-shot.sh <name>`,
+  `./scripts/assembly.sh <name>`), then `./scripts/gallery.sh`; `git add`
+  the results, refresh each stamp with
+  `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`,
+  and commit images and stamps together (see `/preflight` §3). Cameras stay
+  **frozen** either way: a manifest entry is never reframed to make a diff
+  look better — add a new line instead.
 
   Stale prose still ships a repo that contradicts itself, and the product
   page is the one a stranger sees first.

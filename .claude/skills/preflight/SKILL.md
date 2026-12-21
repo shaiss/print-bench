@@ -61,12 +61,13 @@ derivatives), the style-conf reverse map, and the archived-design skip — so
 changed-file list it classified to stderr if you want to see why it chose a
 scope.
 
-Two outputs are *not* in the table. `regen`/`regen_designs` name what CI
-**regenerates** (previews, shots, gallery) — §3 explains that is CI's job, not
-yours, so you run nothing for them. And `readme-gate.sh` is missing on purpose:
-CI runs it on **every** PR regardless of scope (the `design-docs` job needs no
-installs and takes seconds), so it is always in the §2 run list, never
-conditional.
+Two outputs are *not* in the table. `regen`/`regen_designs` name the designs
+CI considers for regeneration: it re-renders the ones whose committed
+`previews/.regen-stamp` is missing or stale, reruns the gallery, and fails on
+any difference — §3 says what to run for them. And
+`readme-gate.sh` is missing on purpose: CI runs it on **every** PR
+regardless of scope (the `design-docs` job needs no installs and takes
+seconds), so it is always in the §2 run list, never conditional.
 
 ## 2. Run (in this order — fastest failure first)
 
@@ -121,30 +122,62 @@ Missing tools (openscad, prusa-slicer, printcheck, stylelift) mean the SessionSt
 hook hasn't run — run `.claude/hooks/session-start.sh` first, don't skip
 the gate.
 
-## 3. Two failures here that CI fixes for you
+## 3. Derived artifacts — regenerate them before you push
 
-CI's `regen` job regenerates derived artifacts and commits them *before*
-the jobs that judge them run. So two local failures are expected, not
-blockers, and pushing is the fix:
+CI's `regen` job never commits to a pull request. It re-renders any design
+whose committed `previews/.regen-stamp` is missing or stale, reruns
+`gallery.sh`, and fails the job — listing the files — if anything then
+differs from what you committed. When `regen=true`, check the stamp of each
+design in `regen_designs` (every non-archived design when it is `ALL`) that
+ships a `previews/cameras.conf`, `animations.conf`, `shots.conf` or
+`assembly.conf`:
 
-- **`readme-gate.sh`: a `shots.conf` / `animations.conf` entry whose image
-  isn't rendered yet.** CI renders and commits it. Only chase this locally
-  if you want to look at the framing first (`/product-shots`).
-- **`readme-gate.sh`: a product page that is missing or too thin.** CI
-  drafts one with `product-page.sh` — but *only* when `ANTHROPIC_API_KEY`
-  is set, and only if the draft then passes the gate (it restores the
-  original otherwise). So unlike the images, this one is not guaranteed:
-  if the key isn't configured, "Design product pages" is a real failure
-  and the page is yours to write.
-- **`check.sh`: "README gallery is stale".** CI runs `gallery.sh` and
-  commits the result. `./scripts/gallery.sh` clears it locally if the noise
-  bothers you.
+```bash
+[ "$(./scripts/regen-stamp.sh <name>)" = "$(cat designs/<name>/previews/.regen-stamp)" ] && echo fresh
+```
 
-Everything else in the list above is still yours to fix before pushing —
-CI regenerates images and prose scaffolding, never geometry, never a gate
-verdict. And the exception to both bullets: a PR from a **fork** cannot be
-pushed to, so CI fails those instead of fixing them. On a fork branch,
-treat both as real.
+A missing or stale stamp always fails the PR: CI rewrites the stamp, and that
+alone is a difference. So run the generators the design's manifests call for
+— `./scripts/render.sh <name> --previews`, `./scripts/animate.sh <name>`,
+`./scripts/product-shot.sh <name>` (needs `bpy`:
+`.claude/hooks/session-start.sh --force --with-bpy`),
+`./scripts/assembly.sh <name>` — then `git add designs/<name>`, refresh the
+stamp with `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`,
+and commit the artifacts and the stamp together. The stamp hashes tracked
+files only, so add new files before stamping. Never refresh a stamp without
+regenerating first: a fresh stamp makes CI skip the design, so it would pass
+images that no longer match the source. The one exception is an edit that
+touches only inputs the stamp hashes but no stamped generator (`render.sh`,
+`animate.sh`, `product-shot.sh`, `assembly.sh`) reads, such as `catalog.conf`,
+`ci.parts`, `ci.fitchecks`, `printcheck.args`, `team.conf`,
+`product-still.conf`, `lifestyle.conf` or `motion.conf`: there a stamp refresh
+alone is correct, provided the stamp matched before your edit (`gallery.sh`
+below still reads `catalog.conf`).
+
+The stamp and CI's scope do not line up exactly, so check three cases
+yourself (CLAUDE.md, "What CI generates, and what you write"):
+
+- **Derivatives.** A derivative's stamp does not hash its parent, so after
+  changing a design, regenerate and restamp every derivative of it
+  (`./scripts/lineage.sh descendants <name>`); its stamp still reads fresh.
+- **Style siblings.** A styled design's stamp hashes all of `styles/`, but CI
+  checks only the designs that declare the edited pack. After editing a
+  style, refresh the stamps of the designs that declare the others too (a
+  stamp refresh alone when the stamp matched before your edit).
+- **Already-stale stamps.** A PR that touches any file of a design whose
+  committed stamp is already stale fails, a prose edit included, so compare
+  each touched design's stamp before you start (some archived designs are
+  stale today).
+
+Then run `./scripts/gallery.sh` and commit the root `README.md` if it
+changed; `check.sh`'s "README gallery is stale" is the same failure seen
+locally.
+
+The product page is yours too: CI's `product-page.sh` drafting step runs only
+on a push to the default branch, never on a pull request, so a missing or
+thin page fails "Design product pages" until you write it.
+
+None of this has a fork exception: a PR from a fork fails the same way.
 
 ## 4. Verdict
 

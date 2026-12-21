@@ -184,7 +184,7 @@ export function pipelineSlides() {
     { id: "classify", title: "A change is classified", note: "The pipeline reads your diff and picks only the gates that apply — a docs change never spins up the render stack.", svg: slideClassify() },
     { id: "gates", title: "It fans out to the gates", note: "Only the checks the change needs run: syntax + geometry, printcheck + a real test-slice, per-tool unit tests, style conformance.", svg: slideGates() },
     { id: "ci-ok", title: "One gate decides", note: "Every check converges on a single ci-ok. Green means merge — and a skipped check counts as OK, so unrelated PRs never stall.", svg: slideCiOk() },
-    { id: "regenerate", title: "Derived files regenerate themselves", note: "Previews, galleries and pages rebuild and commit themselves in one guarded pass, so a committed image can't be older than its source.", svg: slideRegen() },
+    { id: "regenerate", title: "Derived files are stamped and checked", note: "You commit previews, shots and the gallery with a fresh stamp; CI re-renders any stale design and fails the PR on a byte difference, so a source change can't slip past with a stale stamp; the stamp is your claim that the images are current.", svg: slideRegen() },
     { id: "runs-itself", title: "It runs itself", note: "Smart CI proposes new gates, an autonomy loop turns issues into draft PRs, and telemetry records every gate run.", svg: slideRuns() },
     { id: "two-layers", title: "Two layers, three seams", note: "Underneath sits a generic platform you can lift as a template, and the 3D-print layer you'd swap out — joined at classify, regenerate and gate.", svg: slideLayers() },
   ];
@@ -257,10 +257,10 @@ function slideRegen() {
   };
   const arcs = [seg(270, 360), seg(0, 90), seg(90, 180), seg(180, 270)].join("\n    ");
   const stations = [
-    ["gate the source", 270, "middle", 0, -13],
-    ["regenerate", 0, "start", 13, 5],
-    ["commit back", 90, "middle", 0, 24],
-    ["verify", 180, "end", -13, 5],
+    ["render locally", 270, "middle", 0, -13],
+    ["commit + stamp", 0, "start", 13, 5],
+    ["CI checks stamp", 90, "middle", 0, 24],
+    ["diff fails PR", 180, "end", -13, 5],
   ]
     .map(([t, deg, anchor, dx, dy]) => {
       const [x, y] = pt(deg);
@@ -270,9 +270,9 @@ function slideRegen() {
     .join("\n    ");
   const inner = `${arcs}
     ${stations}
-    <text class="t-mono t-sub" x="${cx}" y="${cy - 4}" text-anchor="middle">loop guard:</text>
-    <text class="t-mono t-sub" x="${cx}" y="${cy + 12}" text-anchor="middle">at most one push</text>`;
-  return slideWrap("regenerate", "A four-step loop: gate the source, regenerate the derived files, commit them back, and verify, bounded by a loop guard.", arrowDefs("ps4-arrow", "arrow-accent"), inner);
+    <text class="t-mono t-sub" x="${cx}" y="${cy - 4}" text-anchor="middle">regen only checks:</text>
+    <text class="t-mono t-sub" x="${cx}" y="${cy + 12}" text-anchor="middle">it never pushes</text>`;
+  return slideWrap("regenerate", "A four-step loop: render the derived files locally, commit them with a fresh stamp, CI checks the stamp and re-renders a design whose stamp is stale, and a difference fails the PR and sends you back to render. The regen job never pushes.", arrowDefs("ps4-arrow", "arrow-accent"), inner);
 }
 
 function slideRuns() {

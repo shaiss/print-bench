@@ -14,7 +14,7 @@ That is the SessionStart hook, and its self-installing path is narrower than it 
 
 Two tools are deliberately not in the default set:
 
-- **`bpy`** (Blender as a Python module, behind `product-shot.sh`) is a ~1 GB wheel you only need to preview product shots locally — CI renders and commits them. Install with `.claude/hooks/session-start.sh --force --with-bpy` (both flags; the hook documents the Python-3.11 and `python3 -m pip` caveats).
+- **`bpy`** (Blender as a Python module, behind `product-shot.sh`) is a ~1 GB wheel you need whenever your change moves what a `shots.conf` design's shot is rendered from: its `.scad` sources or `shots.conf`, `lib/`, a preview generator, `tools/photoshot/`, or the style pack it declares (`lib/`, a generator or `tools/photoshot/` moves every such design at once). Its product shots are yours to render and commit. A change that only stales its stamp, such as an edit to another style pack or to `catalog.conf`, needs a stamp refresh and no `bpy` (CLAUDE.md, "What CI generates, and what you write"). Install with `.claude/hooks/session-start.sh --force --with-bpy` (both flags; the hook documents the Python-3.11 and `python3 -m pip` caveats).
 - **`sca2d`** (behind the advisory `lint-scad.sh`) — `pip install sca2d` yourself if you want the static-analysis report.
 
 You also need `python3` (3.10+) — several tools run straight out of `tools/*/src` with no install step — and Node.js for the site build (`./scripts/site.sh` below; skip that command if you won't touch the site).
@@ -39,7 +39,7 @@ The general lesson behind all three: **never trust an OpenSCAD exit code**. The 
 
 `check.sh` is much more than a syntax pass: it echo-checks every non-archived `.scad` (failing on wrong-geometry warnings OpenSCAD emits while exiting 0; a design frozen by an `ARCHIVED` marker is skipped), CGAL-renders every shared library's demo, runs the library guard and mate checks, the license boundary, the docs-drift check, and the selftest of nearly every gate script — the script's own body is the authoritative and still-growing list. If `check.sh` is green, the standing conventions are intact.
 
-Two local failures are *expected* and CI fixes them for you (except on a fork — see [Pull requests](pull-requests.md)): a stale README gallery, and a product page missing an image that CI's regen job renders and commits itself. The `/preflight` skill ([`.claude/skills/preflight/SKILL.md`](../../.claude/skills/preflight/SKILL.md)) is the canonical "would CI pass?" answer — it runs the exact checks CI runs, scoped the same way CI scopes them, and documents which local reds to ignore.
+A stale README gallery or a product page missing a preview image is a real failure, not one CI fixes for you: CI's regen job never commits to a PR branch, so run the generators ([CI and the gates](ci-and-gates.md) lists them) and commit their output with the design's refreshed `.regen-stamp`. The `/preflight` skill ([`.claude/skills/preflight/SKILL.md`](../../.claude/skills/preflight/SKILL.md)) is the canonical "would CI pass?" answer — it runs the exact checks CI runs, scoped the same way CI scopes them.
 
 ## Orient yourself
 

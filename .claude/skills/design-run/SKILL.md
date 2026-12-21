@@ -229,31 +229,47 @@ telemetry, rather than forcing green.
 - **Product page.** Complete the README scaffolded in §3 so `readme-gate.sh`
   passes: the pitch, **Print settings**, **Parameters** worth tuning, and a
   preview. Declare the hero shot in `shots.conf` and the frozen previews in
-  `previews/cameras.conf` — **CI renders and commits the images**; you own the
-  manifest and the embed, not the pixels (CLAUDE.md: "what CI generates").
-  - **The regen handoff (read this unattended) — a preview is a prerequisite,
-    not a nice-to-have.** `readme-gate.sh` requires an embedded preview, and it
-    runs inside `/preflight` (§6), which is a hard stop — so a design with no
-    preview never reaches §7 anyway. Get the preview to exist *before* you ship,
-    in this order:
-    1. **Generate what you can locally.** Frozen `previews/cameras.conf` shots
-       render with `render.sh <name> --previews` (plain OpenSCAD, no `bpy`) —
-       commit those. Most designs can satisfy the gate this way with no CI at
-       all. (Path-traced `shots.conf` product shots need `bpy`/CI; don't
-       hand-fake them.)
-    2. **If a required preview can only come from CI `regen`, delivery needs the push PAT.**
-       The agent steps hold `github.token` only. A separate delivery workflow,
-       which runs no agent code, pushes with the repo secret `GH_TOKEN` and
-       opens the draft. A push or PR authored by the default `github.token`
-       **does not trigger `ci.yml`** (the same reason `regen` uses
-       `REGEN_TOKEN` — see CLAUDE.md), so `regen` would not fire. With that
-       PAT present, CI regenerates and commits the shot as usual. The
-       delivery step refuses to push when `GH_TOKEN` is empty.
-    3. **No PAT and the gate still needs a CI-only shot?** Then `/preflight` is
-       red and §8's hard stop applies: **do not open an image-less draft PR**
-       that fails its own gate — stop, withdraw the claim (§0.6), and report the
-       credential-gated run on the issue so a maintainer can wire the PAT or run
-       it attended. Never hand-commit product shots to fake the regen.
+  `previews/cameras.conf`, then **render and commit the images yourself**
+  (CLAUDE.md: "What CI generates, and what you write"). CI's `regen` job never
+  commits to a pull request: it re-renders any design whose committed
+  `previews/.regen-stamp` is missing or stale, and fails the PR if anything
+  then differs from what you committed — the stamp it rewrites always does.
+  - **The preview handoff (read this unattended) — a preview is a
+    prerequisite, not a nice-to-have.** `readme-gate.sh` requires an embedded
+    preview, and it runs inside `/preflight` (§6), which is a hard stop — so a
+    design with no preview never reaches §7 anyway. Get every declared image
+    to exist *before* you ship, in this order:
+    1. **Generate everything the manifests declare.** Frozen
+       `previews/cameras.conf` shots render with `render.sh <name> --previews`
+       (plain OpenSCAD, no `bpy`), `animations.conf` GIFs with
+       `./scripts/animate.sh <name>`, path-traced `shots.conf` product shots
+       with `./scripts/product-shot.sh <name>` (needs `bpy`:
+       `.claude/hooks/session-start.sh --force --with-bpy`), and an
+       `assembly.conf` with `./scripts/assembly.sh <name>`. Then run
+       `./scripts/gallery.sh` for the root README gallery row.
+    2. **Stamp last, and commit it all together.** `git add designs/<name>`
+       first (the stamp hashes tracked files only), then refresh the stamp
+       with `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`
+       and commit the images, the stamp and the root `README.md` in one
+       commit. The delivery step commits only leftover dirty files under
+       `designs/` and `lib/`, so a gallery row you did not commit is dropped
+       and `regen` fails the draft on it. Delivery pushes with the repo
+       secret `GH_TOKEN` — a push by the default `github.token` would not
+       trigger `ci.yml` — and refuses to push when it is empty.
+       If the branch also touches `lib/`, which the contract's Touches line
+       allows, every design's stamp hashes `lib/` and CI checks every
+       design: each non-archived design with a manifest would have to be
+       regenerated and restamped, and `/preflight` stays red until it is. In
+       an unattended run keep the module in `designs/<name>/` and record the
+       `lib/` move as a follow-up. Either way, `git add` a new `lib/` file
+       before stamping.
+    3. **Cannot run a generator a manifest needs** (no `bpy` for a
+       `shots.conf`, no OpenSCAD in this run)? Then `/preflight` is red and
+       §8's hard stop applies: **do not open an image-less draft PR** that
+       fails its own gate — stop, withdraw the claim (§0.6), and report on the
+       issue which generator could not run so a maintainer can run it
+       attended. Never hand-fake an image, and never write a stamp for images
+       you did not regenerate.
 - **`/pm` checkpoint.** Run `/pm <name>` against the brief before you push:
   scope not crept past the brief's parts, the named non-negotiables honoured.
   Cheap, and it catches the design drifting off the brief.

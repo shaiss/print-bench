@@ -21,7 +21,7 @@ co-designer, and gated by automated printability checks before they ship.
 
 ## How this repo is built
 
-AI agents write the code and the designs in this repository. The backlog burn takes one opted-in platform issue and opens a draft pull request through `/ship-issue`; the design run takes one design brief through the co-design loop and opens a draft pull request once the printability gates pass. On a design pull request, the AI reviewers Jane (printability) and Drik (fitness-for-purpose) post tagged findings and the design's PM triages each one; on an autonomy pull request, the Oracle posts one advisory review. CI checks the geometry — a render, a printability check, and a PrusaSlicer test-slice — and regenerates derived previews itself. The human lead approves every merge, and a run that hits a question only a human should answer parks the issue and stops.
+AI agents write the code and the designs in this repository. The backlog burn takes one opted-in platform issue and opens a draft pull request through `/ship-issue`; the design run takes one design brief through the co-design loop and opens a draft pull request once the printability gates pass. On a design pull request, the AI reviewers Jane (printability) and Drik (fitness-for-purpose) post tagged findings and the design's PM triages each one; on an autonomy pull request, the Oracle posts one advisory review. CI checks the geometry — a render, a printability check, and a PrusaSlicer test-slice — and fails the pull request when a design it touches carries a `.regen-stamp` that no longer matches its sources; authors regenerate and commit the previews with a refreshed `.regen-stamp`, and CI checks the stamps. The human lead approves every merge, and a run that hits a question only a human should answer parks the issue and stops.
 
 ## The designs
 
@@ -504,9 +504,8 @@ surfaces studies awaiting a read live in
     `reviewer-signoff` required commit status (posted by `auto-review.yml`), the
     second required context that makes Jane and Drik actually run and sign off
     before a design PR merges. Fail-closed: a design PR without two clean,
-    current sign-offs blocks (a sign-off survives a non-design push, or a
-    previews-only all-noise regen commit-back, via its `key` currency, and must
-    acknowledge a live `fusecheck` STRONG WARN);
+    current sign-offs blocks (a sign-off survives a non-design push via its
+    `key` currency, and must acknowledge a live `fusecheck` STRONG WARN);
     a non-design PR and the `no-auto-review`/`signoff-override` labels pass so a
     required check never strands a PR it wasn't meant to gate. All the policy
     lives here behind a `--selftest` with a negative control per row
@@ -623,11 +622,11 @@ surfaces studies awaiting a read live in
     re-rendering previews/GIFs/product shots when it matches the committed
     stamp
   - `preview-diff.sh` — the regen-faithfulness check (issue #470): classes
-    each regenerated preview against the committed bytes it replaces (noise /
+    each regenerated preview against the committed bytes (noise /
     content / resized / new / removed, a pixel-count band sized for
     cross-runner render wobble) and warns when a design's previews changed
-    though its own sources did not. Advisory — run by CI's regen job just
-    before it commits, with a `--selftest`
+    though its own sources did not. Advisory — run by CI's regen job into
+    its job summary, with a `--selftest`
   - `field-test.sh` — appends a FIELD-TEST entry (one real print's result) to
     a design's NOTES.md; the tested core of the "Log a print result" Action
     (issue #101)
