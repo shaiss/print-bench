@@ -308,14 +308,21 @@ test("designMedia keeps inline assembly media on the stage with its README alt a
 test("site.css prints exactly the inline assembly media in colour", () => {
   const css = readFileSync(new URL("../assets/site.css", import.meta.url), "utf8");
   // Every `.prose img[src$="previews/<file>"]` selector in the stylesheet.
-  const selected = [...css.matchAll(/\.prose img\[src\$="previews\/([^"]+)"\]/g)].map((m) => m[1]);
+  const matches = [...css.matchAll(/\.prose img\[src\$="previews\/([^"]+)"\]/g)];
+  const selected = matches.map((m) => m[1]);
   assert.deepEqual([...selected].sort(), [...INLINE_MEDIA].sort(), "one selector per INLINE_MEDIA file, no others");
-  // ...and the rule they share turns the grayscale filter off.
-  const rule = /((?:\.prose img\[src\$="previews\/[^"]+"\]\s*,?\s*)+)\{([^}]*)\}/.exec(css);
-  assert.ok(rule, "the selectors form one rule");
-  assert.match(rule[2], /filter:\s*none/);
+  // ...and they form one rule that turns the grayscale filter off: from the
+  // first selector to the rule's brace there is nothing but these selectors,
+  // commas and whitespace. (Plain string work, no nested regex quantifier.)
+  const start = matches[0].index;
+  const open = css.indexOf("{", start);
+  let between = css.slice(start, open);
+  for (const m of matches) between = between.replace(m[0], "");
+  assert.equal(between.replace(/[\s,]/g, ""), "", "the selectors form one rule");
+  const body = css.slice(open + 1, css.indexOf("}", open));
+  assert.match(body, /filter:\s*none/);
   // The house rule it overrides is still there (negative control on the premise).
-  assert.match(css, /\.prose img[^{]*\{[^}]*grayscale\(1\)/);
+  assert.ok(css.includes(".prose img, .card-media img { filter: grayscale(1)"));
 });
 
 test("missingMediaRefs leaves inline assembly media to the prose checker", () => {
