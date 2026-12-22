@@ -50,7 +50,7 @@ git add designs/<name> README.md
 git add designs/<name>/previews/.regen-stamp
 ```
 
-Run this on exactly the tree you will commit. The stamp hashes its inputs as they are on disk (and looks on disk for the `shots.conf`, `style.conf` or `assembly.conf` that adds some of them), and the generators read the disk too, so stage new files first and set aside (`git stash -u`) any change you will not push to a file either of them reads, untracked files included: otherwise your images or your stamp include it and CI's do not.
+Run this on exactly the tree you will commit. The stamp hashes its inputs as they are on disk (and looks on disk for the `shots.conf`, `style.conf` or `assembly.conf` that adds some of them), and the generators read the disk too, so stage every intended file first (new files and edits to tracked files), then set aside unwanted unstaged edits and untracked files with `git stash push --keep-index -u` — never plain `git stash -u`, which would also stash the staged design changes and reset the working tree to HEAD, leaving the generators and `regen-stamp.sh` on the old design. `--keep-index` keeps the staged changes in both the index and the working tree while stashing only unstaged changes and untracked files: otherwise your images or your stamp include a change you will not push and CI's do not.
 
 The `regen` job is the check. For every design your PR touches — blast radius included, and the whole non-archived catalog when `lib/` or a generator script moves — it compares the input fingerprint from [`scripts/regen-stamp.sh`](../../scripts/regen-stamp.sh) with the committed `.regen-stamp` (the full rationale is in [CLAUDE.md](../../CLAUDE.md) and [docs/architecture/ci-platform.md](../architecture/ci-platform.md)):
 

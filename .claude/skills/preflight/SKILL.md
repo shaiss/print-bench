@@ -135,13 +135,17 @@ design whose own non-prose files the PR edits: check that one too. Run the
 check on exactly the tree you will push. The stamp lists its inputs from the
 git index, except that it looks on disk for a `shots.conf`, `style.conf` or
 `assembly.conf` that adds more, and it hashes each input as it is on disk. So
-stage the PR's new files first — under `designs/`, `lib/`, `styles/` or
-anywhere else the stamp reads — and set aside any change you will not push to
-a file the stamp or the generators read, untracked files included
-(`git stash -u`). A new file left untracked is missing from the stamp you
-compute here but present in the one CI computes, and a change you will not
-push is in yours but not in CI's: either way the check could say `fresh` for a
-design CI finds stale. For each:
+stage every intended file first (new files and edits to tracked files) —
+under `designs/`, `lib/`, `styles/` or anywhere else the stamp reads — then
+set aside unwanted unstaged edits and untracked files with
+`git stash push --keep-index -u` (never plain `git stash -u`, which would
+also stash the staged design changes and reset the working tree to HEAD,
+leaving the stamp check on the old design). `--keep-index` keeps the staged
+changes in both the index and the working tree while stashing only unstaged
+changes and untracked files. A new file left untracked is missing from the
+stamp you compute here but present in the one CI computes, and a change you
+will not push is in yours but not in CI's: either way the check could say
+`fresh` for a design CI finds stale. For each:
 
 ```bash
 git add designs/<name>
