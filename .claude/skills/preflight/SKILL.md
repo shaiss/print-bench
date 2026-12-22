@@ -14,6 +14,29 @@ script, `scripts/ci-classify.sh`, that both this skill and the workflow's
 ever disagrees with the workflow, the workflow is right; follow it and fix
 this skill.
 
+## 0. Match the tree you will push
+
+Do this **before** §1 classification and every §2 check. An unstaged edit
+that fixes a staged SCAD error can make `check.sh` pass locally, then
+disappear when you stash later — the staged tree fails CI despite a green
+preflight. Stage everything you will push (new files included), then set
+aside every other change under the stamp and generator input roots —
+unstaged edits, untracked files, **and ignored files** — while keeping the
+index:
+
+```bash
+git add <paths you will push>
+git stash push --keep-index --all -- designs styles lib scripts tools/photoshot
+```
+
+Those pathspecs are the roots `regen-stamp.sh` and the preview generators
+read. `--all` (not `-u`) is required: `-u` leaves ignored files on disk, so
+a locally-ignored `designs/<name>/style.conf` still changes the stamp even
+though CI never sees it. Keep the pathspecs; a repo-wide
+`git stash push --keep-index --all` would also stash unrelated ignored trees
+(`.venv/`, `build/`, `node_modules/`, …). A plain `git stash -u` (no
+`--keep-index`) would set the staged work aside too.
+
 ## 1. Scope — what changed?
 
 Don't reason about scope by hand — **run the classifier CI runs**:
@@ -131,18 +154,13 @@ differs from what you committed. When `regen=true`, check the stamp of each
 design in `regen_designs` that ships a `previews/cameras.conf`,
 `animations.conf`, `shots.conf` or `assembly.conf`. When `regen_designs` is
 `ALL` that means every non-archived design, which leaves out an archived
-design whose own non-prose files the PR edits: check that one too. Run the
-check on exactly the tree you will push. The stamp lists its inputs from the
-git index, except that it looks on disk for a `shots.conf`, `style.conf` or
-`assembly.conf` that adds more, and it hashes each input as it is on disk. So
-stage everything you will push first, new files included — under `designs/`,
-`lib/`, `styles/` or anywhere else the stamp reads — then set aside every other
-change to a file the stamp or the generators read, untracked files included,
-with `git stash push --keep-index -u` (a plain `git stash -u` would set the
-staged changes aside too). A new file left untracked is missing from the
-stamp you compute here but present in the one CI computes, and a change you
-will not push is in yours but not in CI's: either way the check could say
-`fresh` for a design CI finds stale. For each:
+design whose own non-prose files the PR edits: check that one too. §0 already
+matched the working tree to what you will push (staged index kept; unstaged,
+untracked, and ignored inputs under the stamp/generator roots set aside). Keep
+it that way here: a new file left untracked is missing from the stamp you
+compute but present in CI's, and a change you will not push is in yours but
+not in CI's — either way the check could say `fresh` for a design CI finds
+stale. For each:
 
 ```bash
 git add designs/<name>
@@ -158,10 +176,7 @@ alone is a difference. So run the generators the design's manifests call for
 `./scripts/assembly.sh <name>` — then `git add designs/<name>`, refresh the
 stamp with `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`,
 `git add` the stamp too (the first `git add` ran before it was written),
-and commit the artifacts and the stamp together. The stamp hashes tracked
-files only, as they are on disk, and the generators read the disk too, so add
-new files before you regenerate, and leave no change you will not push in a
-file the stamp or the generators read. Never refresh a stamp without
+and commit the artifacts and the stamp together. Never refresh a stamp without
 regenerating first: a fresh stamp makes CI skip the design, so it would pass
 images that no longer match the source. The one exception is an edit that
 touches only inputs the stamp hashes but no stamped generator (`render.sh`,
@@ -197,6 +212,11 @@ yourself (CLAUDE.md, "What CI generates, and what you write"):
 Then run `./scripts/gallery.sh` and commit the root `README.md` if it
 changed; `check.sh`'s "README gallery is stale" is the same failure seen
 locally.
+
+After §3 updates images, the gallery, or a stamp, **rerun every §2 check
+whose inputs changed** — at least `./scripts/readme-gate.sh` when previews or
+README embeds moved, and `./scripts/check.sh` when the root gallery
+`README.md` changed — before you trust the §4 verdict.
 
 The product page is yours too: CI's `product-page.sh` drafting step runs only
 on a push to the default branch, never on a pull request, so a missing or
