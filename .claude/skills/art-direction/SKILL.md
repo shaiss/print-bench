@@ -126,13 +126,15 @@ line with `--dry-run` before you commit to it.
    costs a render. Every manifest this skill writes moves the design's stamp,
    and a stale stamp fails `regen` on the PR. After `add` (a `shots.conf`
    row), rerun the generators, `git add` the design (a new `shots.conf` is
-   untracked until you do), then refresh the stamp and `git add` it. After `still`,
+   untracked until you do, and the stamp hashes tracked files only, as they
+   are on disk), then refresh the stamp and `git add` it. After `still`,
    `lifestyle` or `motion` (`product-still.conf`, `lifestyle.conf`,
    `motion.conf`) no stamped generator (`render.sh`, `animate.sh`,
    `product-shot.sh`, `assembly.sh`) reads the manifest, so `git add` it, refresh
    the stamp alone (`./scripts/regen-stamp.sh <name> >
    designs/<name>/previews/.regen-stamp`) and `git add` the stamp, provided
-   the stamp matched before your edit.
+   the stamp matched before your edit. Do both on exactly the tree you will
+   push (`/preflight` §3).
 
 ## 4. Respect the standards — creative freedom lives inside them
 

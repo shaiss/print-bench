@@ -23,7 +23,7 @@ under §"Judge the framing") — and commit them with a refreshed stamp. The sta
 the design directory except the generated `previews/` outputs, so the PR
 that adds a `product-still.conf`, `lifestyle.conf` or `motion.conf` has to
 refresh the design's stamp too: `git add` the new manifest before stamping
-(the stamp hashes tracked files only) and the stamp after. No stamped
+(the stamp hashes tracked files only, as they are on disk) and the stamp after. No stamped
 generator reads those manifests,
 so that is a stamp refresh only, with no re-render, provided the stamp
 matched before the edit (the same rule CLAUDE.md gives for `catalog.conf`). The AI workflows fire on a
@@ -116,7 +116,7 @@ Three tiers, in order:
    the manifest's camera line, not on the committed file.
 
    Once the framing is right, run the design's other generators too,
-   `git add designs/<name>` (the stamp hashes tracked files only), refresh
+   `git add designs/<name>` (the stamp hashes tracked files only, as they are on disk), refresh
    the stamp with
    `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`,
    `git add` the stamp too, and commit the images and the stamp together. On a new `shots.conf` entry,

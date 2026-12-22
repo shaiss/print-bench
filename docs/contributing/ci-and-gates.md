@@ -50,6 +50,8 @@ git add designs/<name> README.md
 git add designs/<name>/previews/.regen-stamp
 ```
 
+Run this on exactly the tree you will commit. The stamp hashes its inputs as they are on disk (and looks on disk for the `shots.conf`, `style.conf` or `assembly.conf` that adds some of them), and the generators read the disk too, so stage new files first and set aside (`git stash -u`) any change you will not push to a file either of them reads, untracked files included: otherwise your images or your stamp include it and CI's do not.
+
 The `regen` job is the check. For every design your PR touches — blast radius included, and the whole non-archived catalog when `lib/` or a generator script moves — it compares the input fingerprint from [`scripts/regen-stamp.sh`](../../scripts/regen-stamp.sh) with the committed `.regen-stamp` (the full rationale is in [CLAUDE.md](../../CLAUDE.md) and [docs/architecture/ci-platform.md](../architecture/ci-platform.md)):
 
 - A matching stamp skips the design. Re-rendering a Cycles shot costs minutes and its output is not byte-identical across machines, so a current stamp is what stops CI comparing its render with yours. Refresh the stamp only after the generators run — it hashes the design's inputs, never its previews. The one exception is a change to stamp inputs that no stamped generator reads (`catalog.conf`, `ci.parts`, `printcheck.args`, the AI-tier manifests, …): there a stamp refresh alone is right, if the stamp matched before your edit (CLAUDE.md, "What CI generates, and what you write").

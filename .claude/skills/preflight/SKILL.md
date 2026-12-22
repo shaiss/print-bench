@@ -131,15 +131,21 @@ differs from what you committed. When `regen=true`, check the stamp of each
 design in `regen_designs` that ships a `previews/cameras.conf`,
 `animations.conf`, `shots.conf` or `assembly.conf`. When `regen_designs` is
 `ALL` that means every non-archived design, which leaves out an archived
-design whose own non-prose files the PR edits: check that one too. Stage the
-PR's new files first — under `designs/`, `lib/`, `styles/` or anywhere else
-the stamp reads — because the stamp lists its inputs from the git index: a new
-file left untracked is missing from the stamp you compute here but present in
-the one CI computes, so the check would say `fresh` for a design CI finds
-stale. For each:
+design whose own non-prose files the PR edits: check that one too. Run the
+check on exactly the tree you will push. The stamp lists its inputs from the
+git index, except that it looks on disk for a `shots.conf`, `style.conf` or
+`assembly.conf` that adds more, and it hashes each input as it is on disk. So
+stage the PR's new files first — under `designs/`, `lib/`, `styles/` or
+anywhere else the stamp reads — and set aside any change you will not push to
+a file the stamp or the generators read, untracked files included
+(`git stash -u`). A new file left untracked is missing from the stamp you
+compute here but present in the one CI computes, and a change you will not
+push is in yours but not in CI's: either way the check could say `fresh` for a
+design CI finds stale. For each:
 
 ```bash
 git add designs/<name>
+git status --short   # nothing you will not push in a stamp or generator input
 [ "$(./scripts/regen-stamp.sh <name>)" = "$(cat designs/<name>/previews/.regen-stamp)" ] && echo fresh
 ```
 
@@ -152,7 +158,9 @@ alone is a difference. So run the generators the design's manifests call for
 stamp with `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`,
 `git add` the stamp too (the first `git add` ran before it was written),
 and commit the artifacts and the stamp together. The stamp hashes tracked
-files only, so add new files before stamping. Never refresh a stamp without
+files only, as they are on disk, and the generators read the disk too, so add
+new files before you regenerate, and leave no change you will not push in a
+file the stamp or the generators read. Never refresh a stamp without
 regenerating first: a fresh stamp makes CI skip the design, so it would pass
 images that no longer match the source. The one exception is an edit that
 touches only inputs the stamp hashes but no stamped generator (`render.sh`,

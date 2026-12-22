@@ -195,7 +195,7 @@ both directions:
   `./scripts/animate.sh <name>`, `./scripts/product-shot.sh <name>`,
   `./scripts/assembly.sh <name>`), then `./scripts/gallery.sh`; `git add`
   the results and any new `lib/` file (the stamp hashes tracked files
-  only), refresh each stamp with
+  only, as they are on disk), refresh each stamp with
   `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`,
   `git add` the stamps too, and commit images and stamps together (see
   `/preflight` §3). Cameras stay

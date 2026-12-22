@@ -251,7 +251,7 @@ telemetry, rather than forcing green.
        `./scripts/gallery.sh` for the root README gallery row.
     2. **Stamp last, and commit it all together.**
        `git add designs/<name> README.md` first (the stamp hashes tracked
-       files only), then refresh the stamp with
+       files only, as they are on disk), then refresh the stamp with
        `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`,
        `git add` the stamp too, and commit the images, the stamp and the root
        `README.md` in one commit. The delivery step commits only leftover dirty files under
