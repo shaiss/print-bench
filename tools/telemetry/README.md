@@ -19,7 +19,7 @@ Two halves, deliberately separated:
   partial log from a crashed run.
 - **report** renders the accumulated NDJSON log (`telemetry/log.ndjson`)
   into the committed markdown report (`telemetry/REPORT.md`) — same
-  regen-and-commit pattern as the previews: derived, never hand-edited,
+  discipline as the previews: generator output, never hand-edited,
   byte-stable for an unchanged log. A malformed log line fails the render
   loudly rather than being skipped: the log is committed, so corruption is
   something to fix, not to paper over.
@@ -76,10 +76,10 @@ CI's render-gate job captures a record from every gate run and uploads it
 as the `telemetry-record` artifact; on a default-branch push it also
 appends the record to `telemetry/log.ndjson`, regenerates
 `telemetry/REPORT.md`, and commits both. That commit is pushed with
-`GITHUB_TOKEN` **on purpose** — the exact property the regen job must avoid
-(a `GITHUB_TOKEN` push triggers no workflow) is the one this commit needs,
-because a telemetry commit that re-triggered CI would gate the whole
-catalog again, capture a new record, and commit forever. No required
+`GITHUB_TOKEN` **on purpose** — the exact property the `REGEN_TOKEN` PAT
+exists to avoid (a `GITHUB_TOKEN` push triggers no workflow) is the one this
+commit needs, because a telemetry commit that re-triggered CI would gate the
+whole catalog again, capture a new record, and commit forever. No required
 check ever attaches to a main commit after the fact, so nothing is
 stranded; the loop is simply never entered.
 

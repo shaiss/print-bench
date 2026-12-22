@@ -9,11 +9,11 @@ Read [Getting started](getting-started.md) first; after that the pages stand alo
 | Page | What it covers |
 |---|---|
 | [Getting started](getting-started.md) | The toolchain, the environment contract (`OPENSCADPATH`, `OPENSCAD_BIN`, headless rendering), and your first green check run |
-| [CI and the gates](ci-and-gates.md) | What CI runs, how it decides what to run for your PR, what each gate proves, and the regen job that commits derived artifacts onto your branch |
-| [Conventions](conventions.md) | The standing rules the checks enforce — derived artifacts are CI's job, docs are drift-checked, every check proves it can fail, never trust an OpenSCAD exit code, the license boundary, and more |
+| [CI and the gates](ci-and-gates.md) | What CI runs, how it decides what to run for your PR, what each gate proves, and the regen job that fails a PR whose derived-artifact stamps are stale |
+| [Conventions](conventions.md) | The standing rules the checks enforce — derived artifacts come from the generators, docs are drift-checked, every check proves it can fail, never trust an OpenSCAD exit code, the license boundary, and more |
 | [Extending the platform](extending.md) | Recipes for each kind of change: a new script, library, tool, smart-CI gate, scheduled routine, skill, top-level directory, or site change |
 | [The autonomy loop](autonomy.md) | The agent routines that triage, ship, chunk, propose and report — and the safety architecture that keeps each one advisory, narrowly scoped, or human-gated behind a draft PR |
-| [Pull requests](pull-requests.md) | The lifecycle of a PR here: what CI does to your branch, the review personas, the decision gate, and how forks differ |
+| [Pull requests](pull-requests.md) | The lifecycle of a PR here: what CI checks on your branch, the review personas, the decision gate, and how forks differ |
 
 ## How these docs work
 
@@ -25,4 +25,4 @@ Three rules keep this guide trustworthy, and they bind you when you edit it:
 
 ## The platform in one paragraph
 
-print-bench is a co-design bench: humans bring design ideas, AI sessions model them in OpenSCAD, and a gauntlet of deterministic gates — full CGAL renders, mesh printability scoring, a real slicer pass, product-page and docs-drift checks — decides what ships. Around that core sits an automation layer that regenerates every derived artifact in CI (previews, galleries, product shots), a static product site generated from the committed tree, and a set of scheduled agent routines that triage the backlog, ship small issues, and report on the system's health — each one advisory-only, boxed in by narrow tool surfaces and deny backstops, or (for the ship routines) landing nothing a human hasn't reviewed, because their only output is a draft PR. The platform charter ([PM.md](../../PM.md)) names the non-negotiables; contributions that fight them will bounce in review.
+print-bench is a co-design bench: humans bring design ideas, AI sessions model them in OpenSCAD, and a gauntlet of deterministic gates — full CGAL renders, mesh printability scoring, a real slicer pass, product-page and docs-drift checks — decides what ships. Around that core sits an automation layer that checks committed derived artifacts (previews, galleries, product shots) for staleness in CI, a static product site generated from the committed tree, and a set of scheduled agent routines that triage the backlog, ship small issues, and report on the system's health — each one advisory-only, boxed in by narrow tool surfaces and deny backstops, or (for the ship routines) landing nothing a human hasn't reviewed, because their only output is a draft PR. The platform charter ([PM.md](../../PM.md)) names the non-negotiables; contributions that fight them will bounce in review.

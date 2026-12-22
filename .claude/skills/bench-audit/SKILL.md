@@ -51,7 +51,7 @@ Solo is fine for a quick check.
 | 2 | Governance self-checks | every perms-backstop, drift-guard, cadence-parity and `ci-ok`-guard passes; the model registry validates |
 | 3 | Backlog flow (throughput) | the loop *ships* — labeler triages, the burn opens PRs, nothing is deadlocked behind an orphan lock or a dependency chain |
 | 4 | Provider / billing | the model chains can serve; a dead *fallback* tail is human-fixable degradation, a dead *primary* is an outage |
-| 5 | Locks, main CI & commit-back | no ghost 🚢 SHIP-LOCK starving the selector; `main` CI is green; the regen/telemetry push-back to `main` is not rejected |
+| 5 | Locks, main CI & commit-back | no ghost 🚢 SHIP-LOCK starving the selector; `main` CI is green; the telemetry push to the `telemetry` data branch lands |
 | 6 | Self-reports | Reeve's and the groomer's sticky report issues exist, are recent, and read mostly clean |
 
 A dimension is **red** only when its core is broken (the loop ships nothing,
@@ -179,25 +179,30 @@ belongs in the HITL menu beside the funding question.
   clear — it only withdraws locks whose run died *without* a branch. Flag it.
 - **`main` CI**: is the latest push to `main` green (`ci.yml` success)? A red
   required check on `main` is systemic.
-- **The commit-back path (the ruleset trap).** CI's `regen` job (on the
-  default-branch push) and the telemetry-capture job both push *directly to
-  `main`* — regen commits regenerated previews, telemetry appends
-  `log.ndjson`. If a repository **ruleset** forbids direct pushes to `main`
-  ("Changes must be made through a pull request", `GH013`), both pushes are
-  rejected, which fails the required `ci-ok` on *every* regen-touching main
-  push **and** leaves `telemetry/log.ndjson` empty (blinding Reeve's four
-  gate-side detectors — the corroboration you saw in dimension 1/6). Check
-  the latest `main` push's `regen` job for a `GH013` / "push declined due to
-  repository rule violations" error. The fix is a human decision: add the
-  `REGEN_TOKEN` / `GITHUB_TOKEN` actor to the ruleset's bypass list, or
-  route the commit-back through a PR instead of a direct push.
+- **The commit-back path.** Neither `regen` nor telemetry pushes to `main`
+  any more. On a default-branch push `regen` reports any regenerated diff as
+  cross-runner noise and resets it (on a pull request it fails instead of
+  pushing), so a `GH013` / "push declined due to repository rule
+  violations" error in a `main` `regen` job is itself a regression to file.
+  Telemetry appends `log.ndjson` to the unprotected `telemetry` data branch
+  (issue #481), and a failed push there is only a `::warning::` ("could not
+  push the telemetry record to the telemetry branch"), so it never reds
+  `ci-ok` — but it leaves the live log without new records, so Reeve's
+  four gate-side detectors keep judging the last records that landed
+  (gate-failing reads "not evaluated" only while the log is empty, the
+  dimension-1 count of 0; score-regression, walltime-regression and
+  archived-creep also read "not evaluated" until enough full-catalog runs
+  have landed: one with printcheck parts for score-regression, two for the
+  other two). Check the latest `main` push's `Render designs, gate STLs,
+  test-slice` job for that warning, and that the `telemetry` branch tip is
+  recent.
 
 ## 6. Synthesize — the verdict and the menu
 
 **A. The verdict.** A per-dimension green/yellow/red table with a one-line
 reason each, then a single headline: *is the machine clean?* Lead with what
 needs action. Distinguish **machine defects** (a dead routine, a failing
-backstop, a stuck lock, a billing wall, a red-main ruleset — file these as
+backstop, a stuck lock, a billing wall, a red `main` — file these as
 follow-up issues if asked) from **HITL decisions** (taste, scope, arming,
 provider funding — these go in the menu).
 
@@ -206,7 +211,7 @@ provider funding — these go in the menu).
 break that needs a human act) into a **short, answerable menu** with
 `AskUserQuestion` — one question per coherent group, each option a concrete
 disposition picked in one click. Lead with the throughput-unblockers (an
-orphan-lock deadlock, a red-main ruleset) — those buy the most. Then cluster
+orphan-lock deadlock, a red `main`) — those buy the most. Then cluster
 the rest: provider/billing, parked design briefs, a parked feature epic, a
 parked correctness bug, growth-queue posts awaiting approval, platform
 decisions. Keep each option **decidable from its text alone** — the human

@@ -16,10 +16,15 @@ silent, which is why each has a mechanism, not a convention.
    whether they have work — they never gate themselves out with a workflow-level
    `paths:` filter. Job `name:` strings are load-bearing: branch protection
    matches on them.
-2. **A committed derived file can never be older than its source.** Anything
-   generated *from* tracked source is regenerated and committed by CI in the
-   same run that gates the source. Gates on derived files are then
-   presence-only, and still correct.
+2. **A committed derived file is re-checked once a PR reaches it with a stale
+   fingerprint.** Anything generated *from* tracked source is committed by its author
+   together with a fingerprint of its inputs. For the units a PR reaches, CI
+   re-renders the ones whose fingerprint is stale, in the same run that gates
+   the source, and fails the PR if the result differs from what is committed.
+   Gates on derived files are then presence-only. That is correct only as far
+   as the fingerprint covers the inputs, and only if the author refreshes a
+   stamp after running the generators, never instead of them. One more gap, the
+   dormant loop guard, is recorded under Regenerate-and-check below.
 3. **The "what runs" decision has one source of truth.** CI and the local
    pre-push check read the *same* classifier script over the same diff, so
    "would CI pass?" locally can't drift from CI.
@@ -41,7 +46,7 @@ flowchart TD
     gatesel --> render[render-gate: gate artifacts, test]
     gatesel --> unit[per-tool unit tests]
     gatesel --> stylegate[style-gate]
-    changes --> regen[regen: regenerate + commit derived files]
+    changes --> regen[regen: re-render + diff derived files]
     regen --> docs[design-docs: gate product pages]
     regen --> site[site-build]
     lint[lint: shell + workflow + syntax] --> ok
@@ -76,24 +81,43 @@ baseline for what most users run; a nightly build with the faster backend is
 what the gate actually renders on. Both run so a nightly-only regression is
 caught before it reaches the gate. (Domain detail: [OpenSCAD](design-workflow.md).)
 
-## Regenerate-and-commit
+## Regenerate-and-check
 
 The mechanism behind invariant 2, and the platform's most reusable idea.
-Derived artifacts (previews, galleries, generated pages) are **not** authored by
-hand. The ungated `regen` job runs the domain generators for the designs a PR
-touched and commits the result back to the PR branch.
+Derived artifacts (previews, product shots, galleries) are **not** drawn by
+hand: the author runs the domain generators and commits their output. The
+ungated `regen` job re-runs those generators for the designs a PR touched and
+fails the PR if the result differs from what is committed. It never commits or
+pushes on a pull request: secrets reach that job only on a push to the default
+branch, never next to a PR branch's own scripts (issue #869).
 
-Three parts make it safe:
+Three parts make it work:
 
 - **Input fingerprint.** `scripts/regen-stamp.sh` hashes a unit's inputs against
-  a committed stamp; an unchanged unit is skipped, and the stamp is written in
-  the same commit as the artifacts so it can't claim false freshness.
-- **Loop guard.** The commit-back re-triggers CI (see tokens below), so a
-  non-reproducible generator could push forever. The job recognises its own
-  last commit at `HEAD` and refuses a second push — bounding the cycle at two
-  runs and warning if the second pass produced different bytes.
-- **Fork fallback.** CI can't push to a fork, so there `regen` fails with the
-  exact file list to regenerate by hand instead of skipping silently.
+  a committed stamp, and a unit whose stamp still matches is skipped. The author
+  refreshes the stamp in the same commit as the artifacts it vouches for.
+  Skipping also means CI never compares a local render with its own — some
+  generators (a path tracer) are not byte-stable across machines.
+- **Fail with the file list.** A unit with a stale stamp is re-rendered and its
+  stamp rewritten. Any difference from what is committed — that stamp included
+  — fails the job with the exact files to regenerate and commit, and nothing is
+  pushed. Every PR gets this, fork or not. One leftover from the commit-back
+  era: a PR whose head commit carries the old regen subject and bot author
+  still trips the dormant loop guard, which only warns and exits 0
+  ([actions-security.md](../actions-security.md) records it).
+- **Default branch: report, don't commit.** On a push to the default branch the
+  job commits nothing (the default branch takes changes only through pull
+  requests) and reports any diff, labelling it cross-runner rendering noise. A
+  unit its PR reached arrived with a matching stamp, so it is skipped and adds
+  no diff, unless that PR tripped the dormant loop guard, which lets a stale
+  stamp through. A unit whose stamp a PR made stale without reaching it (in
+  print-bench, a styled design that does not declare the style pack the PR
+  edited) arrived unchecked. Either one is re-rendered, its diff is real
+  despite the label, and it fails the next PR that reaches the unit. A unit
+  the default-branch run skips entirely (in print-bench, an archived design,
+  whose stamp a `lib/` change makes stale without reaching it) is not
+  re-rendered at all: its stamp stays stale, unreported, until the next PR
+  that reaches it fails.
 
 ### The token rule (generic, and easy to get wrong)
 
@@ -102,12 +126,11 @@ cuts both ways, and the platform uses both directions:
 
 | Push | Token | Why |
 |---|---|---|
-| `regen` commits artifacts back to a PR | **PAT** (`REGEN_TOKEN`) | must re-trigger CI so required checks attach to the commit that ships; a `GITHUB_TOKEN` commit would move the PR head onto a commit with no checks and nothing to add them — permanently unmergeable |
-| `ci-gate approve` edits the registry | **PAT** | same: the newly-enabled gate must run |
+| `ci-gate approve` edits the registry on a PR branch | **PAT** (`REGEN_TOKEN`) | must re-trigger CI so the newly-enabled gate runs and required checks attach to the commit that ships; a `GITHUB_TOKEN` commit would move the PR head onto a commit with no checks and nothing to add them — permanently unmergeable |
 | telemetry roll-up on main | **`GITHUB_TOKEN`** (deliberately) | must *not* re-trigger, or every telemetry commit would gate the catalog, record itself, and commit forever |
 
 Checkouts run `persist-credentials: false`; the push token is handed to the one
-step that pushes, so the generators that run in between never hold it.
+step that pushes, so the repo code that runs before it never holds it.
 
 ## Smart CI: proposing gates that don't exist yet
 
@@ -201,7 +224,7 @@ never a CDN. A local reference that doesn't resolve fails the build.
 ## What to keep when templating
 
 Keep: the `changes`/`ci-classify` seam, `ci-ok` aggregation, the
-regenerate-and-commit job with its token rules and loop guard, Smart CI, the
+regenerate-and-check job with its input fingerprint, the token rules, Smart CI, the
 config-as-data/comment-command/privileged-workflow pattern, the backlog-burn
 selector and two-key arming, the decision gate, telemetry. Replace: the
 generator scripts, the gates, and the classifier's path→gate table.

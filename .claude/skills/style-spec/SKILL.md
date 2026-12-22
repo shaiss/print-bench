@@ -133,6 +133,21 @@ that is a finding, and it is worth saying out loud rather than shipping.
   that every pack is listed).
 - Commit the pack — `STYLE.md`, `style.json`, `style.scad`, `swatch.scad`,
   `previews/swatch.png` — with `Add style: <name>`.
+- Regenerate and restamp every design the pack moves. Every design with a
+  `style.conf` hashes all of `styles/` in its stamp, so a new or edited
+  pack stales them all, but CI checks only the designs that declare this
+  pack. Regenerate and restamp three sets: the designs that declare this
+  pack; every other design that includes it
+  (`grep -l 'styles/<name>/' designs/*/*.scad`, whether or not it has a
+  `style.conf`: without one its stamp does not hash `styles/`, so CI never
+  sees the change); and the derivatives of all of them, since a
+  derivative's stamp does not hash its parent
+  (`./scripts/lineage.sh descendants <design>`, one name per call). Refresh the other styled
+  designs' stamps in the same PR: a stamp refresh alone for each whose
+  stamp was fresh before your `styles/` edit (check with
+  `./scripts/regen-stamp.sh <design>` on a clean checkout of the base
+  branch, since the edit itself moves every styled stamp); otherwise run
+  that design's generators first (`/preflight` §3).
 - Run `/preflight` before pushing; it covers the style gate.
 
 ## Using a style afterwards
@@ -146,6 +161,7 @@ $fn = style_fn;
 ```
 
 If a design has a good reason to break a rule, change the rule in style.json
-and say why in STYLE.md, or don't declare the style — do not weaken a rule
+and say why in STYLE.md (a `styles/` edit, so regenerate and restamp the designs it
+moves as in §6), or don't declare the style — do not weaken a rule
 until it stops meaning anything. A style everything passes tells nobody
 anything.

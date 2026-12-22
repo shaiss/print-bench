@@ -158,19 +158,49 @@ both directions:
 
 - **Consequence of the fix ⇒ in scope, ship it.** A `lib/` geometry change
   moves every design that includes it. Find them rather than guessing — grep
-  for the `use`/`include` of the file you changed (and for a `styles/` token
-  change, every `designs/*/style.conf` naming it) — and update what those
-  designs assert in **prose**, which is the half CI cannot regenerate:
+  for the `use`/`include` of the file you changed (for a `styles/` token
+  change, `grep -l 'styles/<pack>/' designs/*/*.scad`, whether or not a
+  `style.conf` names the pack) and add each match's derivatives
+  (`./scripts/lineage.sh descendants <name>`) — and update what those
+  designs assert in **prose**, which no generator can redo for you:
   - the design's NOTES.md derivation, which is now arithmetic about a shape
     that changed
   - any number the product page quotes — a clearance, a footprint, a fit
 
-  The images are not your problem any more. CI's `regen` job re-renders the
-  frozen shots, the `animations.conf` GIFs, the `shots.conf` product shots
-  and the gallery for every design in the blast radius, and commits them to
-  the branch. Run the generators locally only to *look* at what changed
-  before you push. Cameras stay **frozen** either way: a manifest entry is
-  never reframed to make a diff look better — add a new line instead.
+  The images are yours too. CI's `regen` job never commits to a pull
+  request: it re-renders every design in the blast radius whose
+  `previews/.regen-stamp` is missing or stale (an archived one only when
+  the PR edits its own files, and not even then when the PR also changes
+  `lib/`, a generator script, `tools/photoshot/` or anything else that makes
+  CI check the whole non-archived catalog instead, so regenerate such a
+  design yourself) and fails the PR. The stamp
+  hashes all of `lib/` and the generator scripts `render.sh`, `animate.sh`,
+  `product-shot.sh`, `preview-budget.sh` and `regen-stamp.sh`, so a change
+  to any of them stales the stamp of every non-archived design that ships a
+  preview manifest, not only the ones that include the file you changed.
+  `tools/photoshot/` stales every design with a `shots.conf`,
+  `scripts/assembly.sh` every design with an `assembly.conf`, and anything
+  under `styles/` every design with a `style.conf`. CI checks only the
+  designs that declare the edited pack and their derivatives, so refresh
+  the other styled
+  designs' stamps yourself (a stamp refresh alone for each whose stamp
+  matched before your edit and that does not include the edited pack,
+  directly or through a parent). Designs that include the edited pack but
+  have no `style.conf`, and derivatives of a design you changed or of one
+  that includes the pack, can keep matching stamps (a stamp hashes no
+  parent, and `styles/` only with a `style.conf`), so CI may skip them
+  although their geometry moved. For every affected design, these included,
+  except the styled ones that need only a stamp refresh, run the
+  generators its manifests call for (`./scripts/render.sh <name> --previews`,
+  `./scripts/animate.sh <name>`, `./scripts/product-shot.sh <name>`,
+  `./scripts/assembly.sh <name>`), then `./scripts/gallery.sh`; `git add`
+  the results and any new `lib/` file (the stamp hashes tracked files
+  only, as they are on disk), refresh each stamp with
+  `./scripts/regen-stamp.sh <name> > designs/<name>/previews/.regen-stamp`,
+  `git add` the stamps too, and commit images and stamps together (see
+  `/preflight` §3). Cameras stay
+  **frozen** either way: a manifest entry is never reframed to make a diff
+  look better — add a new line instead.
 
   Stale prose still ships a repo that contradicts itself, and the product
   page is the one a stranger sees first.

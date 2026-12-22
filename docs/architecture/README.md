@@ -24,7 +24,7 @@ three interfaces, each a plain file or script contract:
 | Seam | Platform side | Domain side |
 |---|---|---|
 | **Classification** | `changes` CI job asks "what runs for this diff?" | `scripts/ci-classify.sh` maps changed paths → gate set |
-| **Regeneration** | `regen` CI job commits derived artifacts back | `render.sh`, `animate.sh`, `product-shot.sh`, `gallery.sh` produce them |
+| **Regeneration** | `regen` CI job re-renders stale derived artifacts and fails the PR on a diff (it never pushes) | `render.sh`, `animate.sh`, `product-shot.sh`, `gallery.sh` produce them; the author runs them and commits the output |
 | **Gating** | `render-gate` job runs whatever the classifier selected | `gate.sh`, `check.sh`, `readme-gate.sh`, `style-check.sh` are the gates |
 
 To retarget the template: rewrite the domain scripts behind these three seams,

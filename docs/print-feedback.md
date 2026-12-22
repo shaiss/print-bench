@@ -137,7 +137,7 @@ the logging form) set the variable.
 The PR is opened with `REGEN_TOKEN` (a fine-grained PAT) when that secret is
 set, so its CI runs; without it the Action falls back to `GITHUB_TOKEN` and
 warns that CI will not auto-trigger — the same tradeoff, and the same reason,
-as the `regen` job.
+as `lifestyle-shot.yml`'s draft PR.
 
 ## What this is *not*
 

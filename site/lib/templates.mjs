@@ -999,7 +999,7 @@ ${slides
       <div class="seams">
         <span class="seams-tag">3 seams</span>
         <div class="seam"><b>Classify</b><span>which gates run for this diff</span></div>
-        <div class="seam"><b>Regenerate</b><span>rebuild derived files, commit them back</span></div>
+        <div class="seam"><b>Regenerate</b><span>re-render stale files, fail on a diff</span></div>
         <div class="seam"><b>Gate</b><span>run whatever was selected</span></div>
       </div>
       <div class="layer layer-platform">
@@ -1007,7 +1007,7 @@ ${slides
         <h3>CI &amp; automation</h3>
         <p>Selects its own checks, keeps derived files honest, proposes new gates,
         and turns issues into draft PRs on its own. It never mentions millimetres.</p>
-        ${chips(["gate selection", "regenerate-and-commit", "smart CI", "autonomy engine", "telemetry"])}
+        ${chips(["gate selection", "regenerate-and-check", "smart CI", "autonomy engine", "telemetry"])}
       </div>
     </div>`;
 
@@ -1016,7 +1016,7 @@ ${slides
         <thead><tr><th>Seam</th><th>Platform side</th><th>Domain side</th></tr></thead>
         <tbody>
           <tr><td><b>Classification</b></td><td>a CI job asks "what runs for this diff?"</td><td>${gh("scripts/ci-classify.sh", "ci-classify.sh")} maps changed paths → gates</td></tr>
-          <tr><td><b>Regeneration</b></td><td>a job commits derived artifacts back</td><td>${gh("scripts/render.sh", "render.sh")}, ${gh("scripts/gallery.sh", "gallery.sh")} produce them</td></tr>
+          <tr><td><b>Regeneration</b></td><td>a job re-renders stale derived artifacts and fails on a diff</td><td>${gh("scripts/render.sh", "render.sh")}, ${gh("scripts/gallery.sh", "gallery.sh")} produce them</td></tr>
           <tr><td><b>Gating</b></td><td>the gate job runs the selected checks</td><td>${gh("scripts/gate.sh", "gate.sh")}, ${gh("scripts/check.sh", "check.sh")} are the gates</td></tr>
         </tbody>
       </table></div>
@@ -1066,33 +1066,42 @@ ${steps
     <p class="how-more">The domain layer in full: ${gh("docs/architecture/design-workflow.md", "docs/architecture/design-workflow.md")}.</p>`
   );
 
-  // ---- Section 3: derived files are CI's job -------------------------------
+  // ---- Section 3: derived files are stamped and checked --------------------
   const regenCards = `<div class="how-cards">
-      <article class="how-card"><h4>Input fingerprint</h4><p>A design re-renders only when its inputs actually changed; the stamp is written in the same commit as the artifacts, so it can't claim a freshness they don't have.</p></article>
-      <article class="how-card"><h4>Loop guard</h4><p>The commit-back re-triggers CI, so a non-reproducible renderer could push forever. The job recognises its own last commit and refuses a second push.</p></article>
-      <article class="how-card"><h4>Fork fallback</h4><p>CI can't push to a fork, so there it fails with the exact list of files to regenerate by hand — never a silent skip.</p></article>
+      <article class="how-card"><h4>Input fingerprint</h4><p>CI re-renders a design only when its inputs changed since its committed stamp. The author refreshes that stamp in the same commit as the artifacts it vouches for.</p></article>
+      <article class="how-card"><h4>Check, never push</h4><p>On a pull request the regen job never commits. It re-renders any design the PR reaches whose stamp is stale and fails the PR if a single byte differs from what is committed.</p></article>
+      <article class="how-card"><h4>The file list</h4><p>A failed check names the exact files to regenerate locally and commit with a refreshed stamp — on every PR, not just forks.</p></article>
     </div>`;
   const tokenTable = `<div class="prose how-table">
       <div class="table-scroll"><table>
         <thead><tr><th>Push</th><th>Token</th><th>Why</th></tr></thead>
         <tbody>
-          <tr><td>regenerated artifacts → a PR</td><td><b>PAT</b></td><td>must re-trigger CI so the required checks attach to the commit that ships</td></tr>
-          <tr><td>a newly-approved gate</td><td><b>PAT</b></td><td>same — the enabled gate has to run</td></tr>
+          <tr><td>a newly-approved gate → a PR</td><td><b>PAT</b></td><td>must re-trigger CI so the enabled gate runs and the required checks attach to the commit that ships</td></tr>
           <tr><td>the telemetry roll-up</td><td><b>default token</b></td><td>must <em>not</em> re-trigger, or it would gate, record itself, and commit forever</td></tr>
         </tbody>
       </table></div>
     </div>`;
   const s3 = section(
     "regenerate",
-    "Derived files are the pipeline's job",
-    "A committed image can never be older than its source",
+    "Derived files are stamped and checked",
+    "A stale stamp fails the PR that reaches it",
     `<p>Previews, animation GIFs, studio product shots, the gallery — anything
-    <em>derived</em> from a model — are not hand-committed. CI regenerates them in
-    the same run that gates the source and commits them back to the branch. So the
-    presence-only gates on those images stay honest: the picture beside a model
-    cannot depict geometry the model no longer has.</p>
+    <em>derived</em> from a model — come from the generators, never from hand
+    edits. The author runs them and commits the result with a fresh input stamp;
+    CI re-renders any design the PR reaches whose stamp is stale, in the same run that gates the
+    source, and fails the PR if a byte differs. It never pushes to the branch. So the
+    presence-only gates on those images stay honest for every design the PR reaches:
+    a change to the inputs its stamp hashes can't leave its pictures silently behind,
+    provided the stamp is refreshed only after the generators run. A style-pack edit
+    stales more stamps than it reaches: every design that declares a style hashes all
+    of <code>styles/</code>, but CI checks only the designs that declare the edited
+    pack and their derivatives, so another styled design's stale stamp passes that
+    pull request and fails a later one that reaches the design. An archived design
+    is checked only on a pull request that edits that design's own files, and not
+    when that pull request also changes <code>lib/</code> or a generator. One more
+    known gap, the dormant loop guard, is recorded in ${gh("docs/actions-security.md", "docs/actions-security.md")}.</p>
     ${regenCards}
-    <p>Committing back turns on a quirk worth stating plainly: a push made with
+    <p>Other jobs do push, and that turns on a quirk worth stating plainly: a push made with
     the default token triggers no workflow. The pipeline uses that fact in both
     directions.</p>
     ${tokenTable}
@@ -1202,8 +1211,8 @@ ${steps
     "Step through it",
     "Follow a change through the machine",
     `<p>The same pipeline, one step at a time — from the diff you push to the
-    single gate that lets it merge, then how the machine regenerates and runs
-    itself. Step through with the arrows or the dots.</p>
+    single gate that lets it merge, then how the machine checks its derived files
+    and runs itself. Step through with the arrows or the dots.</p>
     ${carousel(pipelineSlides())}`
   );
 
@@ -1241,13 +1250,14 @@ ${t.body}
     <p class="eyebrow">Behind the scenes</p>
     <h1>How the machine works.</h1>
     <p>Between a one-line idea and a merged, printable design sits a pipeline that
-    gates every change, regenerates its own artifacts, and runs itself. Here is
+    gates every change, checks its derived artifacts against their sources, and
+    runs itself. Here is
     what it does under the hood — and where the generic half ends and the
     3D-printing half begins.</p>
     <div class="statrow">
       <div class="stat"><span class="stat-n">${escapeHtml(String(designCount))}</span><span class="stat-l">designs, every one gated in CI</span></div>
       <div class="stat"><span class="stat-n">3</span><span class="stat-l">seams join the platform to the design layer</span></div>
-      <div class="stat"><span class="stat-n">0</span><span class="stat-l">derived files committed by hand</span></div>
+      <div class="stat"><span class="stat-n">0</span><span class="stat-l">derived files made by hand</span></div>
     </div>
   </section>
 ${tabBar}
