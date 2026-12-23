@@ -9,7 +9,7 @@ intact from upstream) and is here as *mere aggregation*, the same treatment
   has a bug, fix it upstream and re-vendor; do not patch in place.
 - **Keep the boundary mechanical:** first-party code under `lib/*.scad` must
   not `use`/`include` this tree. A design may (issue #155, design-layer GPL
-  disclosure); shared core tooling may not (see `NOTICE` and `CLAUDE.md`).
+  disclosure); shared core tooling may not (see `LICENSE` and `CLAUDE.md`).
 
 ## What is here and what is not
 
@@ -47,7 +47,7 @@ are dropped, the includable library and its license are kept verbatim.
 ## License boundary (GPL-3.0)
 
 NopSCADlib is **GPL-3.0**, which is materially different from this repo's
-CC-BY-SA-4.0 and from BOSL2's BSD-2-Clause — see `NOTICE` (the vendored-code
+CC-BY-SA-4.0 and from BOSL2's BSD-2-Clause — see `LICENSE` (the vendored-code
 paragraph) and `CLAUDE.md` (the library list) for the full boundary. The short
 form: vendoring as mere aggregation is fine; **a design that `include`s
 NopSCADlib and exports geometry is a GPL-3.0 combined work**, and must disclose
