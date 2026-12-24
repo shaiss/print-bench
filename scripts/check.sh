@@ -461,8 +461,9 @@ fi
 # just against the vendor's prose. Its --selftest pins the security-critical URL
 # parser — only https://github.com/<owner>/<repo> is ever a clone target — with
 # negative controls (ssh, non-github host, userinfo spoof, look-alike host,
-# reserved owner, bare owner, file://). The clone itself needs network + gh, so
-# the selftest exercises the pure parser only; that parser is the guard.
+# reserved owner, bare owner, file://, the running repo, and a URL that appears
+# only inside a Features worth lifting section). The clone itself needs network
+# + gh, so the selftest exercises the pure parser only; that parser is the guard.
 echo "-- assessor-context selftest: scripts/assessor-context.sh --selftest"
 if ! ./scripts/assessor-context.sh --selftest; then
   fail=1

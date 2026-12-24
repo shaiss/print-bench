@@ -5,11 +5,12 @@ WHY THIS EXISTS (the comment-body command-line dead end)
 -------------------------------------------------------
 The assessor's only write is "post ONE advisory split-verdict COMMENT on a filed
 `adoption-study` issue", and that verdict is a full multi-line markdown body
-(headings, a redundant / additive / where-integration structure, tables with `|`
-pipes, blank lines). A Bash `gh issue comment --body '...'` with table pipes and
-newlines is DENIED on a command line under `--permission-mode dontAsk` no matter
-how it is quoted — the same Actions permission-matcher bug scout_mcp.py documents
-(a rich multi-line argument reads as shell structure the matcher cannot verify).
+(headings, a redundant / additive / where-integration / features-worth-lifting
+structure, tables with `|` pipes, blank lines). A Bash `gh issue comment
+--body '...'` with table pipes and newlines is DENIED on a command line
+under `--permission-mode dontAsk` no matter how it is quoted — the same
+Actions permission-matcher bug scout_mcp.py documents (a rich multi-line
+argument reads as shell structure the matcher cannot verify).
 An MCP tool takes its arguments as JSON over a stdio pipe — never on a shell
 command line — so the body can be arbitrary markdown. The assessor's READ verbs
 stay on assessor-helper.sh (their args are trivial and pass fine).
@@ -411,9 +412,11 @@ TOOLS = [
                     "type": "string",
                     "description": (
                         "The split-verdict markdown: Redundant / Additive / Where "
-                        "integration makes sense, plus qualifying questions, in the "
-                        "shape of issue #332. Any markdown is fine — tables, pipes, "
-                        "backticks, newlines."
+                        "integration makes sense / Features worth lifting (ideas "
+                        "only), plus qualifying questions, in the shape of issue "
+                        "#332. The features-worth-lifting section is always present "
+                        "and is \"none\" when empty. Any markdown is fine — tables, "
+                        "pipes, backticks, newlines."
                     ),
                 },
             },

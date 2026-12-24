@@ -91,6 +91,11 @@ body:
       label: Integration surface
       description: How it would slot into print-bench — a lib/ module, a scripts/ tool, a styles/ pack, a single design, or the autonomy loop. Where it plugs in, and what it would touch.
   - type: textarea
+    id: features-worth-lifting
+    attributes:
+      label: Features worth lifting (ideas only)
+      description: "Optional. Capabilities we could reimplement ourselves, clean-room (no code copied or vendored), even if the product itself is not adopted. One per line: the feature, the print-bench gap it would fill (a file path or #issue number, not a GitHub URL), rough size. Each candidate must trace to a real design-session need (N6). Leave blank if none."
+  - type: textarea
     id: links-docs
     attributes:
       label: Links & docs

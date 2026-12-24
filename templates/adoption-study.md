@@ -60,6 +60,14 @@ How it would slot into print-bench: a `lib/` module, a `scripts/` tool, a
 `styles/` pack, a single design, or the autonomy loop. Say where it plugs in
 and what it would touch — this frames the evaluation, it does not commit to it.
 
+## Features worth lifting (ideas only)
+
+Optional, and clean-room: capabilities the bench could reimplement itself —
+no code copied or vendored — even if the product itself is not adopted. One
+item per line: the feature, the print-bench gap it would fill (a file path or
+a #issue number, not a GitHub URL), and a rough size. A candidate must trace
+to a real design-session need (N6). Leave the section blank if none.
+
 ## Links & docs
 
 Repository, API reference, examples, and anything else an evaluator needs to
