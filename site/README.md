@@ -118,11 +118,13 @@ makes the site look more locked-down than it is. Kept apart:
   events, attributed to a member via their committed `github:` login.
   `lib/decisions.mjs` is the third (`SITE_FETCH_DECISIONS=1`): the open
   `needs-decision` queue over the GitHub search API, every page of it, mapped by
-  `notifications.mjs` into the header notification bell — off locally, so the
-  bell shows its "all caught up" state; a deploy that could not read the queue
-  shows "Couldn't load the decision queue for this deploy" instead. Any further
-  deploy-time source — PR / review history — follows the same shape and reports
-  through the same status.
+  `notifications.mjs` into the notification bundle — off locally, so an
+  internal bell would show its "all caught up" state; a deploy that could not
+  read the queue stores "Couldn't load the decision queue for this deploy"
+  instead. The public page shell does not render that tray (launch visitors
+  are not the decision queue). An internal/agent caller still opts it in with
+  `layout({ notifications: true })`. Any further deploy-time source — PR /
+  review history — follows the same shape and reports through the same status.
 - **The served output references nothing external.** Every asset the *browser*
   loads is vendored (three.js, the OpenSCAD-WASM runtime, the `text()` font),
   resolved by an inline import map, never a CDN. "No external references" is a
@@ -328,14 +330,14 @@ each refused.
 - `lib/model.mjs` — the per-design model bundle (entry, source, files, sections, asserts) the configurator and viewer share
 - `lib/releases.mjs` — release download links (issue #139): the pure manifest → per-part download-link mapping, and the best-effort, Vercel-scoped fetch of the latest release's manifests (injectable `fetch`; no manifests on failure, with a seam status that `designReleaseStatus` narrows to each design's page)
 - `lib/decisions.mjs` — the deploy-time source for the parked-decision queue (issue #181): the open `needs-decision` issues/PRs over the GitHub search API, paginated (100 per page until a short page or `total_count`, capped at the API's 1000-result ceiling) — best-effort and Vercel-scoped, like `releases.mjs`, with a seam status. The pure search-item → row transform is unit-tested; the fetch boundary is stubbed, never the network
-- `lib/notifications.mjs` — the generic notification model the header bell renders from: a data source (today `decisions.mjs`) → a `{items, actions, unavailable}` bundle, via `setNotifications` in `templates.mjs`; a source whose fetch was `unavailable` contributes a couldn't-load line the bell shows in place of "all caught up". Pure and total on junk; the base every future notification source funnels through (`mergeBundles`) instead of growing another page panel
+- `lib/notifications.mjs` — the generic notification model: a data source (today `decisions.mjs`) → a `{items, actions, unavailable}` bundle, via `setNotifications` in `templates.mjs`; a source whose fetch was `unavailable` contributes a couldn't-load line the internal bell shows in place of "all caught up". Pure and total on junk; the base every future notification source funnels through (`mergeBundles`) instead of growing another page panel. Public pages omit the tray; `layout({ notifications: true })` is the internal opt-in
 - `lib/templates.mjs` — the page shells
 - `test/` — `npm --prefix site test`; run by `./scripts/site.sh` and CI
 - `assets/` — `site.css` (the Modernist design system from the site-wireframes
   design export: Archivo, ink on a light ground, one red accent, zero radius,
   2px rules; dark is a derived variant so the toggle survives), `site.js`
-  (theme toggle, the header notification bell's outside-click/Escape close, and
-  the product page's tabs, which fall back to a stacked document without
+  (theme toggle, the notification bell's outside-click/Escape close when a page
+  opts the tray in, and the product page's tabs, which fall back to a stacked document without
   JavaScript), `configurator.js` (the panel), `viewer.js`
   (the 3D viewer) and `openscad-worker.js` (the renderer), plus two vendored
   asset dirs — `fonts/` (Archivo variable woff2, OFL 1.1) and `avatars/`
