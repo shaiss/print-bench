@@ -34,7 +34,7 @@ gates](docs/contributing/ci-and-gates.md) has the commands).
 
 Contributions are accepted under the repository's existing terms
 (inbound = outbound): the first-party tree is CC-BY-SA-4.0 — see
-[LICENSE](LICENSE), including the vendored-code boundary.
+[LICENSE](LICENSE) and [NOTICE](NOTICE) for the vendored-code boundary.
 
 ## These docs are AI-native
 
