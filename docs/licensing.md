@@ -9,10 +9,12 @@ into a rule for GPL/copyleft libraries generally, not just NopSCADlib.
 It is written so a contributor **and** an agent can apply it without re-arguing
 the licensing question case-by-case. Where it needs teeth it has a check
 (`scripts/license-boundary-check.sh`); where the obligation is legal it is
-stated in [`LICENSE`](../LICENSE).
+stated in [`LICENSE`](../LICENSE), with repository-specific context in
+[`NOTICE`](../NOTICE).
 
 > This is repository policy, not legal advice. The `LICENSE` file governs; this
-> doc explains how we apply it.
+> doc explains how we apply it. `NOTICE` carries the vendored-code boundary and
+> the recorded CC-BY-SA-4.0 caveat.
 
 ## The one rule
 
@@ -26,7 +28,7 @@ below is what it means in each corner of the tree.
 
 | What | License | Reach |
 |---|---|---|
-| The first-party tree (`designs/`, `lib/*.scad`, `styles/`, `scripts/`, `tools/`, `site/`, docs) | **CC-BY-SA-4.0** | copyleft, but for creative works — see the `LICENSE` caveat |
+| The first-party tree (`designs/`, `lib/*.scad`, `styles/`, `scripts/`, `tools/`, `site/`, docs) | **CC-BY-SA-4.0** | copyleft, but for creative works — see the `NOTICE` caveat |
 | `lib/BOSL2/` (vendored) | **BSD-2-Clause** | permissive — no copyleft reach |
 | `lib/NopSCADlib/` (vendored) | **GPL-3.0** | copyleft — reaches **combined works** |
 | `lib/print3d-fonts/` (vendored) | **SIL OFL 1.1** | copyleft for the **font software only** — never reaches documents made with it |
@@ -148,8 +150,9 @@ The split is enforced by construction, not memory:
   Its `--selftest` proves both rules still fire on a planted violation.
 - **`scripts/readme-gate.sh`** — presence-only check that a design using a
   GPL part discloses it on its product page (the design-layer obligation).
-- **`LICENSE`** — the legal statement of the boundary and the design-layer
-  disclosure rule.
+- **`LICENSE`** — the verbatim CC-BY-SA-4.0 legal text.
+- **`NOTICE`** — the repository-specific statement of the boundary and the
+  design-layer disclosure rule.
 - **`lib/NopSCADlib/VENDORED.md`** — the per-library provenance and the same
   boundary in short form.
 
@@ -162,13 +165,13 @@ In one PR:
    `VENDORED.md` like `lib/NopSCADlib/`'s.
 2. Add its include-root to `COPYLEFT_ROOTS` in
    `scripts/license-boundary-check.sh` (this is what makes the gate cover it).
-3. Name it and its license in `LICENSE` (the vendored-code notice) and in this
+3. Name it and its license in `NOTICE` (the vendored-code notice) and in this
    doc's layer table.
 4. Add it to the `CLAUDE.md` library list with the boundary note, the way
    NopSCADlib is listed.
 
 A **permissive** library (BSD/MIT/Apache/…, like BOSL2) skips step 2 — core may
-combine with it — but still gets vendored cleanly and named in `LICENSE`.
+combine with it — but still gets vendored cleanly and named in `NOTICE`.
 
 ## Scope notes
 
@@ -189,7 +192,7 @@ combine with it — but still gets vendored cleanly and named in `LICENSE`.
 - **CC-BY-SA-4.0 vs. software.** The first-party tree's own copyleft is a
   creative-works license, chosen deliberately to keep one license over a tree
   whose code and designs are inseparable in the artifact they produce; the
-  trade-off is recorded in `LICENSE`. It is unrelated to the GPL boundary this
+  trade-off is recorded in `NOTICE`. It is unrelated to the GPL boundary this
   doc governs.
 
 ## Can I…? (quick reference)
@@ -209,7 +212,8 @@ combine with it — but still gets vendored cleanly and named in `LICENSE`.
 
 ## References
 
-- `LICENSE` — the legal boundary and the CC-BY-SA-4.0 caveat.
+- `LICENSE` — the verbatim CC-BY-SA-4.0 legal text.
+- `NOTICE` — the repository boundary notice and the CC-BY-SA-4.0 caveat.
 - `lib/NopSCADlib/VENDORED.md` — provenance and the short-form boundary.
 - `lib/print3d-fonts/VENDORED.md` — the fonts' provenance and the OFL boundary.
 - `docs/derivative-designs.md` — how the lineage system keeps a design isolated.

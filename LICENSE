@@ -1,93 +1,4 @@
-======================= REPOSITORY LICENSE NOTICE ======================
-
-This notice is repository-specific context. It is NOT part of the license
-and grants nothing on its own: the license is the verbatim, unmodified
-Creative Commons text beginning below the second separator, and where the
-two disagree, that text governs.
-
-Copyright the contributors to this repository.
-
-Everything here is licensed under the Creative Commons Attribution-ShareAlike
-4.0 International License (SPDX identifier: CC-BY-SA-4.0) -- the designs under
-designs/, the shared modules under lib/, the style packs under styles/,
-the docs, and the tooling under scripts/ and tools/. Covering the whole
-tree with one license is the point rather than an oversight: an STL from
-this repository is rendered from a design plus lib/ plus, often, a style
-pack, so a per-directory patchwork would leave every exported mesh with a
-license question to answer before anyone could print or share it.
-
-Vendored third-party code keeps its own terms and is not covered by the
-above. lib/BOSL2/ is BSD-2-Clause; see lib/BOSL2/LICENSE. lib/NopSCADlib/ is
-GPL-3.0; see lib/NopSCADlib/COPYING. lib/print3d-fonts/ (the Print3D font
-families) is SIL Open Font License 1.1; see lib/print3d-fonts/LICENSE,
-lib/print3d-fonts/CREDITS.md and each family's OFL.txt. The vendored libraries
-are kept as mere aggregation (upstream terms intact, never edited) so none of
-their licenses reaches the CC-BY-SA-4.0 first-party tree by being vendored.
-The OFL's copyleft covers the font software only and expressly not documents
-made with the fonts, so a design that renders text in a Print3D font, and the
-STL it exports, carries no OFL obligation.
-
-The GPL-3.0 boundary is the one that needs a line beyond mere aggregation: a
-design that includes NopSCADlib and exports geometry (an STL, an assembly) is a
-GPL-3.0 combined work, not aggregated code. That is acceptable AT THE DESIGN
-LAYER and nothing else -- such a design discloses on its product page that it
-incorporates a GPL-3.0-licensed part, and the repo's derivative/lineage system
-(derives.conf, docs/derivative-designs.md) keeps it an isolated, attributed
-unit so the obligation does not silently spread to designs that do not use
-NopSCADlib. The design-layer GPL path is opt-in per design: a design that does
-not include NopSCADlib is unaffected by it. When this repository DISTRIBUTES
-such a design's artifacts (a release bundle, a download on the site), that one
-design's distribution carries the GPL notice and a link to its corresponding
-source (the design plus the vendored library); core and every other design are
-untouched.
-
-GPL/copyleft must NOT reach the first-party CORE -- the shared lib/*.scad
-modules, scripts/, and the site. This is a STANDING DECISION, not a deferral
-(issue #160): the core stays permissive-compatible -- CC-BY-SA-4.0 plus
-BSD-2-Clause-style dependencies such as lib/BOSL2/ -- and copyleft is confined
-to the opt-in design layer above. Core tooling MAY vendor NopSCADlib as mere
-aggregation, and MAY invoke GPL tools it does not ship (OpenSCAD, PrusaSlicer,
-Blender); it MUST NOT make a shared first-party module combine with a copyleft
-library, nor bundle vendored copyleft source into distributed first-party code.
-scripts/license-boundary-check.sh enforces this boundary; docs/licensing.md
-states the policy in full; lib/NopSCADlib/VENDORED.md carries the per-design
-disclosure rule. The policy is general -- it governs GPL/copyleft libraries as a
-class, with NopSCADlib as today's only case.
-
-YOU MUST ATTRIBUTE.
-    Print the designs, sell the prints, remix the .scad, publish a
-    derivative design of your own -- all permitted, provided you credit
-    the source, link to the license, and state whether you changed
-    anything (CC BY-SA 4.0, Section 3(a)). A worked example:
-
-        "<your part>", based on <design> from the Openscad designs
-        repository, licensed CC BY-SA 4.0. Changes: <what you changed>.
-
-    Derivatives that live inside this repository owe the same credit and
-    record it in machine-readable form, in designs/<name>/derives.conf.
-
-YOU MUST SHARE ALIKE.
-    CC BY-SA 4.0 is copyleft. If you Share adapted material -- a remix of
-    the .scad, a derivative design, anything built on what is here -- you
-    must license your adaptation under CC BY-SA 4.0 (this version or later)
-    or a BY-SA-Compatible license, and you may not add terms that restrict
-    what this license permits (CC BY-SA 4.0, Section 3(b)). Commercial use
-    stays permitted; handing the work downstream under more restrictive
-    terms does not.
-
-RECORDED CAVEAT, DECIDED AND CLOSED.
-    Creative Commons themselves recommend against CC licenses for
-    software, which speaks to neither source availability nor patent
-    grants -- and ShareAlike sharpens that for scripts/ and tools/, since
-    it imposes copyleft without ever defining source code. It was chosen
-    anyway, to keep a single license over a tree whose code and designs
-    are inseparable in the artifact they produce. Written down here so the
-    trade-off stays visible instead of being rediscovered and re-argued.
-
-================= END OF NOTICE -- THE LICENSE FOLLOWS =================
-
-
-Creative Commons Attribution-ShareAlike 4.0 International
+Attribution-ShareAlike 4.0 International
 
 =======================================================================
 
@@ -499,7 +410,7 @@ Section 8 -- Interpretation.
 Creative Commons is not a party to its public licenses.
 Notwithstanding, Creative Commons may elect to apply one of its public
 licenses to material it publishes and in those instances will be
-considered the "Licensor." The text of the Creative Commons public
+considered the “Licensor.” The text of the Creative Commons public
 licenses is dedicated to the public domain under the CC0 Public Domain
 Dedication. Except for the limited purpose of indicating that material
 is shared under a Creative Commons public license or as otherwise
