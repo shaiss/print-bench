@@ -17,7 +17,7 @@ co-designer, and gated by automated printability checks before they ship.
   <a href="https://creativecommons.org/licenses/by-sa/4.0/"><img src="https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg" alt="CC BY-SA 4.0"></a>
 </p>
 
-**[Star](https://github.com/shaiss/print-bench) the repo** · **[Contribute](CONTRIBUTING.md)** · **[Live catalog](https://printbench.xyz)**
+**[Star](https://github.com/shaiss/print-bench) the repo** · **[Contribute](CONTRIBUTING.md)** · **[Live catalog](https://printbench.xyz)** · **[License](LICENSE)** · **[NOTICE](NOTICE)**
 
 ## How this repo is built
 
@@ -775,3 +775,11 @@ surfaces studies awaiting a read live in
   [README](tools/brief-sources/README.md)
 - `audits/` — preserved before/after render comparisons from design
   reviews (review history — don't delete)
+
+## License
+
+First-party content is [CC BY-SA 4.0](LICENSE) (SPDX: `CC-BY-SA-4.0`).
+Repository-specific context — first-party scope, the BOSL2 / NopSCADlib
+vendored-code boundary, attribution, ShareAlike, and the recorded caveat —
+lives in [NOTICE](NOTICE). Policy detail:
+[docs/licensing.md](docs/licensing.md).
