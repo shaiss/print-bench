@@ -1,0 +1,89 @@
+# Boolean fit checks: rendered by gate.sh, never printed or sliced.
+# Each `empty` proof is real clearance, not a surface kiss, and every proof
+# has a control that must interfere, or the proof proves nothing. Each pair
+# is intersected on its own, so a seam between two other parts can never
+# count.
+#
+# fit-sleeves: grip, clamp and shroud on the tube as assembled (the shroud
+#   0.05 mm off the shoulder it seats on). Zero facets = sleeve_clear of air
+#   round the tube and the fin rails clear of the neck's comb.
+# fit-sleeves-ctrl: the tube grown by sleeve_clear + 0.1 mm at its spigot,
+#   the smallest radius a sleeve rides on, so it stands 0.1 mm into every
+#   sleeve's bore at any sleeve_clear the coupon tunes.
+fit-sleeves        empty
+fit-sleeves-ctrl   interferes
+# fit-liner: the liner in the well against the tube, the clamp and the
+#   shroud. Zero facets = it clears the slot, the clamp's notch, the shroud
+#   collar it tucks under, and the slot's rear end.
+# fit-liner-ctrl: the liner pushed 0.8 mm aft, into the slot's end.
+# fit-liner-fwd-ctrl: pushed 0.8 mm (plus any liner_clear over 0.15) forward,
+#   into the shroud's collar: the aft control never reaches the shroud, so
+#   this one keeps that term honest.
+fit-liner          empty
+fit-liner-ctrl     interferes
+fit-liner-fwd-ctrl interferes
+# fit-roll: the largest roll (roll_od_max) seated and at its drop-in
+#   position, against the tube, clamp, shroud and liner.
+# fit-roll-ctrl: a roll 6 mm larger, which must hit the bore.
+fit-roll           empty
+fit-roll-ctrl      interferes
+# fit-spool: the spool's stubs in the liner's hooked seats.
+# fit-spool-ctrl: the spool lifted 0.6 mm (more as stub_clear grows), into
+#   the seat's roof.
+# fit-spool-drop: the way in: each stub swept down its channel from above
+#   the rim, then forward along the floor onto the seat. Zero facets = the
+#   channel is open a full stub wide at the rim (the roof leans back over
+#   it, further the lower the axle sits) and the stub rolls under the roof.
+# fit-spool-drop-ctrl: the stubs dropped straight onto the seat, into the
+#   roof that holds them there.
+fit-spool          empty
+fit-spool-ctrl     interferes
+fit-spool-drop     empty
+fit-spool-drop-ctrl interferes
+# fit-blade: the blade in its channel in the cutter tower, its two catches
+#   clear in their notches, both where it is drawn and slid forward to
+#   0.01 mm short of its front stop (blade_play, 0.46 mm).
+# fit-blade-ctrl: the blade lifted 0.5 mm (more as blade_clear grows), into
+#   the rear bar and grooves.
+# fit-blade-back-ctrl: the blade slid back along its channel by
+#   2 * blade_clear + 0.3 mm, so each catch stands in its notch's holding
+#   face. Zero facets here would mean nothing stops the blade sliding back
+#   out, which is how it was before the catches.
+# fit-blade-fwd-ctrl: the blade slid forward 0.05 mm past blade_play, its
+#   ears into the grooves' sloped ends. With fit-blade, this pins
+#   blade_play to the real front stop, which the notches are swept to.
+fit-blade          empty
+fit-blade-ctrl     interferes
+fit-blade-back-ctrl interferes
+fit-blade-fwd-ctrl interferes
+# fit-blade-in: the blade going in from behind, at 12 points 0.5 to 6 mm
+#   behind where it is drawn (about 1 to 6.5 mm short of its front stop),
+#   its arms sprung so each catch stands 0.05 mm inside its groove's wall:
+#   nothing but the catches stands in its way.
+# fit-blade-in-ctrl: the same, the arms not sprung: the catches ride the
+#   groove walls.
+fit-blade-in       empty
+fit-blade-in-ctrl  interferes
+# fit-base: the feet's tenons in the base sockets and clear of the cover,
+#   the base pins through the tenons (hilt 0.05 mm above the shoulders it
+#   rests on), and the pins' heads under the base's top skin (each 0.05 mm
+#   off its socket box).
+# fit-base-ctrl: the hilt slid 1.2 mm along its axis, into the socket walls,
+#   and the pins lifted 0.5 mm, into the skin.
+# fit-base-cover-ctrl: the cover lifted until it stands 0.5 mm into the
+#   tenons' ends (3.55 mm at the defaults): the other control never
+#   reaches the cover term.
+fit-base           empty
+fit-base-ctrl      interferes
+fit-base-cover-ctrl interferes
+# fit-trims: every trim against what it sits on or passes through: the
+#   lever on the tube and the shroud; the stud, both rivets and the button
+#   against the lever, tube and shroud; the bolt and dowel on the clamp and
+#   each other; the bubbles strip in its groove; the emitter disc in the cup.
+#   Each is 0.05 mm off the face it seats on (the dowel 0.1 off the bolt).
+# fit-trims-ctrl: every trim pushed 0.5 mm in, onto its seat (the dowel
+#   1 mm into the bolt, past its 0.3 of end play). Needs trim_fit and
+#   side_fit > 0: at 0 the pins are line-on-line in their holes, a press
+#   fit, and the proof itself fails.
+fit-trims          empty
+fit-trims-ctrl     interferes

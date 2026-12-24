@@ -16,7 +16,9 @@
 #   5. show at least one committed preview image — a local reference that
 #      resolves relative to the design directory (remote http(s) images
 #      are allowed but don't satisfy this); every local reference must
-#      exist
+#      exist. Wherever a requirement below says "embed", it means an image
+#      embed, `![alt](path)` (a title is allowed): a plain link
+#      `[text](path)` shows nothing on the page and does not count
 #   6. if the design ships an animations.conf (GIF previews, rendered by
 #      scripts/animate.sh): every manifest entry must have its committed
 #      previews/<name>.gif, the README must embed it, and each GIF must
@@ -56,10 +58,14 @@
 #  10. if the design ships an assembly.conf (assembly instructions, rendered by
 #      scripts/assembly.sh, issue #157): the committed previews/exploded.png
 #      must exist, be embedded in the README, and stay within the product-shot
-#      budget. Presence-only, like shots.conf — CI regenerates the artifact,
-#      the gate only checks it is there and visible. No assembly.conf exists
-#      in designs/ yet (stage 4 of #98), so this gate is dormant until one
-#      ships, and the selftest is the only thing that proves it fires.
+#      budget. A manifest with guide-* lines (the LEGO-style assembly guide)
+#      swaps that one PNG for two artifacts: the animated
+#      previews/assembly-guide.gif (within the GIF budget) and the step sheet
+#      previews/assembly-steps.png (within the product-shot budget), both
+#      embedded, and the page may no longer show or link exploded.png, which
+#      guide mode does not draw, whether inline, reference-style or in HTML.
+#      Presence-only, like shots.conf — CI regenerates the artifacts, the
+#      gate only checks they are there and visible.
 #  11. GPL/copyleft disclosure (issue #184). A design that opts into a
 #      GPL/copyleft library — today NopSCADlib (GPL-3.0), the one vendored
 #      copyleft tree — is a GPL-3.0 combined work when it exports geometry
@@ -368,7 +374,9 @@ check_one() {
         err "$name" "${gif} is $(( (bytes + 1023) / 1024 )) KiB, over the $((MAX_GIF_BYTES / 1024 / 1024)) MiB budget — fewer frames or a smaller size"
         ok=0
       fi
-      if ! grep -qF "](${gif})" <<<"$cleaned"; then
+      # Embedded means an image (`![..](..)`, the targets requirement 5
+      # parsed into $images), not any link: `[text](path)` shows nothing.
+      if ! grep -qxF "$gif" <<<"$images"; then
         err "$name" "README.md doesn't embed ${gif} — an animation nobody sees isn't a product-page feature"
         ok=0
       fi
@@ -398,7 +406,7 @@ check_one() {
         err "$name" "${png} is $(( (sbytes + 1023) / 1024 )) KiB, over the $((MAX_SHOT_BYTES / 1024 / 1024)) MiB budget — use a smaller size"
         ok=0
       fi
-      if ! grep -qF "](${png})" <<<"$cleaned"; then
+      if ! grep -qxF "$png" <<<"$images"; then
         err "$name" "README.md doesn't embed ${png} — a product shot nobody sees isn't a product page"
         ok=0
       fi
@@ -406,30 +414,69 @@ check_one() {
   fi
 
   # 10. Assembly instructions: if the design ships an assembly.conf
-  #     (exploded view + BOM, rendered by scripts/assembly.sh), the committed
-  #     previews/exploded.png must exist, be embedded in the README, and stay
-  #     within the product-shot budget. assembly.conf produces exactly one PNG,
-  #     so there is no per-entry loop like animations.conf/shots.conf.
+  #     (rendered by scripts/assembly.sh), its committed artifacts must exist,
+  #     be embedded in the README, and stay within budget. A plain manifest
+  #     produces one PNG, previews/exploded.png. A manifest with guide-* lines
+  #     (the LEGO-style assembly guide) produces the animated
+  #     previews/assembly-guide.gif (GIF budget) and the step sheet
+  #     previews/assembly-steps.png (product-shot budget) instead.
   #     Presence-only — CI regenerates the artifact, the gate checks it is
   #     committed and visible (#69 lesson: a gate that judges content is
   #     fragile; one that checks presence is safe because CI owns the artifact).
+  #     Guide mode is detected exactly as assembly.sh detects it: a
+  #     comment-stripped line whose key starts with guide-.
   local asmconf="${dir}/assembly.conf"
   if [[ -f "$asmconf" ]]; then
-    local apng="previews/exploded.png" abytes
-    if [[ ! -f "${dir}/${apng}" ]]; then
-      err "$name" "assembly.conf is present but ${apng} is missing — run ./scripts/assembly.sh ${name}"
-      ok=0
+    local aentries=() aentry apath acap abytes awhat
+    if awk '
+      { sub(/#.*/, "") }
+      /^[[:space:]]*guide-[A-Za-z0-9-]*[[:space:]]*:/ { found = 1 }
+      END { exit !found }
+    ' "$asmconf"; then
+      aentries=("previews/assembly-guide.gif|${MAX_GIF_BYTES}|an assembly guide nobody sees doesn't help anyone build it"
+                "previews/assembly-steps.png|${MAX_SHOT_BYTES}|a step sheet nobody sees doesn't help anyone build it")
+      # Guide mode never draws exploded.png, so nothing would ever refresh
+      # one the page still shows: a manifest converted to a guide must drop
+      # the old embed (and the file), or the page shows a stale picture.
+      # A reference counts here in each of these spellings: an image or a
+      # link, inline (titled, <angle-bracketed> or ./-prefixed), a reference
+      # definition (also inside a quote or a list item), or an HTML src, href
+      # or srcset candidate, the attribute name in any case. Code spans are
+      # dropped first, so prose that names the path in backticks is no
+      # reference. That strip pairs backticks within a line, not as CommonMark
+      # does, so a code span wrapped across lines can swallow what sits
+      # between its halves. Inline images are also read from requirement 5's
+      # list, taken before the strip, so one of those is still caught (even
+      # inside a code span); a link or HTML tag swallowed that way is missed.
+      # Each match is within one line, and it fails closed: code the gate
+      # cannot tell from prose (an indented block, a fence in a list) counts.
+      local nocode
+      nocode="$(sed "s/\`[^\`]*\`//g" <<<"$cleaned")"
+      if grep -qxE '<?(\./)?previews/exploded\.png>?' <<<"$images" \
+         || grep -qE "(\]\([[:space:]]*<?|^[[:space:]]*(>[[:space:]]*)*(([-*+]|[0-9]+[.)])[[:space:]]+)?\[[^]]+\]:[[:space:]]*<?|(^|[[:space:]\"'])([Ss][Rr][Cc]|[Hh][Rr][Ee][Ff])[[:space:]]*=[[:space:]]*[\"']?|(^|[[:space:]\"'])[Ss][Rr][Cc][Ss][Ee][Tt][[:space:]]*=[[:space:]]*[\"']?([^\"'>]*[,[:space:]])?)(\./)?previews/exploded\.png([[:space:]\"')>#?,]|\$)" <<<"$nocode"; then
+        err "$name" "README.md still embeds previews/exploded.png, which a guide-mode assembly.conf no longer draws — drop the embed and delete the file"
+        ok=0
+      fi
     else
-      abytes="$(stat -c %s "${dir}/${apng}")"
-      if (( abytes > MAX_SHOT_BYTES )); then
-        err "$name" "${apng} is $(( (abytes + 1023) / 1024 )) KiB, over the $((MAX_SHOT_BYTES / 1024 / 1024)) MiB budget — use a smaller render"
-        ok=0
-      fi
-      if ! grep -qF "](${apng})" <<<"$cleaned"; then
-        err "$name" "README.md doesn't embed ${apng} — an exploded view nobody sees isn't a product page"
-        ok=0
-      fi
+      aentries=("previews/exploded.png|${MAX_SHOT_BYTES}|an exploded view nobody sees isn't a product page")
     fi
+    for aentry in "${aentries[@]}"; do
+      IFS='|' read -r apath acap awhat <<<"$aentry"
+      if [[ ! -f "${dir}/${apath}" ]]; then
+        err "$name" "assembly.conf is present but ${apath} is missing — run ./scripts/assembly.sh ${name}"
+        ok=0
+        continue
+      fi
+      abytes="$(stat -c %s "${dir}/${apath}")"
+      if (( abytes > acap )); then
+        err "$name" "${apath} is $(( (abytes + 1023) / 1024 )) KiB, over the $((acap / 1024 / 1024)) MiB budget — use a smaller render"
+        ok=0
+      fi
+      if ! grep -qxF "$apath" <<<"$images"; then
+        err "$name" "README.md doesn't embed ${apath} — ${awhat}"
+        ok=0
+      fi
+    done
   fi
 
   # 11. GPL/copyleft disclosure (issue #184) — see the header comment for the
@@ -482,7 +529,7 @@ check_one() {
     if [[ ! -f "${dir}/${cspng}" ]]; then
       err "$name" "is a mechanism design (ships ci.fitchecks/ci.fusecheck or includes print-in-place.scad) but ${cspng} is missing — render the as-printed 4-view with ./scripts/render.sh ${name} --previews (add a bare 'contact-sheet' line to previews/cameras.conf)"
       ok=0
-    elif ! grep -qF "](${cspng})" <<<"$cleaned"; then
+    elif ! grep -qxF "$cspng" <<<"$images"; then
       err "$name" "README.md doesn't embed ${cspng} — a mechanism's product page must show the as-printed pose (the sliced 4-view), not only a posed hero that can hide a print-pose defect (the sweetheart-hamster fused hinge slipped behind a fold=90 render that could never expose the weld)"
       ok=0
     fi
@@ -918,8 +965,8 @@ run_selftest() {
 
   # --- Assembly (previews/exploded.png, issue #157). A design with an
   # assembly.conf must commit the exploded view, embed it, and stay in budget.
-  # No assembly.conf exists in designs/ yet (stage 4), so without these
-  # fixtures the gate could be weakened and every other check stays green.
+  # These fixtures pin the rule itself, so it cannot be weakened while the
+  # designs that ship an assembly.conf happen to satisfy it anyway.
 
   # asm-good: assembly.conf present, exploded.png embedded in budget -> passes
   d="$(_fixture asm-good)"; : >"$d/previews/exploded.png"
@@ -941,6 +988,206 @@ run_selftest() {
   d="$(_fixture asm-unembedded)"
   : >"$d/previews/exploded.png"; : >"$d/assembly.conf"
   _check asm-unembedded 1 "doesn't embed"
+
+  # --- Assembly guide (guide-* lines in assembly.conf): the animated GIF and
+  # the step sheet replace exploded.png, each committed, embedded, in budget.
+  # _guide_conf <dir> — a manifest in guide mode (one guide-* line is enough:
+  # the gate only reads which mode it is in, never the guide itself).
+  _guide_conf() {
+    printf 'part: body() | 1 | the body\nguide-view: front | 0,0,0,55,0,25,140\n' >"$1/assembly.conf"
+  }
+  # _guide_art <dir> — commit and embed both guide artifacts.
+  _guide_art() {
+    : >"$1/previews/assembly-guide.gif"; : >"$1/previews/assembly-steps.png"
+    printf '\n![Assembly guide](previews/assembly-guide.gif)\n\n![Steps](previews/assembly-steps.png)\n' >>"$1/README.md"
+  }
+
+  # asm-guide-good: guide mode, both artifacts embedded, no exploded.png -> passes
+  d="$(_fixture asm-guide-good)"; _guide_conf "$d"; _guide_art "$d"
+  _check asm-guide-good 0 ""
+
+  # asm-guide-missing-sheet: the GIF but no step sheet -> fails
+  d="$(_fixture asm-guide-missing-sheet)"; _guide_conf "$d"; _guide_art "$d"
+  rm "$d/previews/assembly-steps.png"
+  _check asm-guide-missing-sheet 1 "assembly-steps.png is missing"
+
+  # asm-guide-over-budget: the GIF exceeds MAX_GIF_BYTES -> fails
+  d="$(_fixture asm-guide-over-budget)"; _guide_conf "$d"; _guide_art "$d"
+  truncate -s "$((MAX_GIF_BYTES + 1))" "$d/previews/assembly-guide.gif"
+  _check asm-guide-over-budget 1 "over the"
+
+  # asm-guide-sheet-over-budget: the step sheet exceeds MAX_SHOT_BYTES -> fails
+  d="$(_fixture asm-guide-sheet-over-budget)"; _guide_conf "$d"; _guide_art "$d"
+  truncate -s "$((MAX_SHOT_BYTES + 1))" "$d/previews/assembly-steps.png"
+  _check asm-guide-sheet-over-budget 1 "over the $((MAX_SHOT_BYTES / 1024 / 1024)) MiB"
+
+  # asm-guide-missing-gif: the step sheet but no GIF -> fails
+  d="$(_fixture asm-guide-missing-gif)"; _guide_conf "$d"; _guide_art "$d"
+  rm "$d/previews/assembly-guide.gif"
+  _check asm-guide-missing-gif 1 "assembly-guide.gif is missing"
+
+  # asm-guide-gif-under-shot-cap: a GIF between the shot and GIF budgets is
+  # fine — the GIF is held to MAX_GIF_BYTES, not MAX_SHOT_BYTES -> passes
+  d="$(_fixture asm-guide-gif-budget)"; _guide_conf "$d"; _guide_art "$d"
+  truncate -s "$((MAX_SHOT_BYTES + 1))" "$d/previews/assembly-guide.gif"
+  _check asm-guide-gif-budget 0 ""
+
+  # asm-guide-unembedded: both committed, the GIF not in the README -> fails
+  d="$(_fixture asm-guide-unembedded)"; _guide_conf "$d"
+  : >"$d/previews/assembly-guide.gif"; : >"$d/previews/assembly-steps.png"
+  printf '\n![Steps](previews/assembly-steps.png)\n' >>"$d/README.md"
+  _check asm-guide-unembedded 1 "doesn't embed previews/assembly-guide.gif"
+
+  # asm-guide-sheet-unembedded: both committed, the sheet not in the README -> fails
+  d="$(_fixture asm-guide-sheet-unembedded)"; _guide_conf "$d"
+  : >"$d/previews/assembly-guide.gif"; : >"$d/previews/assembly-steps.png"
+  printf '\n![Assembly guide](previews/assembly-guide.gif)\n' >>"$d/README.md"
+  _check asm-guide-sheet-unembedded 1 "doesn't embed previews/assembly-steps.png"
+
+  # asm-guide-linked: both committed, the GIF only LINKED ([text](path)) while
+  # the sheet and another preview are images -> fails: a link shows nothing
+  d="$(_fixture asm-guide-linked)"; _guide_conf "$d"
+  : >"$d/previews/assembly-guide.gif"; : >"$d/previews/assembly-steps.png"
+  printf '\n[Open the guide](previews/assembly-guide.gif)\n\n![Steps](previews/assembly-steps.png)\n' >>"$d/README.md"
+  _check asm-guide-linked 1 "doesn't embed previews/assembly-guide.gif"
+
+  # asm-guide-sheet-linked: the GIF an image, the step sheet only linked -> fails
+  d="$(_fixture asm-guide-sheet-linked)"; _guide_conf "$d"
+  : >"$d/previews/assembly-guide.gif"; : >"$d/previews/assembly-steps.png"
+  printf '\n![Assembly guide](previews/assembly-guide.gif)\n\n[Step sheet](previews/assembly-steps.png)\n' >>"$d/README.md"
+  _check asm-guide-sheet-linked 1 "doesn't embed previews/assembly-steps.png"
+
+  # asm-guide-titled: both embedded as images with a title -> passes (a
+  # title is still an image embed)
+  d="$(_fixture asm-guide-titled)"; _guide_conf "$d"
+  : >"$d/previews/assembly-guide.gif"; : >"$d/previews/assembly-steps.png"
+  printf '\n![Assembly guide](previews/assembly-guide.gif "the build")\n\n![Steps](previews/assembly-steps.png "every step")\n' >>"$d/README.md"
+  _check asm-guide-titled 0 ""
+
+  # asm-linked: a plain manifest whose exploded view is only linked -> fails
+  d="$(_fixture asm-linked)"
+  printf 'part: body() | 1 | the body\n' >"$d/assembly.conf"
+  : >"$d/previews/exploded.png"
+  printf '\n[Exploded view](previews/exploded.png)\n' >>"$d/README.md"
+  _check asm-linked 1 "doesn't embed previews/exploded.png"
+
+  # asm-guide-stale-titled: the stale exploded view kept as a titled image
+  # embed is still a stale picture -> fails
+  d="$(_fixture asm-guide-stale-titled)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n![Exploded view](previews/exploded.png "old")\n' >>"$d/README.md"
+  _check asm-guide-stale-titled 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-titled-link: the stale exploded view kept as a titled
+  # LINK — not an image, and the title defeats a literal "](path)" -> fails
+  d="$(_fixture asm-guide-stale-titled-link)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n[Old view](previews/exploded.png "Old view")\n' >>"$d/README.md"
+  _check asm-guide-stale-titled-link 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-ref: a reference-style image whose definition names the
+  # stale file -> fails
+  d="$(_fixture asm-guide-stale-ref)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n![Exploded view][old]\n\n[old]: previews/exploded.png\n' >>"$d/README.md"
+  _check asm-guide-stale-ref 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-angle: an <angle-bracketed>, ./-prefixed link -> fails
+  d="$(_fixture asm-guide-stale-angle)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n[Old view](<./previews/exploded.png>)\n' >>"$d/README.md"
+  _check asm-guide-stale-angle 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-html: an HTML <img src> of the stale file -> fails
+  d="$(_fixture asm-guide-stale-html)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n<img src="previews/exploded.png" width="600" alt="old">\n' >>"$d/README.md"
+  _check asm-guide-stale-html 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-wrapped: a code span wrapped across lines leaves a stray
+  # backtick on each, and the per-line strip pairs them around the image
+  # between; the image list still sees it -> fails
+  d="$(_fixture asm-guide-stale-wrapped)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n%s\n%s\n' 'Set `base_w' 'higher` to widen ![Exploded view](previews/exploded.png) as in `base_l`.' >>"$d/README.md"
+  _check asm-guide-stale-wrapped 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-upper: HTML attribute names in upper case -> fails
+  d="$(_fixture asm-guide-stale-upper)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n<IMG SRC="previews/exploded.png" ALT="old">\n' >>"$d/README.md"
+  _check asm-guide-stale-upper 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-srcset: the stale file as a later srcset candidate -> fails
+  d="$(_fixture asm-guide-stale-srcset)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n<img srcset="previews/assembly-steps.png 1x, previews/exploded.png 2x" alt="old">\n' >>"$d/README.md"
+  _check asm-guide-stale-srcset 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-quoted-ref: a reference definition inside a blockquote,
+  # which still defines the label the quoted image uses -> fails
+  d="$(_fixture asm-guide-stale-quoted-ref)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n> ![Exploded view][old]\n>\n> [old]: previews/exploded.png\n' >>"$d/README.md"
+  _check asm-guide-stale-quoted-ref 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-list-ref: a reference definition on a list item's
+  # first line still defines the label the image uses -> fails
+  d="$(_fixture asm-guide-stale-list-ref)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n![Exploded view][old]\n\n- [old]: previews/exploded.png\n' >>"$d/README.md"
+  _check asm-guide-stale-list-ref 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-list-indent: a definition on a list item's continuation
+  # line, indented four spaces under a "10." marker -> fails
+  d="$(_fixture asm-guide-stale-list-indent)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n10. ![Exploded view][old]\n\n    [old]: previews/exploded.png\n' >>"$d/README.md"
+  _check asm-guide-stale-list-indent 1 "still embeds previews/exploded.png"
+
+  # asm-guide-stale-mentions: the file named in code spans, and an image of a
+  # different file, are no reference to it -> passes (the control that keeps
+  # the rows above from passing on a rule that refuses everything)
+  d="$(_fixture asm-guide-stale-mentions)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"; : >"$d/previews/exploded.png-old.png"
+  printf '\n%s\n\n%s\n' "The guide replaced \`previews/exploded.png\`; no \`[x](previews/exploded.png)\` is left." \
+    '![Older render](previews/exploded.png-old.png "older")' >>"$d/README.md"
+  _check asm-guide-stale-mentions 0 ""
+
+  # asm-guide-stale-exploded: converted to a guide but still showing the old
+  # exploded view, which guide mode never refreshes -> fails
+  d="$(_fixture asm-guide-stale-exploded)"; _guide_conf "$d"; _guide_art "$d"
+  : >"$d/previews/exploded.png"
+  printf '\n![Exploded view](previews/exploded.png)\n' >>"$d/README.md"
+  _check asm-guide-stale-exploded 1 "still embeds previews/exploded.png"
+
+  # asm-guide-commented: a commented-out guide line is not guide mode, so the
+  # plain manifest still owes exploded.png -> fails on exploded.png
+  d="$(_fixture asm-guide-commented)"; _guide_art "$d"
+  printf 'part: body() | 1 | the body\n# guide-view: front | 0,0,0,55,0,25,140\n' >"$d/assembly.conf"
+  _check asm-guide-commented 1 "exploded.png is missing"
+
+  # --- Animations and product shots: every animations.conf / shots.conf
+  # entry must be EMBEDDED as an image, not merely linked.
+  # anim-good: the GIF embedded -> passes
+  d="$(_fixture anim-good)"; printf 'spin | turntable\n' >"$d/animations.conf"
+  : >"$d/previews/spin.gif"; printf '\n![Spin](previews/spin.gif)\n' >>"$d/README.md"
+  _check anim-good 0 ""
+
+  # anim-linked: the GIF only linked -> fails
+  d="$(_fixture anim-linked)"; printf 'spin | turntable\n' >"$d/animations.conf"
+  : >"$d/previews/spin.gif"; printf '\n[Spin](previews/spin.gif)\n' >>"$d/README.md"
+  _check anim-linked 1 "doesn't embed previews/spin.gif"
+
+  # shot-good: the product shot embedded -> passes
+  d="$(_fixture shot-good)"; printf 'hero | 0,0,0\n' >"$d/shots.conf"
+  : >"$d/previews/hero.png"; printf '\n![Hero](previews/hero.png)\n' >>"$d/README.md"
+  _check shot-good 0 ""
+
+  # shot-linked: the product shot only linked -> fails
+  d="$(_fixture shot-linked)"; printf 'hero | 0,0,0\n' >"$d/shots.conf"
+  : >"$d/previews/hero.png"; printf '\n[Hero](previews/hero.png)\n' >>"$d/README.md"
+  _check shot-linked 1 "doesn't embed previews/hero.png"
 
   # --- GPL/copyleft disclosure (issue #184). A design opts into NopSCADlib
   # (GPL-3.0) — becoming a GPL-3.0 combined work that must name "GPL-3.0" on its
@@ -1033,6 +1280,12 @@ run_selftest() {
   d="$(_fixture mech-missing-embed)"; : >"$d/ci.fitchecks"
   : >"$d/previews/contact-sheet.png"
   _check mech-missing-embed 1 "must show the as-printed pose"
+
+  # mech-linked: mechanism, the contact sheet only linked -> fails
+  d="$(_fixture mech-linked)"; : >"$d/ci.fitchecks"
+  : >"$d/previews/contact-sheet.png"
+  printf '\n[As printed](previews/contact-sheet.png)\n' >>"$d/README.md"
+  _check mech-linked 1 "must show the as-printed pose"
 
   # mech-fusecheck: the ci.fusecheck signal also triggers req 12 (no PNG) -> fails
   d="$(_fixture mech-fusecheck)"; : >"$d/ci.fusecheck"

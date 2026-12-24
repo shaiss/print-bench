@@ -1,0 +1,19 @@
+# Printable parts to render and gate in CI. The default render is the
+# assembled preview, never a deliverable. Every part is exported in its print
+# orientation (see NOTES.md). The small parts are print sets grouped by
+# filament colour: spool = hub + hub pin, silver-trim = bolt + its dowel +
+# bubbles strip + stud + 2 rivets, black-trim = lever + button + emitter disc, base-pins =
+# the 2 pins that lock the feet. The fit coupon is auto-discovered by filename
+# (saber-tape-dispenser-coupon.scad) and needs no line here.
+core
+grip
+clamp
+shroud
+liner
+blade
+base
+cover
+spool
+silver-trim
+black-trim
+base-pins

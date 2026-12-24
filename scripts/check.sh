@@ -973,11 +973,28 @@ fi
 # every declared part/vitamin/step in the right order, comments are stripped,
 # the title defaults to the design name when absent, and a design with no
 # assembly.conf errors cleanly — all without a render, so it is fast and runs
-# here with the other suites. No design ships an assembly.conf yet (stage 4),
-# so this is the only thing that exercises the parser.
+# here with the other suites. It also proves guide mode (the LEGO-style
+# assembly guide): a fixture manifest plans cleanly and every guide rule
+# refuses its own negative control. Its render-level cases draw through
+# openscad (and ImageMagick and Xvfb for the guide) and skip, saying why,
+# where those are absent; CI's scad-check jobs carry no ImageMagick (issue
+# #85), so there the guide render does not run.
 echo "-- assembly selftest: scripts/assembly.sh --selftest"
 if ! ./scripts/assembly.sh --selftest; then
   fail=1
 fi
+
+# Every committed assembly.conf must parse and, in guide mode, plan: --check
+# renders nothing, so a malformed manifest fails here rather than only in
+# CI's regen job, which draws it. Archived designs are skipped, as above.
+echo "-- assembly manifests: scripts/assembly.sh --check"
+for c in designs/*/assembly.conf; do
+  n="$(basename "$(dirname "$c")")"
+  [[ -f "designs/$n/ARCHIVED" ]] && continue
+  if ! ./scripts/assembly.sh --check "$n" >/dev/null; then
+    echo "FAIL  assembly.sh --check $n"
+    fail=1
+  fi
+done
 
 exit "$fail"

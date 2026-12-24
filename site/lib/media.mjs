@@ -77,11 +77,36 @@ export function classifyMedia(file) {
 }
 
 /**
+ * Assembly instructions: the files scripts/assembly.sh writes — the exploded
+ * view, and in guide mode the animated guide and its step sheet. They teach
+ * the build, so a page keeps them where its README puts them, beside the
+ * steps they illustrate (the stage shows them too), each linked to its
+ * full-size file, because the step sheet's part counts are too small to read
+ * at column width. They are diagrams, not photography, so they show as
+ * shipped, the way the stage shows them, rather than in the grayscale the
+ * prose gives photographs (the guide's colours say which piece goes where).
+ * site.css carries one selector per file here, and a test holds the two
+ * together.
+ */
+export const INLINE_MEDIA = Object.freeze([
+  "exploded.png",
+  "assembly-guide.gif",
+  "assembly-steps.png",
+]);
+
+export function isInlineMedia(file) {
+  return INLINE_MEDIA.includes(file);
+}
+
+/**
  * Lift the README's media embeds out of the prose.
  *
  * Strips exactly two line shapes, both at top level:
  *  - `![alt](previews/<file>)` — the embed moves to the stage, its alt text
- *    kept as the stage caption;
+ *    kept as the stage caption. Assembly instructions (isInlineMedia) are
+ *    the exception: their alt text is recorded the same way, so the stage
+ *    shows them with it and in README order, but the line stays in the prose,
+ *    wrapped in a link to the full-size file;
  *  - the single-line italic AI disclaimers that follow lifestyle embeds
  *    (`*AI-generated …*` / an italic line saying "geometry is approximate") —
  *    the stage re-states the disclosure on the media itself.
@@ -90,7 +115,8 @@ export function classifyMedia(file) {
  * not accident: an embed *inside* prose structure (desiccant-capsule's
  * labeled comparison table) is content placed in context, stays in the body,
  * and keeps flowing through the markdown reference checker; only the
- * standalone image wall moves to the stage.
+ * standalone image wall moves to the stage. Assembly instructions are in
+ * context wherever they stand, so they stay in the body too.
  */
 export function stripReadmeMedia(markdown) {
   const alts = new Map();
@@ -108,6 +134,13 @@ export function stripReadmeMedia(markdown) {
       /^!\[([^\]]*)\]\(previews\/([^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'))?\)$/.exec(t);
     if (img) {
       alts.set(img[2], img[1]);
+      if (isInlineMedia(img[2])) {
+        // Not lifted, so nothing after it is a lifted disclosure. The link
+        // exists only in this internal copy; the served README is verbatim.
+        lastLiftedAi = false;
+        kept.push(line.replace(t, `[${t}](previews/${img[2]})`));
+        continue;
+      }
       lastLiftedAi = /^(lifestyle|product-still)-/.test(img[2]);
       continue;
     }
@@ -129,11 +162,13 @@ export function stripReadmeMedia(markdown) {
  * README preview embeds that name a file the design does not ship. The
  * stripper lifts embeds before the markdown reference checker sees them, so
  * without this check a broken embed would vanish silently instead of failing
- * the build (the site's unresolved-local-reference rule).
+ * the build (the site's unresolved-local-reference rule). Assembly
+ * instructions stay in the prose, where the checker reports them, so they
+ * are left out here rather than reported twice.
  */
 export function missingMediaRefs(alts, previews) {
   const have = new Set(previews || []);
-  return [...alts.keys()].filter((f) => !have.has(f));
+  return [...alts.keys()].filter((f) => !have.has(f) && !isInlineMedia(f));
 }
 
 /**
