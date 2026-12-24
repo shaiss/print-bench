@@ -61,6 +61,19 @@ read -ra OSC_ARGS <<<"${OPENSCAD_ARGS:-}"
 # output there on every path (an optional out-parameter: unset by default,
 # so no existing caller changes). scripts/kinematics-check.sh sets it to fail
 # a check on a wrong-geometry WARNING that the empty path returns success on.
+#
+# Nightly builds since 2026-12-02 (openscad/openscad f051005c92 / #7327) log
+# the empty-object diagnostic in the error group, so it now reads
+# "ERROR: Current top level object is empty." The Oct 2026 nightly still
+# prints it bare. Strip only that whole line, either wording — the ^ and $
+# anchors are load-bearing. A line that merely contains the phrase (an assert
+# message, leading text, trailing text) must survive so a failed render cannot
+# look like a clean empty. selftest pins both anchors via
+# tools/lineage/selftest/empty-object-anchors.log.
+lineage_strip_empty_object_lines() {
+  sed -E '/^[[:space:]]*(ERROR: )?Current top level object is empty\.?[[:space:]]*$/d'
+}
+
 lineage_render_binstl() {
   local src="$1" out="$2"
   shift 2
@@ -81,14 +94,11 @@ lineage_render_binstl() {
     printf '%s\n' "$log" > "$LINEAGE_RENDER_LOG"
   fi
   if (( rc != 0 )); then
-    # Nightly builds since 2026-12-02 (openscad/openscad f051005c92 / #7327)
-    # log this line in the error group, so it now reads
-    # "ERROR: Current top level object is empty." The Oct 2026 nightly still
-    # prints it bare. Strip only that whole line, either wording, before the
-    # ERROR test. A failed assert, a parse error or a CGAL error is a
-    # different line and still fails the render.
+    # Strip only the clean-empty diagnostic before the ERROR test. A failed
+    # assert, a parse error or a CGAL error is a different line and still
+    # fails the render.
     local errs
-    errs=$(sed -E '/^[[:space:]]*(ERROR: )?Current top level object is empty\.?[[:space:]]*$/d' <<<"$log")
+    errs=$(lineage_strip_empty_object_lines <<<"$log")
     if grep -qF "Current top level object is empty" <<<"$log" \
        && ! grep -qF "ERROR" <<<"$errs"; then
       return 0
@@ -244,6 +254,40 @@ lineage_selftest() {
     rc=1
   else
     echo "ok    selftest: a failing assert on an empty top level is a failed render, not a clean empty"
+  fi
+
+  # Pin the empty-object filter's ^ and $ anchors. OpenSCAD cannot emit these
+  # lines (assert wraps the message), so the fixture is a synthetic log:
+  # a leading-text ERROR line, a trailing-text ERROR line, and bare
+  # empty-object diagnostics. The real strip helper must keep both ERROR
+  # lines and drop only the whole-line diagnostics. Dropping ^ strips the
+  # leading line; dropping $ strips the trailing line — either fails here.
+  local anchors_in="${src}/empty-object-anchors.log"
+  local anchors_out="${out}/empty-object-anchors.filtered"
+  local lead='ERROR: earlier failure. Current top level object is empty.'
+  local trail='ERROR: Current top level object is empty. because of earlier failure'
+  if [[ ! -f "$anchors_in" ]]; then
+    echo "FAIL  selftest: fixture ${anchors_in} is missing"
+    return 1
+  fi
+  lineage_strip_empty_object_lines < "$anchors_in" > "$anchors_out"
+  if ! grep -qxF "$lead" "$anchors_out"; then
+    echo "FAIL  selftest: empty-object filter dropped the leading-text ERROR line"
+    echo "      Expected to keep: ${lead}"
+    echo "      A sed without ^ matches that line as a suffix and strips a real error."
+    rc=1
+  elif ! grep -qxF "$trail" "$anchors_out"; then
+    echo "FAIL  selftest: empty-object filter dropped the trailing-text ERROR line"
+    echo "      Expected to keep: ${trail}"
+    echo "      A sed without \$ matches that line as a prefix and strips a real error."
+    rc=1
+  elif grep -qE '^[[:space:]]*(ERROR: )?Current top level object is empty\.?[[:space:]]*$' "$anchors_out"; then
+    echo "FAIL  selftest: empty-object filter left a whole-line empty-object diagnostic"
+    echo "      Bare empty-object lines (with or without the ERROR: prefix) must still"
+    echo "      be stripped, or the clean-empty path stops recognising a clean empty."
+    rc=1
+  else
+    echo "ok    selftest: empty-object filter keeps leading/trailing phrase lines and strips only whole-line diagnostics"
   fi
 
   return "$rc"
