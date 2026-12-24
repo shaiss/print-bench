@@ -1,0 +1,12 @@
+shell
+slider
+number
+address
+back
+clip
+bumper
+# The print plate: the six rigid parts above, flat and 10 mm apart in one STL,
+# and what the file (and the site's download) exports by default. Gated so the
+# file people actually download is the file CI slices; it repeats the six
+# parts' geometry, so it adds no new shape to check.
+print-plate

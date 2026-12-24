@@ -1,0 +1,28 @@
+# Swept fit checks (scripts/kinematics-check.sh): each `empty` part must render
+# zero facets at EVERY step of its sweep, and each `empty-control` must render
+# some at SOME step, proving the sweep can fail. Parts are the intersection of
+# a moving part with everything fixed around it, in nominal mode (see
+# ci.fitchecks). steps 8 renders the parameter at 0, 1/8 ... 7/8.
+steps 8
+# The door (bar, grip pad, stem) from closed to 7/8 of the way to its hard
+# stop, against its own frame, the shell and the number card. Control: a stem
+# 1.3 mm too long, which jams in the last eighth of the travel.
+sweep door_open
+empty kin-door
+empty-control kin-door-jam
+# The address card from home to 7/8 pulled out, with its detent fingers left
+# out (they flex; a rigid-body check cannot follow them) against the number
+# card, the shell and the back plate. Control: the same card WITH its detent
+# bumps, which collide as soon as they leave their notches.
+sweep card_out
+empty kin-card
+empty-control kin-card-detent
+# The collar clip from latched to 7/8 of its slide out, with its latch hooks
+# left out (= both fingers pinched). At 7/8 its leading end is 2.6 mm short of
+# where the grooves end; the last eighth only draws the same straight nose
+# further out of the same straight grooves, so 7/8 is its worst pose there.
+# Control: the clip with its hooks, pulled up to 3.5 mm without pinching: the
+# hooks hit the walls they lock against.
+sweep clip_out
+empty kin-clip
+empty-control kin-clip-latch
