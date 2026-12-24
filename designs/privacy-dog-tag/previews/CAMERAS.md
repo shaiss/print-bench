@@ -32,7 +32,10 @@ render of a multi-material print.
   tilt can read as open (Drik, review round 13), so the caption says so.
 - **revealed** — door parked open (the digits where SLIDE / UP was covered)
   and the address card pulled to its stop. The camera is close to square-on
-  on purpose: the digits lie 3.2 mm down a well. The orange step above the
+  on purpose: the digits lie 3.2 mm down a well. The bottom rim reads
+  continuous at this angle, so the card can look as if it floats past it;
+  the captive card actually runs through a bottom-edge exit slot, and the
+  caption names that (Drik, review round 18). The orange step above the
   bar, over the U of NUMBER (the tag's centre line, not the gap between MY
   and NUMBER, as this note said before round 17), is the foot of the stem
   that carries the push into the arches, not a flaw in the bar; the caption

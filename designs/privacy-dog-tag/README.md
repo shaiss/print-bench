@@ -11,7 +11,9 @@ printer and a 0.2 mm nozzle.
 
 Before you print anything, measure your collar (Honest limits) and read
 Print settings. Then start with the coupon under What you get: a test
-print that tunes the four fits to your printer.
+print that tunes the four fits to your printer. Once it is on the dog it
+wants a rinse-and-a-look after wet walks and park days — the same cadence
+Honest limits spells out — not only when something sticks.
 
 ![Product shot, front, door shut: the whole tag in one satin teal (PETG parts, TPU rim bumper), lettering engraved; the collar clip is on the back](previews/product-hero.png)
 
@@ -32,9 +34,10 @@ at either end can show a digit.
 
 ![Door open and address card out](previews/revealed.png)
 
-The orange step above the bar, over the U of NUMBER (the tag's centre
-line), is the foot of the stem that carries the push into the arches, not
-a flaw in the bar.
+The address card runs out through a bottom-edge exit slot that this angle
+does not resolve. The orange step above the bar, over the U of NUMBER (the
+tag's centre line), is the foot of the stem that carries the push into the
+arches, not a flaw in the bar.
 
 Push the bar up, it snaps open and stays; pull the tab, the card comes out to
 a stop and cannot come off:
@@ -47,7 +50,8 @@ a 25 mm collar reads more like a small tracker than a hanging disc. At about
 dog and is a lot of tag on a toy breed: check it suits the dog before you
 print. On the back, the collar lies between two grooved rails and a flat
 clip slides in behind it until two latch fingers click. Pinch the two ears
-together to take it off:
+together to take it off — clip-out is a two-handed job with the dog on your
+lap; one-handed on a squirming dog is not the goal:
 
 ![The tag on a 25 mm collar, door shut: the orange bar is the door's grip pad, where it sits until pushed up](previews/on-collar.png)
 
@@ -200,7 +204,9 @@ nudged before you commit to the colour print.
 The whole coupon takes about 4½ hours on the 0.2 mm nozzle at 0.1 mm layers.
 Budget the half-day: it takes longer than any one part of the tag because it
 carries all four fits at once, and it is what keeps the colour print from
-being the test.
+being the test. That is about 40 % of the first tag's print time (the ~10½ h
+one-colour total above), and it is worth its minutes: it is the only
+insurance against a ten-hour brick and a nozzle swap.
 A second round is quicker, because you reprint only the piece you are tuning:
 set the new value at the top of `privacy-dog-tag.scad` (or in the
 Customizer), change `coupon_mark`, export the coupon again, and in the slicer
@@ -583,9 +589,9 @@ calibration. Never reach for elephant-foot compensation.
    groove.
 7. Hold the tag with the name the right way up for someone facing the dog:
    it clips on upside down just as easily. Lay the collar between the two
-   rails on the back and slide the **clip** in from the side until it
-   clicks. To take the tag off, pinch the two ears together and slide the
-   clip out.
+rails on the back and slide the **clip** in from the side until it
+clicks. To take the tag off, pinch the two ears together and slide the
+clip out — two hands, with the dog on your lap.
 
 In use: push the orange bar up to read the number, push it back down to cover
 it. Pull the orange tab to read the address, push it home until it clicks.
