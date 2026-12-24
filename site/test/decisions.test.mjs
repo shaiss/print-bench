@@ -23,7 +23,7 @@ import {
 } from "../lib/decisions.mjs";
 import { SEAM, runSeam } from "../lib/seam.mjs";
 import { decisionsToNotifications } from "../lib/notifications.mjs";
-import { indexPage, setNotifications } from "../lib/templates.mjs";
+import { indexPage, layout, setNotifications } from "../lib/templates.mjs";
 
 const OWNER = "shaiss";
 const REPO = "print-bench";
@@ -177,15 +177,17 @@ test("fetchOpenDecisions follows pages: a two-page queue of 53 renders and count
   assert.deepEqual(got.items.map((r) => r.number), all.map((i) => i.number), "order preserved");
   assert.equal(requested.length, 2, "stops at the short page — no third request");
 
-  // …and the bell renders and counts all 53.
+  // …and the internal bell renders and counts all 53. Public pages omit it.
   setNotifications(
     decisionsToNotifications({ status: got.status, rows: got.items, searchUrl: "https://github.com/o/r/q" })
   );
   try {
-    const html = indexPage([]);
+    const html = layout({ title: "internal", body: "", notifications: true });
     assert.match(html, /class="notif-badge"[^>]*>53</, "badge counts 53");
     assert.equal((html.match(/class="notif-item"/g) || []).length, 53, "53 rows rendered");
     assert.match(html, /decision 53/);
+    assert.doesNotMatch(indexPage([]), /data-notif/, "public index does not list the queue");
+    assert.doesNotMatch(indexPage([]), /decision 53/);
   } finally {
     setNotifications(null);
   }
@@ -445,7 +447,7 @@ test("shouldFetchDecisions: on for Vercel or explicit opt-in, off otherwise", ()
   assert.equal(shouldFetchDecisions({ VERCEL: "1", SITE_FETCH_DECISIONS: "0" }), false); // explicit off wins
 });
 
-// The decision queue's *rendering* is now the header notification bell, not a
-// section on the index page. The mapping from a queue to notifications and the
-// bell markup are pinned in notifications.test.mjs; decisions.mjs stays the
-// data source and is tested only for that here.
+// The decision queue's *rendering* is the internal header notification bell,
+// not a section on the public index. The mapping from a queue to notifications
+// and the bell markup are pinned in notifications.test.mjs; decisions.mjs stays
+// the data source and is tested only for that here.
