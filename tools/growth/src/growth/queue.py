@@ -38,6 +38,34 @@ def drain_order(snapshot: list[dict]) -> list[dict]:
     )
 
 
+def select_window(
+    *,
+    priority_snapshot: list[dict],
+    fifo_snapshot: list[dict],
+    limit: int,
+) -> list[int]:
+    """The bounded issue list the trusted Select step hands the agent.
+
+    ``priority_snapshot`` is every matching ``priority:high`` item (fetched
+    without the fifo page cap). ``fifo_snapshot`` is the oldest-open page the
+    workflow already fetched (``limit`` items). The union is deduped, sorted
+    with :func:`drain_order`, and truncated to ``limit`` so high-priority items
+    beyond the fifo page are never dropped from the window."""
+    if limit < 1:
+        return []
+    by_number: dict[int, dict] = {}
+    for item in fifo_snapshot:
+        n = item.get("number")
+        if isinstance(n, int) and not isinstance(n, bool):
+            by_number[n] = item
+    for item in priority_snapshot:
+        n = item.get("number")
+        if isinstance(n, int) and not isinstance(n, bool):
+            by_number[n] = item
+    ordered = drain_order(list(by_number.values()))
+    return [i["number"] for i in ordered[:limit]]
+
+
 def channel_of(item: dict) -> str | None:
     """The item's channel, from its ``channel:<name>`` label. None when the
     item carries no channel label (a hand-filed issue missing it — the posting

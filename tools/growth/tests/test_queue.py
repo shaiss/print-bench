@@ -1,6 +1,6 @@
 """The drain-order policy: priority first, then FIFO by issue number."""
 
-from growth.queue import channel_of, drain_order
+from growth.queue import channel_of, drain_order, select_window
 
 
 def _item(number, labels=(), title=""):
@@ -39,3 +39,22 @@ def test_channel_of():
     assert channel_of(_item(1, ["growth-queue", "channel:twitter"])) == "twitter"
     assert channel_of(_item(1, ["growth-queue"])) is None
     assert channel_of(_item(1, ["channel:"])) is None
+
+
+def test_select_window_pulls_priority_high_beyond_the_fifo_page():
+    # Oldest 60 open items are #741–#800; newer priority items sit past that page.
+    fifo = [_item(n) for n in range(741, 801)]
+    priority = [_item(1083, ["priority:high"]), _item(1084, ["priority:high"])]
+    nums = select_window(priority_snapshot=priority, fifo_snapshot=fifo, limit=60)
+    assert 1083 in nums
+    assert 1084 in nums
+    assert nums[:2] == [1083, 1084]
+    assert len(nums) == 60
+    assert nums[2] == 741
+
+
+def test_select_window_dedupes_priority_already_in_fifo_page():
+    fifo = [_item(10), _item(20, ["priority:high"]), _item(30)]
+    priority = [_item(20, ["priority:high"])]
+    nums = select_window(priority_snapshot=priority, fifo_snapshot=fifo, limit=60)
+    assert nums == [20, 10, 30]

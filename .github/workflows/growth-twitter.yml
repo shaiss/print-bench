@@ -293,18 +293,35 @@ jobs:
           # This runs in the TRUSTED workflow context (github.token), not the
           # agent — the agent is handed only the resulting numbers, so a
           # prompt-injected run cannot widen its own candidate set. Drain
-          # order (priority:high first, then oldest) is applied here with the
-          # same policy tools/growth pins in its tests; the posting tool
-          # re-checks every state guard at write time regardless.
-          list="$(gh issue list \
+          # order (priority:high first, then oldest) is tools/growth's job;
+          # the fifo page alone can omit newer priority:high items (run
+          # 46749231667), so fetch every matching priority:high issue first,
+          # merge with the fifo page, dedupe, and truncate to LIMIT via
+          # growth select-window. The posting tool re-checks every state guard
+          # at write time regardless.
+          base_search='-label:needs-decision sort:created-asc'
+          priority_json="$(mktemp)"
+          fifo_json="$(mktemp)"
+          trap 'rm -f "$priority_json" "$fifo_json"' EXIT
+          gh issue list \
             --state open \
             --label growth-queue \
             --label "channel:twitter" \
-            --search '-label:needs-decision sort:created-asc' \
+            --label "priority:high" \
+            --search "$base_search" \
+            --limit 100 \
+            --json number,labels > "$priority_json"
+          gh issue list \
+            --state open \
+            --label growth-queue \
+            --label "channel:twitter" \
+            --search "$base_search" \
             --limit "$LIMIT" \
-            --json number,labels \
-            --jq 'sort_by([(if any(.labels[]?; .name == "priority:high") then 0 else 1 end), .number]) | .[].number')"
-          nums="$(printf '%s\n' "$list" | sed '/^$/d' | tr '\n' ' ' | sed 's/ *$//')"
+            --json number,labels > "$fifo_json"
+          nums="$(PYTHONPATH=tools/growth/src python3 -m growth select-window \
+            --limit "$LIMIT" \
+            --priority-snapshot "$priority_json" \
+            --fifo-snapshot "$fifo_json")"
 
           # PER-UTC-DAY LIVE-POST CAP (`max_posts_per_day` live posts/calendar
           # day, default 2). GitHub delivers this workflow heavily delayed and

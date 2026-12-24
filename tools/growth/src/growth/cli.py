@@ -49,6 +49,7 @@ from . import config as config_mod
 from . import daycap as daycap_mod
 from . import dedup as dedup_mod
 from . import github as github_mod
+from . import queue as queue_mod
 from . import simulate as simulate_mod
 from .tweetlen import tweet_weight
 
@@ -94,6 +95,18 @@ def main(argv: list[str] | None = None) -> int:
     p_board.add_argument(
         "--snapshot",
         help="JSON file: a list of queue-item snapshots (default: read stdin)")
+
+    p_sel = sub.add_parser(
+        "select-window",
+        help="merge priority + fifo queue pages into the bounded Select window")
+    p_sel.add_argument("--limit", type=int, required=True,
+                       help="max issue numbers to emit (the workflow LIMIT)")
+    p_sel.add_argument(
+        "--priority-snapshot",
+        help="JSON file: every matching priority:high item (default: [] if omitted)")
+    p_sel.add_argument(
+        "--fifo-snapshot", required=True,
+        help="JSON file: the oldest-open fifo page (limit items)")
 
     p_dd = sub.add_parser(
         "dedup-context",
@@ -177,6 +190,31 @@ def main(argv: list[str] | None = None) -> int:
         print(f"growth simulate: {len(result['slots'])} slot(s), "
               f"{len(result['unscheduled'])} left queued, "
               f"{len(result['skipped'])} skipped -> {args.out_md}")
+        return 0
+
+    if args.cmd == "select-window":
+        try:
+            with open(args.fifo_snapshot, encoding="utf-8") as fh:
+                fifo = json.load(fh)
+            if args.priority_snapshot:
+                with open(args.priority_snapshot, encoding="utf-8") as fh:
+                    priority = json.load(fh)
+            else:
+                priority = []
+        except (OSError, json.JSONDecodeError) as e:
+            print(f"growth select-window: {e}", file=sys.stderr)
+            return 1
+        for name, blob in ("fifo", fifo), ("priority", priority):
+            if not isinstance(blob, list):
+                print(f"growth select-window: {name} snapshot must be a JSON list",
+                      file=sys.stderr)
+                return 1
+        nums = queue_mod.select_window(
+            priority_snapshot=priority,
+            fifo_snapshot=fifo,
+            limit=args.limit,
+        )
+        print(" ".join(str(n) for n in nums))
         return 0
 
     if args.cmd == "board-stage":
