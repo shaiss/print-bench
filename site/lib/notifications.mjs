@@ -4,10 +4,12 @@
 // surfacing layer for the #161 HITL decision gate). It used to render as a
 // full-width "Decision queue" panel that dominated the index page above the
 // gallery. That real estate belongs to the designs; a parked decision is a
-// notification, not a headline. So the queue now flows into a standard app
-// notification tray behind a header bell (see templates.mjs `notificationBell`),
-// and this module is the seam between "a data source" and "a notification the
-// bell shows" — deliberately generic so the next source (a failing gate, a new
+// notification, not a headline. So the queue flows into a standard app
+// notification tray behind a header bell (see templates.mjs `notificationBell`).
+// Public pages omit that tray; an internal/agent caller opts it in with
+// layout({ notifications: true }) and reads this same bundle. This module is
+// the seam between "a data source" and "a notification the bell shows" —
+// deliberately generic so the next source (a failing gate, a new
 // release, a stalled PR) plugs in the same way instead of growing another panel.
 //
 // A NOTIFICATION is the render model the tray consumes:
