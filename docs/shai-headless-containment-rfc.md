@@ -179,4 +179,4 @@ if the tool it might one day run is one it helped make safe.
 - `shai` source (v0.1.11): `shai-cli/src/headless/app.rs`, `shai-core/src/agent/claims.rs`, `shai-cli/src/tui/perm.rs`, `shai-cli/src/headless/tools.rs`, `shai-core/src/agent/actions/tools.rs`.
 - `shai` contribution terms: `ovh/shai` `CONTRIBUTING.md` (Apache-2.0, DCO).
 - print-bench containment machinery this draws on: `scripts/reviewer-deny-canary.sh`, the `scripts/*-perms-check.sh` family, `.claude/*-settings.json`, and the backstop discipline described in `CLAUDE.md`.
-- print-bench licensing boundary: `LICENSE`, `docs/licensing.md`.
+- print-bench licensing boundary: `LICENSE`, `NOTICE`, `docs/licensing.md`.
