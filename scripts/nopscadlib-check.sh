@@ -6,7 +6,7 @@
 # check.sh link-checks every use/include it can grep, but NO committed file in
 # this repo includes NopSCADlib yet — no design is wired (stage 4 of #98), and
 # core first-party tooling is forbidden from including it by the GPL boundary
-# in LICENSE. So nothing in the regular pass would notice if lib/NopSCADlib/
+# in NOTICE. So nothing in the regular pass would notice if lib/NopSCADlib/
 # went missing, was half-copied, or stopped resolving after a path change: the
 # CLAUDE.md silent-failure mode is that an unresolved `include` only WARNs and
 # OpenSCAD still exits 0, shipping a part with the feature simply absent. This
