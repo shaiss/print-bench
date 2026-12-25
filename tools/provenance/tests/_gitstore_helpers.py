@@ -29,7 +29,11 @@ NOW_EPOCH = 1791979200  # NOW as a UTC epoch
 
 def _env() -> dict[str, str]:
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    env.update(GIT_CONFIG_NOSYSTEM="1", GIT_TERMINAL_PROMPT="0", GIT_ALLOW_PROTOCOL="file",
+    # GIT_CONFIG_GLOBAL=/dev/null: a runner (or agent VM) with core.untrackedCache=true in
+    # ~/.gitconfig otherwise makes ``git status`` rewrite the index's UNTR extension, which
+    # falsely fails the "TreeBuilder never touches the repo index" byte-identity assert.
+    env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null",
+               GIT_TERMINAL_PROMPT="0", GIT_ALLOW_PROTOCOL="file",
                GIT_AUTHOR_NAME="Test Owner", GIT_AUTHOR_EMAIL="owner@example.com",
                GIT_COMMITTER_NAME="Test Owner", GIT_COMMITTER_EMAIL="owner@example.com",
                GIT_AUTHOR_DATE="2026-10-01T00:00:00Z", GIT_COMMITTER_DATE="2026-10-01T00:00:00Z")
@@ -39,6 +43,7 @@ def _env() -> dict[str, str]:
 def sh(cwd: os.PathLike, *args: str, input: Optional[bytes] = None) -> str:
     """Plain git for test set-up (never the code under test)."""
     p = subprocess.run(["git", "-C", str(cwd), "-c", "core.hooksPath=/dev/null",
+                        "-c", "core.untrackedCache=false",
                         "-c", "commit.gpgSign=false", *args],
                        input=input, capture_output=True, env=_env())
     if p.returncode != 0:

@@ -178,9 +178,11 @@ def test_treebuilder_adds_new_blobs_without_touching_existing(sb):
     assert after["state.json"][1] != before["state.json"]
     assert "raw/pr/2.json.gz" in after
     # Nothing went through the work tree or the repository's own index.
+    # Index byte-identity is checked before ``status``: even with untrackedCache off, a
+    # status can still rewrite optional index extensions and would poison this assert.
     assert not (sb.checkout / "raw").exists() and not (sb.checkout / "state.json").exists()
-    assert sh(sb.checkout, "status", "--porcelain") == ""
     assert (sb.checkout / ".git" / "index").read_bytes() == index_before
+    assert sh(sb.checkout, "status", "--porcelain") == ""
     assert {c.status for c in guard_diff(sb.git, base, new)} == {"A", "M"}
 
 
