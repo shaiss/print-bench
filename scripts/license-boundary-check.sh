@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # License-boundary check — enforce print-bench's copyleft/GPL core stance,
 # the standing policy decided in issue #160 (full statement: docs/licensing.md,
-# LICENSE vendored-code notice, and the CLAUDE.md library list). Run by
+# NOTICE vendored-code notice, and the CLAUDE.md library list). Run by
 # scripts/check.sh (and therefore by /preflight and CI's scad-check jobs).
 #
 # THE POLICY THIS ENFORCES (issue #160, "quarantine copyleft"):
@@ -55,7 +55,7 @@
 #     it is a tool the repo does not ship, like openscad. See docs/licensing.md.
 #
 # EXTENDING IT: vendoring another copyleft library means adding its include-root
-# to COPYLEFT_ROOTS below AND updating LICENSE + docs/licensing.md in the same
+# to COPYLEFT_ROOTS below AND updating NOTICE + docs/licensing.md in the same
 # PR. BOSL2 is NOT listed — it is permissive (BSD-2-Clause), which core may
 # combine with freely.
 #
