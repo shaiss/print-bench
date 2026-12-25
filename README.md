@@ -6,12 +6,22 @@ co-designer, and gated by automated printability checks before they ship.
 
 **Live site → [printbench.xyz](https://printbench.xyz)** — browse every design, style and product page.
 
+<p align="center">
+  <a href="https://printbench.xyz/designs/nuggs-orrery/#view-3d"><img src="designs/nuggs-orrery/previews/product-hero.png" width="640" alt="Studio render of nuggs-orrery, the product hero the live site shows for that design"></a>
+</p>
+
+**[Try it in your browser](https://printbench.xyz/designs/nuggs-orrery/#view-3d)** — the live site's 3D viewer renders this design's own OpenSCAD source at its default settings, on your machine. Nothing is uploaded.
+
 <p align="left">
   <a href="https://github.com/shaiss/print-bench/releases/tag/v2.0"><img src="https://img.shields.io/badge/release-v2.0-blue" alt="release v2.0"></a>
   <a href="https://creativecommons.org/licenses/by-sa/4.0/"><img src="https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg" alt="CC BY-SA 4.0"></a>
 </p>
 
-**[Star](https://github.com/shaiss/print-bench) the repo** · **[Contribute](CONTRIBUTING.md)** · **[Live catalog](https://printbench.xyz)**
+**[Star](https://github.com/shaiss/print-bench) the repo** · **[Contribute](CONTRIBUTING.md)** · **[Live catalog](https://printbench.xyz)** · **[License](LICENSE)** · **[NOTICE](NOTICE)**
+
+## How this repo is built
+
+AI agents write the code and the designs in this repository. The backlog burn takes one opted-in platform issue and opens a draft pull request through `/ship-issue`; the design run takes one design brief through the co-design loop and opens a draft pull request once the printability gates pass. On a design pull request, the AI reviewers Jane (printability) and Drik (fitness-for-purpose) post tagged findings and the design's PM triages each one; on an autonomy pull request, the Oracle posts one advisory review. CI checks the geometry — a render, a printability check, and a PrusaSlicer test-slice — and regenerates derived previews itself. The human lead approves every merge, and a run that hits a question only a human should answer parks the issue and stops.
 
 ## The designs
 
@@ -85,6 +95,7 @@ _These parts come off the bed ready to move — free each one as its card says, 
 | Design | |
 |---|---|
 | <a href="designs/alcove-rod-socket/"><img src="designs/alcove-rod-socket/previews/contact-sheet.png" width="320" alt="alcove-rod-socket previews"></a> | **[alcove-rod-socket](designs/alcove-rod-socket/)** — A parametric, two-part **screw-together end socket** for a 40 mm round curtain/closet rod spanning a recess or alcove, used in pairs: a wall boss screwed flat to each facing wall, the rod's ends plugging into knurled collars that hand-thread onto the bosses. Removing the rod for washing = unthread the collar, no tools. Brief: issue #355 (reworked from MakerWorld #1200171, a 2-part fixed-STL 25 mm holder, scaled intent not mesh). |
+| <a href="designs/battery-caddy/"><img src="designs/battery-caddy/previews/contact-sheet.png" width="320" alt="battery-caddy previews"></a> | **[battery-caddy](designs/battery-caddy/)** — A one-piece wall-mounted AA/AAA cell caddy (brief: issue #704). Vertical lanes store a gravity-fed column of cells; the bottom cell of each lane is pinched by printed compliant spring blades and pulls out one-handed against a tunable release force. 4 × AA + 4 × AAA on a spine, 2 × M4 wall screws. Style: `workshop-utility`. |
 | <a href="designs/calibration-cube/"><img src="designs/calibration-cube/previews/contact-sheet.png" width="320" alt="calibration-cube previews"></a> | **[calibration-cube](designs/calibration-cube/)** — Simple dimensional-accuracy test print; also serves as the repo's starter design demonstrating the parameter conventions. |
 | <a href="designs/desiccant-capsule/"><img src="designs/desiccant-capsule/previews/contact-sheet.png" width="320" alt="desiccant-capsule previews"></a> | **[desiccant-capsule](designs/desiccant-capsule/)** — Refillable two-part capsule for loose silica gel beads, lived-in filament dry-boxes. Perforated body lets air/moisture reach the beads; screw-on lid with real threads (not press-fit) and a ribbed grip edge so it can be opened with dry-box gloves on. Must print on FDM with no supports on either part. |
 | <a href="designs/extrusion-shelf-bracket/"><img src="designs/extrusion-shelf-bracket/previews/contact-sheet.png" width="320" alt="extrusion-shelf-bracket previews"></a> | **[extrusion-shelf-bracket](designs/extrusion-shelf-bracket/)** — A shelf corner bracket that locks into the **side slot of standard 2020 T-slot aluminum extrusion**: hammer-head lugs on the back of the plate slide along the slot, so a shelf board attaches anywhere along a rail with no T-nuts and no frame teardown. Horizontal arm carries the board between 45° gussets and a front stop lip. One printable part + a fit coupon. Brief: issue #283 (design-brief, `workshop-utility` style). |
@@ -95,6 +106,7 @@ _These parts come off the bed ready to move — free each one as its card says, 
 | <a href="designs/ovodyo/"><img src="designs/ovodyo/previews/contact-sheet.png" width="320" alt="ovodyo previews"></a> | **[ovodyo](designs/ovodyo/)** — A clean-room, print-bench-native re-creation of Mectolab's "ovodyo" kinetic dice-ball clock, built as the **v0 base** every issue in the [#599](https://github.com/shaiss/print-bench/issues/599) improvement backlog modifies. The reference study and the improvement brainstorm were produced in-session (design study + `ovodyo-improvement-brainstorm.md`). |
 | <a href="designs/preroll-elevator/"><img src="designs/preroll-elevator/previews/contact-sheet.png" width="320" alt="preroll-elevator previews"></a> | **[preroll-elevator](designs/preroll-elevator/)** — A chapstick / glue-stick–style twist tube that stores and *presents* pre-rolls. Unscrew the hex cap-nut lid, twist the hex knob at the base → a central screw raises an internal elevator carrying 4 pre-rolls in a ring so their tops rise out the top to grab; twist back to retract, cap the lid to close and protect. Styled deliberately as an **industrial hex bolt with a nut on top** — the mechanical look is the point, and the interior echoes it (the elevator is literally a nut climbing a bolt). |
 | <a href="designs/sbc-case/"><img src="designs/sbc-case/previews/contact-sheet.png" width="320" alt="sbc-case previews"></a> | **[sbc-case](designs/sbc-case/)** — A hardware-rich single-board-computer case (Raspberry Pi 4 primary target) that is deliberately the **reference / stress-test design for the assembly-instructions feature** (issue #158): it ships an `assembly.conf` declaring real `vitamin:` entries — board, inserts, three screw types, washers, fan — so it exercises the NopSCADlib vitamin path, the BOM collection pass, and the GPL-3.0 product-page disclosure no existing design carries. |
+| <a href="designs/tape-strip-rack/"><img src="designs/tape-strip-rack/previews/contact-sheet.png" width="320" alt="tape-strip-rack previews"></a> | **[tape-strip-rack](designs/tape-strip-rack/)** — A blade-free multi-strip tape rack for gift wrapping: two rolls on a drop-in spindle, a row of thin fins, and eighteen 40 mm strips per pull — snipped mid-gap with scissors and left on the fins, each stuck by its middle with both ends free, ready to grab one-handed. |
 | <a href="designs/tslot-cable-clip/"><img src="designs/tslot-cable-clip/previews/contact-sheet.png" width="320" alt="tslot-cable-clip previews"></a> | **[tslot-cable-clip](designs/tslot-cable-clip/)** — A **snap-in cable-clip family for standard 2020 T-slot aluminum extrusion**: one hammer-head lug slides into the rail's side slot (the anchoring geometry `extrusion-shelf-bracket` already proved against the same slot table), and a loop with two flex tabs routes a common cable **along the rail** — no zip ties, no adhesive, repositionable by sliding. Three v1 stations: Ø4.0 (PTFE Bowden / micro-USB), Ø6.2 (Cat5e / USB-A), Ø8.0 (pneumatic / small bundle). Brief: issue #836 (design-brief, `workshop-utility` style). |
 <!-- gallery:end -->
 
@@ -280,9 +292,10 @@ surfaces studies awaiting a read live in
   `print-in-place.scad` (print-in-place slide rails, tabs, end-stops,
   sacrificial membranes and a teardrop-bore hinge, extracted from the
   archived sushi-battleship),
-  `compliant.scad` (flexure primitives — the bistable snap-through arch and
-  weld-safe flexure-root fillets, harvested from the compliant designs;
-  issue #202 stage 1),
+  `compliant.scad` (flexure primitives — the bistable snap-through arch,
+  weld-safe flexure-root fillets, the small-length flexural pivot, the
+  cross-axis flexure pivot and the LET joint, harvested from the compliant
+  designs; issue #202 stage 3),
   `spaceframe.scad` (parametric space-frame trusses — warren/pratt/vierendeel
   topologies, cosine taper to needle ends, a separate core/web split for
   two-tone exports),
@@ -392,6 +405,26 @@ surfaces studies awaiting a read live in
     the HTML does not count; those jobs share github-actions[bot];
     a lock from an earlier coach run does not either; claude-code-action
     exits 0 on a denial-only turn; issue #806)
+  - `backlog-burn-ship-check.sh` — post-agent outcome gate for
+    `backlog-burn.yml` (issue #962): requires HEAD on
+    `claude/issue-<N>-*` or a trusted `🚢 DECLINED` /
+    `🚦 DECISION NEEDED` / `🚢 DEFERRED` stop; when subtype=success
+    leaves neither, posts a clear `🚢 DEFERRED` (permission-denial or
+    no-ship-outcome) so settle sees declined instead of
+    "neither delivered nor declined"; non-success subtype still fails
+    hard for triage; prints bounded redacted ship diag (result
+    subtype, `permission_denials` tool names only, final message
+    length+sha256 — never message text) without enabling
+    `show_full_output`; `--selftest` run by check.sh
+  - `backlog-burn-perms-check.sh` — behavioral deny check for the
+    backlog-burn agent backstop (`.claude/backlog-burn-settings.json`,
+    issue #1022): loads the settings the agent actually runs with and
+    asserts under Claude Code's Bash matcher — not a grep — that
+    `gh issue comment`/`edit`/`close`/`reopen`, `gh label …`, GraphQL
+    comment/issue/label mutations, non-GET `issues/<n>` REST writes,
+    and `python3`/`python` are refused while the legitimate local-git
+    and read-only `gh` surface still passes; `--selftest` plus the live
+    check, run by check.sh
   - `reviewer-perms-check.sh` — the same drift check for the auto-review
     reviewer sessions' deny backstops (`.claude/reviewer-settings.json` for
     Jane/Drik/PM-triage, `.claude/design-coach-settings.json` for the coach):
@@ -742,3 +775,11 @@ surfaces studies awaiting a read live in
   [README](tools/brief-sources/README.md)
 - `audits/` — preserved before/after render comparisons from design
   reviews (review history — don't delete)
+
+## License
+
+First-party content is [CC BY-SA 4.0](LICENSE) (SPDX: `CC-BY-SA-4.0`).
+Repository-specific context — first-party scope, the BOSL2 / NopSCADlib
+vendored-code boundary, attribution, ShareAlike, and the recorded caveat —
+lives in [NOTICE](NOTICE). Policy detail:
+[docs/licensing.md](docs/licensing.md).
