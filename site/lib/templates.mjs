@@ -5,6 +5,7 @@ import { AVATAR_STYLES, AVATAR_BACKGROUND } from "./avatars.mjs";
 import { escapeHtml, inlineMarkdown, plainText } from "./markdown.mjs";
 import { hasConfigurator } from "./model.mjs";
 import { humanSize } from "./releases.mjs";
+import { SEAM } from "./seam.mjs";
 import { memberProfile, memberTeams } from "./profile.mjs";
 import { contributorRow, reviewedBy, historySlot } from "./teams.mjs";
 import {
@@ -111,19 +112,25 @@ export function setSiteUrl(v) {
   SITE_URL = String(v || "").replace(/\/+$/, "");
 }
 
-// The header notification bell's data, set once per build (like ASSET_VERSION)
-// so every page's shared header renders the same tray without threading it
-// through every page function. build.mjs assembles the bundle from its sources
-// (today: the open decision queue, via notifications.mjs) and calls this before
-// any page renders. Empty by default — a local/CI build has no network source,
-// so the bell renders deterministically as "all caught up", which is exactly
-// the standard empty-state a notification icon shows.
-let NOTIFICATIONS = { items: [], actions: [] };
+// The header notification bell's data, set once per build (like ASSET_VERSION).
+// build.mjs assembles the bundle from its sources (today: the open decision
+// queue, via notifications.mjs) and calls this before any page renders. The
+// public page shell does not render the tray — visitors never see the queue.
+// Internal and agent-facing callers opt in with layout({ notifications: true })
+// and get this same bundle. Empty by default — a local/CI build has no network
+// source, so an opted-in bell renders deterministically as "all caught up".
+// A deploy whose source could not be fetched sets `unavailable` instead, and
+// that bell says so.
+let NOTIFICATIONS = { items: [], actions: [], unavailable: [] };
 export function setNotifications(bundle) {
   NOTIFICATIONS =
     bundle && Array.isArray(bundle.items)
-      ? { items: bundle.items, actions: Array.isArray(bundle.actions) ? bundle.actions : [] }
-      : { items: [], actions: [] };
+      ? {
+          items: bundle.items,
+          actions: Array.isArray(bundle.actions) ? bundle.actions : [],
+          unavailable: Array.isArray(bundle.unavailable) ? bundle.unavailable : [],
+        }
+      : { items: [], actions: [], unavailable: [] };
 }
 
 // A stroke bell that inherits currentColor, so it themes with the nav the way
@@ -135,17 +142,23 @@ const BELL_SVG = `<svg class="notif-bell" viewBox="0 0 24 24" width="18" height=
  * pattern, and the base every future notification source renders through. Built
  * as a native <details> disclosure so it opens and closes with no JavaScript
  * (site.js only adds outside-click / Escape-to-close); the badge shows the count
- * and the tray lists each notification linking to the thing it's about. Always
- * rendered — an empty bell shows the "all caught up" state, the same as any
- * app's notification icon, so it never disappears and reappears.
+ * and the tray lists each notification linking to the thing it's about. When
+ * the tray is rendered it is always a bell — an empty one shows "all caught
+ * up", so it never disappears and reappears within an opted-in page. "All
+ * caught up" is a claim, though, so it is shown only when no source reported
+ * its fetch `unavailable`; otherwise the tray carries each source's
+ * couldn't-load line in its place. Public pages do not call this.
  */
 function notificationBell() {
   const items = NOTIFICATIONS.items || [];
   const actions = NOTIFICATIONS.actions || [];
+  const unavailable = NOTIFICATIONS.unavailable || [];
   const count = items.length;
   const label =
     count === 0
-      ? "Notifications: none waiting"
+      ? unavailable.length
+        ? "Notifications: could not be loaded for this deploy"
+        : "Notifications: none waiting"
       : `Notifications: ${count} waiting`;
   const badge = count
     ? `<span class="notif-badge" data-notif-count>${escapeHtml(String(count))}</span>`
@@ -161,11 +174,17 @@ function notificationBell() {
         </li>`
     )
     .join("\n");
-  const body = count
+  const notes = unavailable
+    .map((m) => `      <p class="notif-empty notif-unavailable">${escapeHtml(m)}</p>`)
+    .join("\n");
+  const list = count
     ? `      <ul class="notif-list">
 ${rows}
       </ul>`
-    : `      <p class="notif-empty">You're all caught up.</p>`;
+    : "";
+  const body =
+    [list, notes].filter(Boolean).join("\n") ||
+    `      <p class="notif-empty">You're all caught up.</p>`;
   const foot = actions.length
     ? `      <div class="notif-foot">
 ${actions
@@ -194,7 +213,17 @@ ${foot}
  */
 const THEME_BOOTSTRAP = `(function(){try{var t=localStorage.getItem("print-bench-theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t)}}catch(e){}})();`;
 
-export function layout({ title, description, body, canonicalPath = "/", extraHead = "", extraScript = "" }) {
+export function layout({
+  title,
+  description,
+  body,
+  canonicalPath = "/",
+  extraHead = "",
+  extraScript = "",
+  // Public pages leave this false. The decision queue is maintainer state;
+  // only an internal/agent caller opts the tray into this shell.
+  notifications = false,
+}) {
   // Absolute canonical + og:url, emitted only when an origin is configured
   // (see setSiteUrl). canonicalPath already carries its own leading and
   // trailing slash, matching vercel.json's trailingSlash:true.
@@ -236,8 +265,9 @@ ${extraHead}
       <a href="/how-it-works/"${canonicalPath.startsWith("/how-it-works") ? ' aria-current="page"' : ""}>How it works</a>
       <a href="${GITHUB_STAR}" rel="noopener noreferrer">Star ↗</a>
       <a href="${SITE_CONTRIBUTE}">Contribute</a>
-      <a href="${GITHUB_REPO}" rel="noopener noreferrer">Source ↗</a>
-      ${notificationBell()}
+      <a href="${GITHUB_REPO}" rel="noopener noreferrer">Source ↗</a>${
+        notifications ? `\n      ${notificationBell()}` : ""
+      }
       <button class="theme-toggle" type="button" aria-label="Switch theme">☾</button>
     </nav>
   </div>
@@ -363,10 +393,8 @@ function card(design, roster = null) {
 
 export function indexPage(designs, { rosters = new Map(), groups = null } = {}) {
   // Parked decisions used to render here as a full-width panel above the
-  // gallery; they now live in the header notification bell (see
-  // notificationBell / setNotifications), so the index leads straight into the
-  // designs. The bell is global, so every page surfaces the queue, not just
-  // this one.
+  // gallery. The queue still feeds the internal notification bell (see
+  // notificationBell / setNotifications); this public index does not render it.
   //
   // The catalog is grouped (issue #374): NUGGS ecosystem + the technique
   // domains, in the display order of designs/categories.conf, each a labelled
@@ -505,8 +533,23 @@ function viewerPanel(design) {
  * not appear (the site's no-404 rule — an absent release is not a broken link).
  * Each part links to its STL release asset with size and a short SHA-256; the
  * full checksum rides in the title so a careful downloader can verify.
+ *
+ * The one exception to "absent means absent": when the deploy could not READ
+ * the release (`releaseStatus` "unavailable", releases.mjs designReleaseStatus),
+ * a missing block would read as "this design has no release". So the block
+ * renders as a short note instead, pointing at the releases list — a page never
+ * passes a failed fetch off as no downloads. The note says only that we
+ * couldn't check, never that downloads exist: a whole-release failure lands it
+ * on every product page, most of which (archived designs included) have no
+ * release to download.
  */
-function downloadsBlock(downloads) {
+function downloadsBlock(downloads, releaseStatus = SEAM.OFF) {
+  if (!downloads && releaseStatus === SEAM.UNAVAILABLE) {
+    return `<div class="rail-block">
+    <h3>Downloads</h3>
+    <p class="rail-note">Couldn't check for release downloads on this deploy; the next deploy retries. Releases are listed on <a href="${GITHUB_REPO}/releases" rel="noopener noreferrer">GitHub</a>.</p>
+  </div>`;
+  }
   if (!downloads) return "";
   const rows = downloads.parts
     .map((p) => {
@@ -552,12 +595,16 @@ function lineageStrip(design) {
   return `<p class="lineage-strip">${nodes.join("")}<span class="lineage-node lineage-node-current">${escapeHtml(design.name)}</span></p>`;
 }
 
-export function designPage(design, { html, toc, githubBase, model, media = [], downloads = null, roster = null, specialists = [], events = [], people = new Map() }) {
+// releaseStatus / historyStatus are the deploy-time seams' per-page status
+// (seam.mjs: off | ok | empty | unavailable). Both default to "off", which
+// renders exactly the committed baseline; only "unavailable" changes a page —
+// the Downloads note above and historySlot's couldn't-load note.
+export function designPage(design, { html, toc, githubBase, model, media = [], downloads = null, releaseStatus = SEAM.OFF, roster = null, specialists = [], events = [], historyStatus = SEAM.OFF, people = new Map() }) {
   const showConfigurator = hasConfigurator(model);
   const src = `${githubBase}/${design.relDir}`;
   const rail = `<aside class="rail">
   ${toc ? `<div class="rail-block"><h3>On this page</h3>${toc}</div>` : ""}
-  ${downloadsBlock(downloads)}
+  ${downloadsBlock(downloads, releaseStatus)}
   <div class="rail-block">
     <h3>Source</h3>
     <ul>
@@ -630,7 +677,7 @@ ${showConfigurator ? configuratorPanel(design, model) : ""}`,
       ? {
           id: "history",
           label: "History",
-          body: historySlot(roster.design, { events, people }),
+          body: historySlot(roster.design, { events, people, gitStatus: historyStatus }),
         }
       : null,
   ].filter(Boolean);

@@ -57,6 +57,14 @@ the red-gate's disposition classification reads
 (``scripts/routine-lock-cleanup.sh``, PR #695), so the selector and the
 cleanup can never disagree about what counts as a defer.
 
+A fifth exclusion (issue #923): a brief whose *latest* ``🚢 BURN-COOLDOWN``
+comment sits inside the same shape of cooldown window is skipped —
+``scripts/routine-lock-cleanup.sh`` posts that marker when a ship walk
+records neither delivered nor declined (the #885 spin: agent ``success``,
+no PR, no decline, re-picked every hour). It is a decline *for picking
+purposes only*: the settle job still goes red on that death, and the
+cooldown **expires** so a later firing can retry. Owner activity re-arms.
+
 The skill re-verifies all of this before it touches a line of code, so this
 module is a best-effort *pre-filter*. Its only jobs are to never hand the run
 an issue that is plainly already taken, and — the hard cap — to never hand it
@@ -76,6 +84,27 @@ from typing import Any, Optional
 DEFAULT_REQUIRED_LABEL = "autonomy-ok"
 
 SHIP_LOCK_MARKER = "🚢 SHIP-LOCK"
+# Hidden authenticity marker settle (and attended claim writers) emit.
+# A comment is a lock only when it carries this marker AND is authored by
+# one of SHIP_LOCK_AUTHOR_LOGINS — never because it merely starts with
+# SHIP_LOCK_MARKER, and never because authorType is Bot (Cipher, #864).
+# Mirrored in scripts/design-run-deliver.sh.
+#
+# Note: backlog-burn's agent still has issues: write and can also post a
+# marker-bearing claim (tracked in #872) — this allowlist is not "settle
+# only"; it names every login that may author a lock today.
+SHIP_LOCK_HTML_MARKER = "<!-- design-run-ship-lock:v1 -->"
+# Exact logins, listed by name (no generic "[bot]" match):
+#   github-actions[bot] — settle apply-intents (GH_TOKEN=${{ github.token }})
+#   shaiss              — attended hand-run / PAT (repo owner)
+# cursor[bot] is NOT listed: it is the shared Cursor GitHub App login —
+# Bugbot, Security/Approval Agents, and every Cursor cloud agent post as
+# it, including arbitrary agent text (Cipher ruling on #864). Attended
+# runs post as shaiss or not at all.
+SHIP_LOCK_AUTHOR_LOGINS = frozenset({
+    "github-actions[bot]",
+    "shaiss",
+})
 
 # An issue an agentic run parked for a human yes/no (the HITL decision gate,
 # issue #161) carries this label until the decision is recorded and it is
@@ -128,11 +157,23 @@ DEFERRED_MARKER = "🚢 DEFERRED"
 # the day a measurement says they should.
 DEFER_COOLDOWN_HOURS = 24
 
+# A comment whose first line starts with ``🚢 BURN-COOLDOWN`` is the cooldown
+# marker ``scripts/routine-lock-cleanup.sh`` posts when a ship walk recorded
+# neither delivered nor declined (issue #923). Same *state* semantics as a
+# decline/defer: the cooldown below reads the latest such comment.
+BURN_COOLDOWN_MARKER = "🚢 BURN-COOLDOWN"
+
+# A burn-cooldown this fresh keeps the brief out of selection (issue #923):
+# a run already burned a firing on it without an outcome, so re-selecting it
+# inside the window is the hourly #885 spin. After the window the brief is
+# eligible again — a dead run must never bury. Same 24 h as decline/defer.
+BURN_COOLDOWN_HOURS = 24
+
 # First-line prefixes marking a comment as machine-posted by one of this
 # repo's automation routines: the ship family (🚢 SHIP-LOCK / WITHDRAWN /
-# DECLINED / DEFERRED / "Draft PR up"), the HITL park (🚦 DECISION NEEDED),
-# the labeler's triage (🏷…) and the chunker's completion marker (🧩). 🏷 is
-# the bare
+# DECLINED / DEFERRED / BURN-COOLDOWN / "Draft PR up"), the HITL park
+# (🚦 DECISION NEEDED), the labeler's triage (🏷…) and the chunker's
+# completion marker (🧩). 🏷 is the bare
 # codepoint on purpose, so it matches both with and without the variation
 # selector the labeler emits. A run comment never re-arms a decline — only
 # owner activity does — and since the routines post through the same PAT
@@ -175,17 +216,33 @@ def _parse_iso(ts: str) -> Optional[datetime]:
         return None
 
 
+def _is_authentic_ship_lock(comment: dict[str, Any]) -> bool:
+    """True when ``comment`` is an authentic SHIP-LOCK (Cipher, #864).
+
+    Requires BOTH the HTML authenticity marker and author login in
+    ``SHIP_LOCK_AUTHOR_LOGINS`` (``github-actions[bot]``, ``shaiss``).
+    A bare ``🚢 SHIP-LOCK`` first line is never enough;
+    nor is marker + some other Bot (e.g. ``claude[bot]``).
+    """
+    body = comment.get("body") or ""
+    if SHIP_LOCK_HTML_MARKER not in body:
+        return False
+    login = (comment.get("authorLogin") or "").lower()
+    return login in {a.lower() for a in SHIP_LOCK_AUTHOR_LOGINS}
+
+
 def _ship_lock_state(
     comments: list[dict[str, Any]],
     now: Optional[datetime],
     stale_after_hours: float,
 ) -> str:
-    """Classify the *latest* SHIP-LOCK comment: ``none`` / ``active`` / ``stale``.
+    """Classify the *latest* authentic SHIP-LOCK: ``none`` / ``active`` / ``stale``.
 
     A claim is a state, not a flag (the skill's §0.3 rule): read the newest
-    ``🚢 SHIP-LOCK`` comment and act on that one. ``🚢 SHIP-LOCK WITHDRAWN``
-    releases the claim (``none``), which is why a withdrawal has to be able to
-    *un*-exclude an issue here, not merely be ignored.
+    authentic lock (HTML marker + trusted author) and act on that one.
+    ``🚢 SHIP-LOCK WITHDRAWN`` releases the claim (``none``), which is why a
+    withdrawal has to be able to *un*-exclude an issue here, not merely be
+    ignored. A comment that merely starts with ``🚢 SHIP-LOCK`` is ignored.
 
     An un-withdrawn claim older than ``stale_after_hours`` is ``stale`` — the
     caller only asks about the lock once it has already ruled out a
@@ -196,7 +253,7 @@ def _ship_lock_state(
     """
     lock_comments = [
         c for c in (comments or [])
-        if _first_line(c.get("body", "")).startswith(SHIP_LOCK_MARKER)
+        if _is_authentic_ship_lock(c)
     ]
     if not lock_comments:
         return "none"
@@ -244,9 +301,10 @@ def _stop_marker_cooldown(
     """Why the issue is in the cooldown of its latest ``marker`` stop, or
     ``None`` if it is not.
 
-    One expiry semantics shared by both stop markers — declines (issue #530,
-    waiting on the owner) and defers (issue #694, waiting on dependencies) —
-    so the twin guards in :func:`exclusion_reason` cannot drift:
+    One expiry semantics shared by the stop markers — declines (issue #530,
+    waiting on the owner), defers (issue #694, waiting on dependencies) and
+    burn-cooldowns (issue #923, neither delivered nor declined) — so the
+    guards in :func:`exclusion_reason` cannot drift:
     *eligible iff every matching stop has a parseable ``createdAt`` AND (the
     latest of those is older than the window OR any non-run comment is newer
     than that latest stop)*. The latest dated stop is the state, so a second
@@ -387,6 +445,7 @@ def exclusion_reason(
     decline_cooldown_hours: float = DECLINE_COOLDOWN_HOURS,
     defer_cooldown_hours: float = DEFER_COOLDOWN_HOURS,
     branch_ahead_by: Optional[dict[str, Any]] = None,
+    burn_cooldown_hours: float = BURN_COOLDOWN_HOURS,
 ) -> Optional[str]:
     """Why this issue is *not* eligible, or ``None`` if it is.
 
@@ -403,13 +462,14 @@ def exclusion_reason(
     even after a pausing run's SHIP-LOCK goes stale, so it cannot be gated
     behind the staleness logic.
 
-    The decline and defer cooldowns sit *after* every claim guard because
-    they are the weakest exclusions — a mere "a run looked recently and
-    walked away" — so a real claim or a parked decision should be the
-    reported reason when more than one holds. Of the two stops the decline is
-    reported first: it names the stronger fact (a blocking question, not just
-    unlanded dependencies). (A declined thread usually carries a withdrawn
-    lock, which is why the lock guard passes it through to here.)
+    The decline, defer and burn-cooldown cooldowns sit *after* every claim
+    guard because they are the weakest exclusions — a mere "a run looked
+    recently and walked away" — so a real claim or a parked decision should
+    be the reported reason when more than one holds. Of the three stops the
+    decline is reported first (blocking question), then defer (unlanded
+    dependencies), then burn-cooldown (neither delivered nor declined). (A
+    declined thread usually carries a withdrawn lock, which is why the lock
+    guard passes it through to here.)
     """
     number = issue["number"]
     labels = issue.get("labels", []) or []
@@ -435,6 +495,12 @@ def exclusion_reason(
     )
     if defer is not None:
         return defer
+    burn = _stop_marker_cooldown(
+        issue.get("comments", []), now, burn_cooldown_hours,
+        BURN_COOLDOWN_MARKER, "burn-cooldown", "burn-cooled",
+    )
+    if burn is not None:
+        return burn
     return None
 
 
