@@ -320,7 +320,7 @@ fi
 # Same silent-failure family as the nopscadlib check above — an `include
 # <NopSCADlib/...>` in a shared lib resolves and renders green while quietly
 # pulling GPL into core — so the boundary is a check, not a remembered rule
-# (docs/licensing.md, LICENSE). The --selftest proves both rules still fire on
+# (docs/licensing.md, NOTICE). The --selftest proves both rules still fire on
 # a planted violation; no committed file trips them, so it is the only thing
 # exercising the positive path.
 echo "-- license-boundary selftest: scripts/license-boundary-check.sh --selftest"
