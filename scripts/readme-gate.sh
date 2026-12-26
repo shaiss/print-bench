@@ -63,7 +63,7 @@
 #  11. GPL/copyleft disclosure (issue #184). A design that opts into a
 #      GPL/copyleft library — today NopSCADlib (GPL-3.0), the one vendored
 #      copyleft tree — is a GPL-3.0 combined work when it exports geometry
-#      (LICENSE, docs/licensing.md), and must disclose that on its product page
+#      (NOTICE, docs/licensing.md), and must disclose that on its product page
 #      — the design-layer obligation the licensing docs promise this gate
 #      enforces. Two opt-in signals, both real: (a) the entry .scad pulls
 #      NopSCADlib in directly (`include`/`use <NopSCADlib/...>`); or (b) the
