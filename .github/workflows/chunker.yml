@@ -350,11 +350,19 @@ jobs:
           ANTHROPIC_BASE_URL: https://api.z.ai/api/anthropic
           ANTHROPIC_AUTH_TOKEN: ${{ secrets.ZAI_KEY }}
           API_TIMEOUT_MS: "3000000"
-        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23  # v1
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f  # v1
         with:
           anthropic_api_key: ${{ secrets.ZAI_KEY }}
           github_token: ${{ github.token }}
-          claude_args: --model ${{ steps.chain.outputs.link1_model }} --effort max --settings .claude/chunker-settings.json --allowedTools "Bash(.claude/skills/chunk-issue/chunk-helper.sh:*),Read,Grep,Glob"
+          # --permission-mode dontAsk: claude-code-action v1.0.296+ prepends
+          # `--permission-mode auto` on prompt/agent runs unless the workflow
+          # already sets another mode, ANTHROPIC_BASE_URL, allowed_bots, or the
+          # action `settings` input. GLM links set ANTHROPIC_BASE_URL (so they
+          # keep the prior default), but every sibling unattended routine still
+          # pins dontAsk explicitly — and the Anthropic tail below has none of
+          # those exemptions. Pass dontAsk on every link so the deny backstop
+          # stays exclusive and a pin bump cannot silently widen the surface.
+          claude_args: --model ${{ steps.chain.outputs.link1_model }} --effort max --permission-mode dontAsk --settings .claude/chunker-settings.json --allowedTools "Bash(.claude/skills/chunk-issue/chunk-helper.sh:*),Read,Grep,Glob"
           prompt: "/chunk-issue ${{ steps.select.outputs.issue }}"
 
       # The GLM tail (#327): links 2 and 3, reached only when every earlier
@@ -374,11 +382,11 @@ jobs:
           ANTHROPIC_BASE_URL: https://api.z.ai/api/anthropic
           ANTHROPIC_AUTH_TOKEN: ${{ secrets.ZAI_KEY }}
           API_TIMEOUT_MS: "3000000"
-        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23  # v1
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f  # v1
         with:
           anthropic_api_key: ${{ secrets.ZAI_KEY }}
           github_token: ${{ github.token }}
-          claude_args: --model ${{ steps.chain.outputs.link2_model }} --effort max --settings .claude/chunker-settings.json --allowedTools "Bash(.claude/skills/chunk-issue/chunk-helper.sh:*),Read,Grep,Glob"
+          claude_args: --model ${{ steps.chain.outputs.link2_model }} --effort max --permission-mode dontAsk --settings .claude/chunker-settings.json --allowedTools "Bash(.claude/skills/chunk-issue/chunk-helper.sh:*),Read,Grep,Glob"
           prompt: "/chunk-issue ${{ steps.select.outputs.issue }}"
 
       - name: Run via Z.AI (GLM, chain link 3)
@@ -396,11 +404,11 @@ jobs:
           ANTHROPIC_BASE_URL: https://api.z.ai/api/anthropic
           ANTHROPIC_AUTH_TOKEN: ${{ secrets.ZAI_KEY }}
           API_TIMEOUT_MS: "3000000"
-        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23  # v1
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f  # v1
         with:
           anthropic_api_key: ${{ secrets.ZAI_KEY }}
           github_token: ${{ github.token }}
-          claude_args: --model ${{ steps.chain.outputs.link3_model }} --effort max --settings .claude/chunker-settings.json --allowedTools "Bash(.claude/skills/chunk-issue/chunk-helper.sh:*),Read,Grep,Glob"
+          claude_args: --model ${{ steps.chain.outputs.link3_model }} --effort max --permission-mode dontAsk --settings .claude/chunker-settings.json --allowedTools "Bash(.claude/skills/chunk-issue/chunk-helper.sh:*),Read,Grep,Glob"
           prompt: "/chunk-issue ${{ steps.select.outputs.issue }}"
 
       # The cross-provider tail (issue #544): links 4 and 5 of the registry's
@@ -412,6 +420,10 @@ jobs:
       # pin, permission, github_token, effort, grant and prompt as the GLM
       # links — only the model, secret and endpoint differ. Which model runs
       # is the registry's call (the cheap Anthropic tier).
+      # SECURITY: these links set no ANTHROPIC_BASE_URL / allowed_bots /
+      # settings input, so without an explicit --permission-mode the action
+      # would prepend `--permission-mode auto` (v1.0.296+) and weaken the
+      # deny-backstop boundary on untrusted issue text.
       - name: Run via Anthropic (Claude, chain link 4)
         id: run_anthropic_4
         if: >-
@@ -424,11 +436,11 @@ jobs:
           && steps.run_zai_3.outcome != 'success'
         timeout-minutes: 20
         continue-on-error: true
-        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23  # v1
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f  # v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ github.token }}
-          claude_args: --model ${{ steps.chain.outputs.link4_model }} --effort max --settings .claude/chunker-settings.json --allowedTools "Bash(.claude/skills/chunk-issue/chunk-helper.sh:*),Read,Grep,Glob"
+          claude_args: --model ${{ steps.chain.outputs.link4_model }} --effort max --permission-mode dontAsk --settings .claude/chunker-settings.json --allowedTools "Bash(.claude/skills/chunk-issue/chunk-helper.sh:*),Read,Grep,Glob"
           prompt: "/chunk-issue ${{ steps.select.outputs.issue }}"
 
       - name: Run via Anthropic (Claude, chain link 5)
@@ -446,11 +458,11 @@ jobs:
         # the step (and the job) — the walk is over, and that failure is the
         # correct verdict.
         timeout-minutes: 20
-        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23  # v1
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f  # v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ github.token }}
-          claude_args: --model ${{ steps.chain.outputs.link5_model }} --effort max --settings .claude/chunker-settings.json --allowedTools "Bash(.claude/skills/chunk-issue/chunk-helper.sh:*),Read,Grep,Glob"
+          claude_args: --model ${{ steps.chain.outputs.link5_model }} --effort max --permission-mode dontAsk --settings .claude/chunker-settings.json --allowedTools "Bash(.claude/skills/chunk-issue/chunk-helper.sh:*),Read,Grep,Glob"
           prompt: "/chunk-issue ${{ steps.select.outputs.issue }}"
 
       - name: Explain a skipped agentic run

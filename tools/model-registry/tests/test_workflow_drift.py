@@ -821,9 +821,10 @@ ROUTINES = {
         resolve_id="chain", prefix="run",
         layout=("zai", "zai", "zai", "anthropic", "anthropic"),
         gates=(EXHAUSTED_RED_STEP, TRIAGE_STEP), ship_lock=False,
-        # The chunker's steps set no --permission-mode (the live value when
-        # the row was enrolled — adding dontAsk is a deliberate row edit).
-        permission_mode=None, backstop=".claude/chunker-settings.json",
+        # PR #1087 / claude-code-action v1.0.296: Anthropic links (no
+        # ANTHROPIC_BASE_URL) would otherwise get `--permission-mode auto`
+        # prepended; pin dontAsk on every link like every sibling routine.
+        permission_mode="dontAsk", backstop=".claude/chunker-settings.json",
         mcp_config=None,
         allowed="Bash(.claude/skills/chunk-issue/chunk-helper.sh:*),Read,Grep,Glob"),
     "labeler": Routine(
@@ -2299,6 +2300,135 @@ def _assert_routine_walk_steps_keep_their_surface(row: Routine, text: str) -> No
 def test_every_routine_walk_step_keeps_its_surface():
     for row in ROUTINES.values():
         _assert_routine_walk_steps_keep_their_surface(row, _routine_text(row.workflow))
+
+
+# ---------------------------------------------------------------------------
+# claude-code-action v1.0.296+ auto-mode default (PR #1087 / security review)
+# ---------------------------------------------------------------------------
+# Agent/prompt modes prepend `--permission-mode auto` unless the workflow
+# already sets another mode, ANTHROPIC_BASE_URL, allowed_bots / allowed_non_
+# write_users, or the action `settings` input (see the action's
+# src/modes/permission-mode.ts `defaultsToAutoMode`). Auto can approve tools
+# outside the allow-list after a safety review — weaker than deny-uncovered
+# under dontAsk. This guard scans EVERY workflow, not just enrolled routines,
+# so a new unattended step cannot silently inherit auto.
+
+
+def _claude_action_prompt_steps(text: str) -> list[str]:
+    """Raw YAML chunks for claude-code-action steps that carry a `prompt:`."""
+    steps: list[str] = []
+    for chunk in re.split(r"\n      - ", text):
+        if "uses: anthropics/claude-code-action@" not in chunk:
+            continue
+        if not re.search(r"^[ \t]*prompt:", chunk, re.MULTILINE):
+            continue
+        steps.append(chunk)
+    return steps
+
+
+def _step_avoids_auto_permission_default(chunk: str) -> bool:
+    """True when the step would NOT get `--permission-mode auto` prepended.
+
+    Mirrors the action's `defaultsToAutoMode()` exemptions that a workflow
+    can set, plus an explicit non-auto `--permission-mode` in claude_args
+    (last flag wins over a prepended auto).
+    """
+    argline_m = re.search(r"^[ \t]*claude_args:[ \t]*(.+)$", chunk, re.MULTILINE)
+    argline = argline_m.group(1) if argline_m else ""
+    mode = _arg_value(argline, "--permission-mode")
+    if mode and mode != "auto":
+        return True
+    if re.search(r"^[ \t]*ANTHROPIC_BASE_URL:", chunk, re.MULTILINE):
+        return True
+    if re.search(r"^[ \t]*allowed_bots:", chunk, re.MULTILINE):
+        return True
+    if re.search(r"^[ \t]*allowed_non_write_users:", chunk, re.MULTILINE):
+        return True
+    # Action `settings:` input (file path or JSON) — NOT `--settings` in
+    # claude_args, which does not skip the auto default.
+    if re.search(r"^[ \t]*settings:", chunk, re.MULTILINE):
+        return True
+    return False
+
+
+def _assert_no_auto_permission_default(text: str, where: str) -> None:
+    unsafe = []
+    for chunk in _claude_action_prompt_steps(text):
+        if _step_avoids_auto_permission_default(chunk):
+            continue
+        name_m = re.search(r"^[ \t]*name:[ \t]*(.+)$", chunk, re.MULTILINE)
+        name = name_m.group(1).strip() if name_m else "<unnamed>"
+        unsafe.append(name)
+    assert not unsafe, (
+        f"{where}: unattended claude-code-action prompt step(s) would fall "
+        f"back to `--permission-mode auto` (no dontAsk / ANTHROPIC_BASE_URL / "
+        f"allowed_bots / settings input): {unsafe}")
+
+
+def test_unattended_prompt_steps_do_not_default_to_auto_permission_mode():
+    """Live tree: every prompt/agent claude-code-action step avoids auto."""
+    workflows = sorted((REPO_ROOT / ".github" / "workflows").glob("*.yml"))
+    assert workflows, "no workflows found"
+    for path in workflows:
+        _assert_no_auto_permission_default(
+            path.read_text(encoding="utf-8"), path.name)
+
+
+def test_auto_permission_default_guard_accepts_a_dontask_fixture():
+    """POSITIVE CONTROL: a minimal dontAsk step passes the auto-default guard."""
+    fixture = """
+jobs:
+  run:
+    steps:
+      - name: Safe Anthropic step
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f  # v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: --permission-mode dontAsk --settings .claude/chunker-settings.json --allowedTools "Read,Grep,Glob"
+          prompt: "/chunk-issue 1"
+"""
+    _assert_no_auto_permission_default(fixture, "dontAsk fixture")
+
+
+def test_auto_permission_default_guard_rejects_a_bare_anthropic_prompt_step():
+    """NEGATIVE CONTROL: Anthropic prompt step with none of the exemptions fails."""
+    fixture = """
+jobs:
+  run:
+    steps:
+      - name: Unsafe Anthropic step
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f  # v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: --settings .claude/chunker-settings.json --allowedTools "Read,Grep,Glob"
+          prompt: "/chunk-issue 1"
+"""
+    with pytest.raises(AssertionError, match="fall back to `--permission-mode auto`"):
+        _assert_no_auto_permission_default(fixture, "bare Anthropic fixture")
+
+
+def test_auto_permission_default_guard_rejects_shedding_dontask_from_chunker_anthropic():
+    """NEGATIVE CONTROL against the live chunker Anthropic tail: drop dontAsk."""
+    path = REPO_ROOT / ".github" / "workflows" / "chunker.yml"
+    text = path.read_text(encoding="utf-8")
+    # Tamper the terminal Anthropic link (no ANTHROPIC_BASE_URL) — the #1087
+    # finding's exact shape. A Z.AI link still has BASE_URL so shedding
+    # dontAsk alone would not trip this guard.
+    needle = (
+        "claude_args: --model ${{ steps.chain.outputs.link5_model }} "
+        "--effort max --permission-mode dontAsk --settings "
+        ".claude/chunker-settings.json"
+    )
+    assert needle in text, "chunker Anthropic link-5 dontAsk surface moved"
+    tampered = text.replace(
+        needle,
+        "claude_args: --model ${{ steps.chain.outputs.link5_model }} "
+        "--effort max --settings .claude/chunker-settings.json",
+        1,
+    )
+    assert tampered != text
+    with pytest.raises(AssertionError, match="fall back to `--permission-mode auto`"):
+        _assert_no_auto_permission_default(tampered, "chunker.yml (dontAsk shed)")
 
 
 def _terminal_step_chunk(row: Routine, text: str) -> str:
